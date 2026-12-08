@@ -1,3 +1,13 @@
+# enrichVolcano 2.3.1
+
+## Bug fixes
+
+* `load_gene_sets()` needs msigdbr 26.1.1 or later. Earlier msigdbr kept the
+  mouse or rat orthologs of the first collection loaded in a session and
+  reused them for every later one, so `load_gene_sets(c("Hallmark",
+  "Reactome"), species = "Mus musculus")` returned Reactome sets cut down to
+  Hallmark genes (msigdbr issue #62).
+
 # enrichVolcano 2.3.0
 
 ## New features
@@ -12,6 +22,9 @@
 
 ## Changes
 
+* `plot_volcano_ring()` gains `arc_span`. With `"auto"`, a ring whose
+  terms all go one way spreads them over the whole circle rather than one
+  half; `"split"`, the default, keeps the halves as before.
 * No ring arc is wider than an arc in a full ring of 12, so a ring with one
   or two terms per side no longer spreads each term over half the circle.
 * A ring with no terms keeps the volcano at its usual size and says so in the
