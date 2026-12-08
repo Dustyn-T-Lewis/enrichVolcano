@@ -160,12 +160,11 @@ matched_weights <- function(tbl, matrix) {
 
 #' Example studies shipped with the package
 #'
-#' Seven proteomics studies from one lab, prepared as [read_study()] inputs.
-#' The three limpa studies (`bfr_limpa`, `mouse_pas`, `yvo`) include the
-#' matrix, samples,
-#' contrasts and precision weights, so every test in [run_enrichment()] runs on
-#' them; the rest ship DA results only, for fgsea and the figures. Call with no
-#' name to list them with their species and designs.
+#' Two proteomics studies from one lab, prepared as [read_study()] inputs.
+#' `yvo` is a full study with its limpa matrix, precision weights, sample sheet
+#' and contrasts, so every test in [run_enrichment()] runs on it. `mito` is a DA
+#' table alone, in rat, for fgsea and the figures. Call with no name to list
+#' them.
 #'
 #' @param name A study name, or `NULL` to list them.
 #' @return The study, as [read_study()] returns it, with its index row in

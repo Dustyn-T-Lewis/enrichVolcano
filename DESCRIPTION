@@ -13,7 +13,7 @@ Description: Turns differential abundance results into gene-set
     scatter comparing two contrasts term by term, and writes them to one
     PDF. Redundant terms can be flagged for display with the EnrichmentMap
     overlap rule or 'fgsea' conditional collapsing. No p-value changes.
-    Seven example proteomics studies are included.
+    Two example proteomics studies are included.
 License: MIT + file LICENSE
 Depends: R (>= 4.2)
 URL: https://github.com/Dustyn-T-Lewis/enrichVolcano,

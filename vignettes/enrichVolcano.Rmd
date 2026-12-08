@@ -91,14 +91,13 @@ Proteins are ranked by the moderated t where the table has one, otherwise by
 the signed \(-\log_{10}\) p-value (Reimand et al. 2019), or by the signed
 \(-\log_{10}\) padj when that is all the table has.
 
-The package ships seven studies in this format:
+The package ships two studies in this format:
 
 ```{r studies}
 read_example()[c("name", "species")]
 ```
 
-`yvo`, `bfr_limpa` and `mouse_pas` include every sheet; the others ship DA
-results only.
+`yvo` includes every sheet; `mito` ships DA results only.
 
 ## Choose gene-set collections
 

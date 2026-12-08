@@ -129,26 +129,10 @@ test_that("required columns and files are named when missing", {
   expect_error(read_study(file.path(tempdir(), "no_such_study")), class = "enrichVolcano_input_error")
 })
 
-test_that("read_example() lists the shipped studies", {
+test_that("read_example() lists the two shipped studies", {
   idx <- read_example()
-  expect_setequal(idx$name, c("bfr_limpa", "mouse_pas", "yvo", "bfr_proteoda", "cvh", "hrvlr", "mito"))
+  expect_identical(idx$name, c("yvo", "mito"))
   expect_true(all(c("species", "description") %in% names(idx)))
-})
-
-test_that("a shipped study loads with its species", {
-  skip_if_not_installed("org.Mm.eg.db")
-  s <- quietly(read_example("mouse_pas"))
-  expect_identical(dim(s$matrix), c(1842L, 20L))
-  expect_identical(dim(s$weights), dim(s$matrix))
-  expect_identical(s$info$species, "Mus musculus")
-  expect_true("Sdha" %in% s$da$gene)
-})
-
-test_that("a DA-only shipped study has no matrix", {
-  skip_if_not_installed("org.Hs.eg.db")
-  s <- quietly(read_example("cvh"))
-  expect_null(s$matrix)
-  expect_identical(length(unique(s$da$contrast)), 7L)
 })
 
 test_that("the YvO study ships its limpa matrix, weights and design", {
@@ -158,18 +142,16 @@ test_that("the YvO study ships its limpa matrix, weights and design", {
   expect_identical(dim(s$weights), dim(s$matrix))
   expect_identical(length(unique(s$samples$subject)), 32L)
   expect_setequal(s$contrasts$name, c("Training_Young", "Training_Old", "Aging", "Interaction"))
+  expect_identical(s$info$species, "Homo sapiens")
 })
 
-test_that("every example study loads, with one DA row per protein and contrast", {
-  skip_if_not_installed("org.Hs.eg.db")
-  skip_if_not_installed("org.Mm.eg.db")
+test_that("the rat study is a DA table alone", {
   skip_if_not_installed("org.Rn.eg.db")
-  for (name in read_example()$name) {
-    s <- quietly(read_example(name))
-    expect_s3_class(s$da, "enrichVolcano_da")
-    expect_false(anyDuplicated(s$da[c("contrast", "protein")]) > 0, label = name)
-    expect_identical(is.null(s$matrix), is.null(s$samples), label = name)
-  }
+  s <- quietly(read_example("mito"))
+  expect_null(s$matrix)
+  expect_null(s$samples)
+  expect_identical(s$info$species, "Rattus norvegicus")
+  expect_false(anyDuplicated(s$da[c("contrast", "protein")]) > 0)
 })
 
 test_that("the rat study keeps its pipeline's symbols where the annotation package has none", {

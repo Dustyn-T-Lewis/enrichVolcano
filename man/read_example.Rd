@@ -14,12 +14,11 @@ The study, as \code{\link[=read_study]{read_study()}} returns it, with its index
 \code{info}; or the index as a data frame.
 }
 \description{
-Seven proteomics studies from one lab, prepared as \code{\link[=read_study]{read_study()}} inputs.
-The three limpa studies (\code{bfr_limpa}, \code{mouse_pas}, \code{yvo}) include the
-matrix, samples,
-contrasts and precision weights, so every test in \code{\link[=run_enrichment]{run_enrichment()}} runs on
-them; the rest ship DA results only, for fgsea and the figures. Call with no
-name to list them with their species and designs.
+Two proteomics studies from one lab, prepared as \code{\link[=read_study]{read_study()}} inputs.
+\code{yvo} is a full study with its limpa matrix, precision weights, sample sheet
+and contrasts, so every test in \code{\link[=run_enrichment]{run_enrichment()}} runs on it. \code{mito} is a DA
+table alone, in rat, for fgsea and the figures. Call with no name to list
+them.
 }
 \examples{
 read_example()
