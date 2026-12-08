@@ -1,4 +1,4 @@
-# enrichVolcano 3.0.0 (in development)
+# enrichVolcano 3.0.0
 
 3.0.0 is a smaller package. The last release with everything listed below is
 2.3.1.
@@ -18,6 +18,20 @@
 * `as_da()` recognises limma, limpa, proteoDA and MSstats tables. Tables from
   other tools are read by naming their columns.
 * Two example studies ship, `yvo` and `mito`. The other five are in 2.3.1.
+
+## Moving from 2.x
+
+| 2.x | 3.0 |
+|---|---|
+| `plot_bias_ring()` | Removed |
+| `write_table(x, file)` | `utils::write.csv()` on `x@results`, after pasting `leading_edge` |
+| `write_labels(x, file)` | `utils::write.csv(list_labels(x), file)` |
+| `clean_label()` | Internal; `list_labels()` shows the labels |
+| `subtitle`, `tag` | `+ ggplot2::labs(subtitle = , tag = )` |
+| `score_limits` | `plot_theme(score_limits = )` |
+| `label_mode`, `label_n`, `label_rank_by` | `label_genes` |
+| `label_headroom` | Not needed; label room is measured |
+| `x_scale`, `y_scale`, `tick_width`, `disc_colour`, `magnitude`, `arc_order`, `show_counts`, `point_size`, `point_alpha`, `label_gap`, `count_size`, `count_x_mult`, `count_y_mult`, `axis_size` | Fixed at the 2.3.1 defaults |
 
 ## New features
 
