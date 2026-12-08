@@ -1,5 +1,41 @@
 # Changelog
 
+## enrichVolcano 2.3.0
+
+### New features
+
+- [`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md)
+  follows Figure 4D of the young-versus-old study. Quadrants are tinted
+  red where both contrasts move the same way and blue where they move
+  apart, corner labels take the same colours, and term labels are plain
+  text on a white halo with the ten most significant in bold. Labels
+  keep clear of every significant point.
+- The scatter takes its colours from
+  [`plot_theme()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_theme.md),
+  which gains `both`, the colour of terms significant in both contrasts.
+
+### Changes
+
+- No ring arc is wider than an arc in a full ring of 12, so a ring with
+  one or two terms per side no longer spreads each term over half the
+  circle.
+- A ring with no terms keeps the volcano at its usual size and says so
+  in the subtitle.
+- Ring labels that would overlap, as on a ring whose terms all go one
+  way, step outward until they clear. The room reserved for labels now
+  matches their drawn size, so side labels are no longer cut off in
+  smaller panels.
+- On the scatter, the term counts move from the subtitle to the caption,
+  so the subtitle fits a panel in a composite.
+- The viridis palette marks up in teal instead of yellow, so white label
+  text stays readable. Its `both` colour is green.
+- [`as_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/as_enrichment.md)
+  and the `enrichment` class refuse missing or empty terms and
+  contrasts. Such a row used to crash
+  [`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md).
+- Numbers are unchanged: the correlation, the counts and the shares
+  match 2.2.0.
+
 ## enrichVolcano 2.2.0
 
 ### New features

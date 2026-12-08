@@ -86,7 +86,7 @@ plot_scatter(
 
   Output of
   [`plot_theme()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_theme.md);
-  supplies the base font.
+  supplies the font and colours.
 
 ## Value
 
@@ -110,22 +110,28 @@ A ggplot.
 
 - Points: every term scored in both contrasts. Non-significant terms are
   small and grey; significant ones are sized by gene-set size and filled
-  by `colour_by`.
+  by `colour_by`. By significance, the fill is the theme's `up` colour
+  for terms significant in `x` only, `down` for `y` only and `both` for
+  both.
 
-- Shading: same-direction quadrants are tinted, the others left white.
+- Shading: same-direction quadrants take a tint of the `up` colour and
+  opposite-direction quadrants a tint of the `down` colour.
 
 - Corner labels: each quadrant's name and its count of significant
-  terms.
+  terms, in the colour of its tint.
 
 - Dashed line: \\y = x\\, or \\y = -x\\ for a reversal.
 
 - Labels: the most significant terms with at least `label_min_size`
-  genes.
+  genes. The ten most significant are bold, and leader lines take the
+  colour of their point.
 
 - Subtitle: Spearman's \\\rho\\ across all plotted terms, with a 95%
   Fieller interval when the correlation package is installed, its
-  p-value, the share of significant terms that are concordant (or
-  reversed), and the term counts.
+  p-value, and the share of significant terms that are concordant (or
+  reversed).
+
+- Caption: the number of plotted terms and how many are significant.
 
 A term is significant in a contrast when its `padj` is below
 `term_threshold`. If the object has no adjusted p-values at all, nominal

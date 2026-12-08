@@ -130,72 +130,6 @@ read_example()[c("name", "species")]
 `yvo`, `bfr_limpa` and `mouse_pas` include every sheet; the others ship
 DA results only.
 
-## Run the enrichment
-
-[`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md)
-tests each contrast against gene-set collections from
-[`load_gene_sets()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/load_gene_sets.md),
-which records the msigdbr version and GO slim release it used. The quick
-start ran all three tests on `yvo`:
-
-``` r
-
-names(res)
-#> [1] "fgsea"  "camera" "fry"
-res$camera
-#> <enrichment> cameraPR, score: signed -log10(FDR)
-#> 4 contrasts: Training_Young, Training_Old, Aging, and Interaction
-#> 376 rows: GO Slim (232) and Hallmark (144)
-#> Dedup: not deduplicated
-```
-
-The three tests answer different questions. fgsea (Korotkevich et
-al. 2019), a fast GSEA (Subramanian et al. 2005), and camera (Wu and
-Smyth 2012) are competitive: did a set move more than the other genes?
-fry, the fast form of roast (Wu et al. 2010), is self-contained: did it
-move at all? fgsea ranks proteins by the DA results; camera and fry
-refit limma (Ritchie et al. 2015) on the matrix, which must have no
-missing values, using the `samples` and `contrasts` sheets. When a gene
-has several proteins, the most abundant one represents it.
-
-A `subject` column marks repeated measures. By default the samples of
-one subject are treated as correlated (`subject_effect = "block"`; Smyth
-et al. 2005); fry handles that directly, and camera, which cannot, is
-replaced by `cameraPR()` on the blocked fit, which is why `res$camera`
-above reports `cameraPR`. `subject_effect = "fixed"` puts subject in the
-design instead. camera assumes a correlation between genes in a set;
-limma’s default is 0.01, and `inter_gene_cor = NA` estimates it from the
-data (unblocked designs only), which can change results substantially.
-
-Each result is an `enrichment` object, so every figure reads any of
-them:
-
-``` r
-
-plot_volcano_ring(yvo$da, res$fry, contrast = "Aging", title = "Aging, fry")
-```
-
-![Volcano of the Aging contrast ringed by gene sets tested with
-fry](enrichVolcano_files/figure-html/run-ring-1.png)
-
-## See the whole contrast
-
-The ring above draws the twelve most significant terms.
-[`plot_bias_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_bias_ring.md)
-draws every significant term of a contrast, without names, to show
-whether the contrast leans up or down. Each arc gets the same angle, so
-the larger half holds more terms. Fill and height are each score over
-the strongest score in the contrast.
-
-``` r
-
-plot_bias_ring(yvo$da, res$fgsea, contrast = "Aging", title = "Aging")
-```
-
-![Volcano of the Aging contrast ringed by every significant term, more
-of them up than down, with no term
-names](enrichVolcano_files/figure-html/bias-1.png)
-
 ## Choose gene-set collections
 
 Hallmark and GO slim make a good default pair for figures. The 50
@@ -241,6 +175,52 @@ tests sets with 15 to 500 of their genes measured in the data
 (`min_size`, `max_size`). Each collection is tested as its own family,
 so padj is corrected within it. `attr(sets, "versions")` records what to
 cite in your methods.
+
+## Run the enrichment
+
+[`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md)
+tests each contrast against those collections. The quick start ran all
+three tests on `yvo`:
+
+``` r
+
+names(res)
+#> [1] "fgsea"  "camera" "fry"
+res$camera
+#> <enrichment> cameraPR, score: signed -log10(FDR)
+#> 4 contrasts: Training_Young, Training_Old, Aging, and Interaction
+#> 376 rows: GO Slim (232) and Hallmark (144)
+#> Dedup: not deduplicated
+```
+
+The three tests answer different questions. fgsea (Korotkevich et
+al. 2019), a fast GSEA (Subramanian et al. 2005), and camera (Wu and
+Smyth 2012) are competitive: did a set move more than the other genes?
+fry, the fast form of roast (Wu et al. 2010), is self-contained: did it
+move at all? fgsea ranks proteins by the DA results; camera and fry
+refit limma (Ritchie et al. 2015) on the matrix, which must have no
+missing values, using the `samples` and `contrasts` sheets. When a gene
+has several proteins, the most abundant one represents it.
+
+A `subject` column marks repeated measures. By default the samples of
+one subject are treated as correlated (`subject_effect = "block"`; Smyth
+et al. 2005). fry handles that directly. camera cannot, so `cameraPR()`
+on the blocked fit replaces it, which is why `res$camera` above reports
+`cameraPR`. `subject_effect = "fixed"` puts subject in the design
+instead. camera assumes a correlation between genes in a set; limma’s
+default is 0.01, and `inter_gene_cor = NA` estimates it from the data
+(unblocked designs only), which can change results substantially.
+
+Each result is an `enrichment` object, so every figure reads any of
+them:
+
+``` r
+
+plot_volcano_ring(yvo$da, res$fry, contrast = "Aging", title = "Aging, fry")
+```
+
+![Volcano of the Aging contrast ringed by gene sets tested with
+fry](enrichVolcano_files/figure-html/run-ring-1.png)
 
 ## Convert enrichment you already have
 
@@ -459,6 +439,24 @@ plot_volcano_ring(yvo$da, aging, contrast = "Aging", title = "Aging, Reactome")
 ![Volcano of the Aging contrast ringed by Reactome terms with redundant
 terms hidden](enrichVolcano_files/figure-html/reactome-1.png)
 
+## See the whole contrast
+
+The ring above draws the twelve most significant terms.
+[`plot_bias_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_bias_ring.md)
+draws every significant term of a contrast, without names, to show
+whether the contrast leans up or down. Each arc gets the same angle, so
+the larger half holds more terms. Fill and height are each score over
+the strongest score in the contrast.
+
+``` r
+
+plot_bias_ring(yvo$da, res$fgsea, contrast = "Aging", title = "Aging")
+```
+
+![Volcano of the Aging contrast ringed by every significant term, more
+of them up than down, with no term
+names](enrichVolcano_files/figure-html/bias-1.png)
+
 ## Compare two contrasts
 
 [`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md)
@@ -468,8 +466,8 @@ below draw from the published fgsea results, `ex`; `res$fgsea` works the
 same way.
 
 The default, `comparison = "concordance"`, asks whether two conditions
-regulate the same pathways. Terms in the shaded top-right and
-bottom-left quadrants move the same way in both.
+regulate the same pathways. Terms in the red top-right and bottom-left
+quadrants move the same way in both.
 
 ``` r
 
@@ -481,9 +479,8 @@ significant terms in the concordant
 quadrants](enrichVolcano_files/figure-html/concordance-1.png)
 
 `comparison = "reversal"` asks whether one condition undoes another. The
-unshaded quadrants hold the answer: a pathway raised by aging and
-lowered by training, or the reverse. The reference line becomes
-$`y = -x`$.
+blue quadrants hold the answer: a pathway raised by aging and lowered by
+training, or the reverse. The reference line becomes $`y = -x`$.
 
 ``` r
 
@@ -497,18 +494,22 @@ terms in the reversed
 quadrants](enrichVolcano_files/figure-html/reversal-1.png)
 
 A term counts as significant in a contrast when its padj is below
-`term_threshold` (0.05); the colour says whether that holds in one
-contrast or both. Pathways are judged on the false discovery rate alone.
-Scores that combine effect size with p, such as the $`\pi`$-value (Xiao
-et al. 2014), are defined for single proteins, not gene sets. The corner
-counts and the headline share use significant terms only; Spearman’s
-$`\rho`$ uses every plotted term, with a 95% Fieller interval (Fieller
-et al. 1957) when the correlation package (Makowski et al. 2020) is
-installed.
+`term_threshold` (0.05). The colour says whether that holds in one
+contrast or both, using the `up`, `down` and `both` colours of
+[`plot_theme()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_theme.md).
+Pathways are judged on the false discovery rate alone: scores that
+combine effect size with p, such as the $`\pi`$-value (Xiao et
+al. 2014), are defined for single proteins, not gene sets.
+
+The corner counts and the share in the subtitle use significant terms
+only. Spearman’s $`\rho`$ uses every plotted term, with a 95% Fieller
+interval (Fieller et al. 1957) when the correlation package (Makowski et
+al. 2020) is installed. The caption gives the number of plotted and
+significant terms.
 
 `colour_by` and `shape_by` take any per-term column, for example
-`colour_by = "database"`, and `databases`, `collapse` and
-`label_min_size` work as they do for the ring.
+`colour_by = "database"`. `databases` and `collapse` work as they do for
+the ring, and `label_n` and `label_min_size` set which terms are named.
 
 ## Change the look
 
@@ -548,29 +549,17 @@ picks terms the way the ring does and lists each once, with both styles:
 ``` r
 
 lbl <- list_labels(res$fgsea)
-head(lbl[, c("term", "clean", "short")])
-#>                                                    term
-#> 1                        GOSLIM_CYTOPLASMIC_TRANSLATION
-#> 2                          GOSLIM_MUSCLE_SYSTEM_PROCESS
-#> 3 GOSLIM_GENERATION_OF_PRECURSOR_METABOLITES_AND_ENERGY
-#> 4                        GOSLIM_LIPID_METABOLIC_PROCESS
-#> 5                    HALLMARK_OXIDATIVE_PHOSPHORYLATION
-#> 6                                GOSLIM_PROTEIN_FOLDING
-#>                                            clean
-#> 1                        Cytoplasmic Translation
-#> 2                          Muscle System Process
-#> 3 Generation of Precursor Metabolites and Energy
-#> 4                        Lipid Metabolic Process
-#> 5                      Oxidative Phosphorylation
-#> 6                                Protein Folding
-#>                              short
-#> 1          Cytoplasmic Translation
-#> 2            Muscle System Process
-#> 3 Precursor Metabolites\\n& Energy
-#> 4                 Lipid Metabolism
-#> 5                           OXPHOS
-#> 6                  Protein Folding
+knitr::kable(head(lbl[, c("term", "clean", "short")]))
 ```
+
+| term | clean | short |
+|:---|:---|:---|
+| GOSLIM_CYTOPLASMIC_TRANSLATION | Cytoplasmic Translation | Cytoplasmic Translation |
+| GOSLIM_MUSCLE_SYSTEM_PROCESS | Muscle System Process | Muscle System Process |
+| GOSLIM_GENERATION_OF_PRECURSOR_METABOLITES_AND_ENERGY | Generation of Precursor Metabolites and Energy | Precursor Metabolites& Energy |
+| GOSLIM_LIPID_METABOLIC_PROCESS | Lipid Metabolic Process | Lipid Metabolism |
+| HALLMARK_OXIDATIVE_PHOSPHORYLATION | Oxidative Phosphorylation | OXPHOS |
+| GOSLIM_PROTEIN_FOLDING | Protein Folding | Protein Folding |
 
 To rename terms, write the list to CSV, edit the `label` column and pass
 the table back. Write a line break as `\n`:
@@ -591,7 +580,10 @@ plot_volcano_ring(yvo$da, res$fgsea,
   contrast = "Aging",
   labels = c(HALLMARK_OXIDATIVE_PHOSPHORYLATION = "Mito respiration")
 )
-plot_volcano_ring(yvo$da, res$fgsea, contrast = "Aging", labels = function(term) sub("^[A-Z]+_", "", term))
+plot_volcano_ring(yvo$da, res$fgsea,
+  contrast = "Aging",
+  labels = function(term) gsub("_", " ", sub("^[A-Z]+_", "", term))
+)
 ```
 
 ## Write figures and tables

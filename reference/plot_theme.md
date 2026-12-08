@@ -4,8 +4,9 @@ Sets the font and the colours that
 [`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md)
 and
 [`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md)
-use: the up, down and non-significant point colours and the diverging
-ramp that fills arcs by score.
+use: the up, down and non-significant point colours, the colour of terms
+significant in both scatter contrasts, and the diverging ramp that fills
+arcs by score.
 
 ## Usage
 
@@ -17,6 +18,7 @@ plot_theme(
   up = NULL,
   down = NULL,
   ns = NULL,
+  both = NULL,
   score_colours = NULL,
   score_limits = NULL,
   score_stops = NULL
@@ -35,13 +37,20 @@ plot_theme(
 
 - palette:
 
-  `"default"` (red and blue), `"viridis"` (magma) or `"okabe"`
-  (Okabe-Ito, safe for colour-blind readers). `up`, `down`, `ns` and
-  `score_colours` override single parts of it.
+  `"default"` (red and blue), `"viridis"` (purple, teal and yellow) or
+  `"okabe"` (Okabe-Ito, safe for colour-blind readers). `up`, `down`,
+  `ns`, `both` and `score_colours` override single parts of it.
 
 - up, down, ns:
 
-  Colours of up-regulated, down-regulated and non-significant points.
+  Colours of up-regulated, down-regulated and non-significant points. On
+  the scatter, `up` and `down` also mark terms significant only in `x`
+  or only in `y`, and tint the same-direction and opposite-direction
+  quadrants.
+
+- both:
+
+  Scatter colour of terms significant in both contrasts.
 
 - score_colours:
 
