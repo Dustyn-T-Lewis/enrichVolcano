@@ -13,6 +13,10 @@ check_enrichment <- function(x, arg = "enrichment") {
   }
 }
 
+is_enrichment_list <- function(x) {
+  is.list(x) && length(x) > 0 && all(vapply(x, S7::S7_inherits, logical(1), class = enrichment))
+}
+
 contrast_rows <- function(results, contrast) {
   available <- unique(results$contrast)
   if (is.null(contrast)) {
