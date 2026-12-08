@@ -30,8 +30,9 @@
 #'
 #' fry is self-contained: it asks whether a set's proteins change at all, not
 #' whether they change more than the rest. Where many proteins change it flags
-#' most sets, so `run_enrichment()` reports each contrast's share of proteins
-#' at FDR < 0.05 when fry runs.
+#' most sets (Goeman and Buhlmann 2007; Geistlinger et al. 2021), so
+#' `run_enrichment()` reports each contrast's share of proteins at FDR < 0.05
+#' when fry runs.
 #'
 #' @section Trait contrasts:
 #' A contrast with a `trait` (see [read_study()]) asks how abundance tracks a
@@ -61,6 +62,14 @@
 #' @return A named list with one enrichment object per test. Its metadata
 #'   records the ranking statistic and the gene-set versions.
 #' @references
+#' Geistlinger L, Csaba G, Santarelli M, et al. (2021). Toward a gold standard
+#' for benchmarking gene set enrichment analysis. Briefings in Bioinformatics
+#' 22(1):545-556. \doi{10.1093/bib/bbz158}
+#'
+#' Goeman JJ, Buhlmann P (2007). Analyzing gene expression data in terms of
+#' gene sets: methodological issues. Bioinformatics 23(8):980-987.
+#' \doi{10.1093/bioinformatics/btm051}
+#'
 #' Subramanian A, Tamayo P, Mootha VK, et al. (2005). Gene set enrichment
 #' analysis: a knowledge-based approach for interpreting genome-wide expression
 #' profiles. PNAS 102(43):15545-15550. \doi{10.1073/pnas.0506580102}

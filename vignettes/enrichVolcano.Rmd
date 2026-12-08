@@ -29,14 +29,15 @@ The steps:
    signal once.
 4. Plot. `plot_volcano_ring()` puts the volcano inside a ring of enrichment
    terms. `plot_scatter()` compares two contrasts term by term.
+   `plot_dot_matrix()` sets every contrast side by side.
 5. Write. `write_plot()` saves figures to one PDF.
 
 ## Quick start
 
 The `yvo` example study is human muscle from 32 people, young and old,
 before and after resistance training: 2,106 proteins in 62 samples, quantified
-with limpa, with four contrasts. It ships every sheet a study can have, so the
-whole workflow runs on it:
+with limpa. It has four group contrasts and two phenotype contrasts, and
+ships every sheet a study can have, so the whole workflow runs on it:
 
 ```{r read}
 library(enrichVolcano)
@@ -64,6 +65,23 @@ The ring takes the twelve most significant unique terms (padj < 0.05), in
 either direction, from every collection in the object; `databases`,
 `term_threshold`, `n_terms` and `terms` change the selection.
 
+## Before enrichVolcano: the DA table
+
+enrichVolcano starts from differential-abundance results; it does not fit
+them. For label-free data we suggest limpa (Li et al. 2025). It models missing
+values instead of imputing them (Li and Smyth 2023), down-weights protein
+values that rest on few detected peptides, and returns a limma fit. The
+complete matrix and precision weights it produces are the inputs camera and
+fry need here. The limpa paper is a preprint and no independent benchmark has
+compared it with the alternatives, so this is our preference, not a settled
+ranking.
+
+MSstats (Kohler et al. 2023) and msqrob2 (Sticker et al. 2020) are
+peer-reviewed alternatives. proteoDA (Thurman et al. 2023) wraps limma for a
+standard analysis, and limma itself (Ritchie et al. 2015) works on any
+complete matrix. `as_da()` reads limma, limpa, proteoDA and MSstats tables as
+they are, and any other table once you name its columns.
+
 ## Your data
 
 A study is up to five tables, in one Excel workbook (one sheet each) or a
@@ -74,7 +92,7 @@ folder of CSV files:
 | `da_results` | `protein`, `contrast`, `logFC`, `t` or `p`, `padj`, optional `abundance` | everything |
 | `matrix` | protein IDs, then one column per sample | camera, fry |
 | `samples` | `sample`, `group`, optional `subject`, optional covariates | camera, fry |
-| `contrasts` | `name`, `expression`, e.g. `Post - Pre` | camera, fry |
+| `contrasts` | `name`, `expression`, e.g. `Post - Pre`, optional `trait` | camera, fry |
 | `weights` | shaped like `matrix` | optional precision weights |
 
 `read_study()` reads either form and checks that the sheets agree by name:
@@ -154,6 +172,23 @@ blocked fit replaces it, which is why `res$camera` above reports `cameraPR`.
 a correlation between genes in a set; limma's default is 0.01, and
 `inter_gene_cor = NA` estimates it from the data (unblocked designs only),
 which can change results substantially.
+
+Read the three together, because they fail in different ways:
+
+- fgsea treats proteins as independent. Proteins in a set are co-regulated,
+  which makes its p-values too small (Goeman and Bühlmann 2007; Wu and Smyth
+  2012). camera allows for that correlation, so a term fgsea calls and camera
+  does not deserves less weight.
+- fry's question is easy to satisfy. Where a large share of proteins change,
+  most sets contain some of them, and self-contained tests flag a large
+  fraction of sets (Goeman and Bühlmann 2007; Geistlinger et al. 2021). When
+  fry runs, `run_enrichment()` prints each contrast's share of proteins at
+  FDR < 0.05 so you can judge this: 15% for Aging and 6% for Training_Young
+  here.
+- All three test against the proteins measured, not the genome. Sets are cut
+  to the detected proteins before the size filter. A genome-wide background
+  is the most common flaw in published enrichment analyses (Wijesooriya et
+  al. 2022).
 
 Each result is an `enrichment` object, so every figure reads any of them:
 
@@ -292,11 +327,15 @@ multiple-testing correction already covered every term, so redundancy is a
 display decision.
 
 ```{r dedup, eval = FALSE}
-gene_sets <- split(msig$gene_symbol, msig$gs_name)
-x <- dedup_terms(x, gene_sets)
-x <- dedup_terms(x, gene_sets, similarity = "jaccard")
-x <- dedup_terms(x, gene_sets, method = "collapse_pathways", stats = list(Aging = ranks))
+res <- run_enrichment(yvo, sets) |> dedup_terms(sets)
+x <- dedup_terms(x, sets, similarity = "jaccard")
+x <- dedup_terms(x, sets, method = "collapse_pathways", stats = list(Aging = ranks))
 ```
+
+`dedup_terms()` takes one enrichment object or the list `run_enrichment()`
+returns, and the collections from `load_gene_sets()` or your own named list of
+gene vectors. The 0.375 cutoff is EnrichmentMap's preset, not a validated
+optimum; lower it to merge more.
 
 Within each contrast and database, significant terms are walked from the
 smallest padj. A term is redundant when its gene set is similar enough to a
@@ -330,7 +369,7 @@ Deduplication matters for large collections such as Reactome:
 reactome <- load_gene_sets("Reactome")
 set.seed(1)
 aging <- run_enrichment(yvo, reactome, tests = "fgsea")$fgsea
-aging <- dedup_terms(aging, reactome$Reactome)
+aging <- dedup_terms(aging, reactome)
 plot_volcano_ring(yvo$da, aging, contrast = "Aging", title = "Aging, Reactome")
 ```
 
@@ -374,6 +413,82 @@ installed. The caption gives the number of plotted and significant terms.
 `colour_by` and `shape_by` take any per-term column, for example
 `colour_by = "database"`. `databases` and `collapse` work as they do for the
 ring, and `label_n` and `label_min_size` set which terms are named.
+
+## See every contrast at once
+
+`plot_dot_matrix()` puts terms in rows and contrasts in columns. Fill is the
+score, as on the ring. Dot area is \(-\log_{10}\)(padj), capped at 4, and a
+black ring marks the cells below `term_threshold`. Read significance from the
+ring: area is judged less accurately than position (Cleveland and McGill
+1984). The layout is the one clusterProfiler uses for `compareCluster()`
+results (Wu et al. 2021).
+
+```{r matrix, fig.width = 7, fig.height = 9, fig.alt = "Dot matrix of enrichment terms in rows against six contrasts in columns, grouped by the contrast that chose each term"}
+plot_dot_matrix(res$fgsea, n_terms = 4)
+```
+
+Contrasts are taken left to right. Each contributes its `n_terms` most
+significant terms in each direction that an earlier contrast has not taken,
+so a term appears once. Rows are grouped by the contrast that chose them, and
+a box marks that contrast's column. `contrasts` picks and orders the columns;
+`terms` names the rows yourself.
+
+Two strips are optional. `leading_edge = TRUE` adds each row's share of the
+set in the leading edge, for fgsea results. `counts = TRUE` adds the number
+of significant terms per contrast, up above zero and down below.
+
+```{r matrix-strips, fig.width = 9, fig.height = 10, fig.alt = "The same dot matrix with a leading-edge bar beside each row and counts of significant terms under each contrast"}
+plot_dot_matrix(res$fgsea, n_terms = 4, leading_edge = TRUE, counts = TRUE)
+```
+
+## Phenotype contrasts
+
+A group contrast asks how two conditions differ. A phenotype contrast asks
+whether abundance tracks a measurement: do the people whose muscle grew most
+also change a pathway most? Add a numeric column to the sample sheet and name
+it in a `trait` column of the contrast sheet:
+
+```{r trait-sheet}
+yvo$contrasts
+head(yvo$samples, 3)
+```
+
+`vl_thickness_change` is each participant's change in vastus lateralis
+thickness over training, as a z-score. With a trait, the expression's
+arithmetic applies to the groups' slopes on the trait instead of their means.
+`Training_x_VL` is therefore the Post slope minus the Pre slope, averaged
+over young and old: the training response per standard deviation of muscle
+growth.
+
+camera and fry fit `~ 0 + group + group:trait`, one model per trait, so the
+group contrasts are untouched. Samples without a trait value are left out of
+that trait's contrasts, with a message; `type2_fcsa_change` is missing for
+nine participants. fgsea ranks on the trait contrast's rows of `da_results`,
+so your DA tool has to fit the same contrast. The `yvo` trait rows were fitted
+with limma on the limpa matrix.
+
+```{r trait-ring, fig.alt = "Volcano of the training response per unit of muscle growth, ringed by terms tested with camera"}
+plot_volcano_ring(yvo$da, res$camera, contrast = "Training_x_VL", title = "Training response by muscle growth")
+```
+
+The three tests disagree here, and the disagreement is the result:
+
+```{r trait-tests}
+vapply(res, function(x) {
+  r <- x@results
+  sum(r$padj[r$contrast == "Training_x_VL"] < 0.05)
+}, integer(1))
+```
+
+Two of 2,106 proteins pass FDR 0.05 for this contrast. fry, which asks
+whether a set's proteins changed at all, finds nothing. fgsea and camera find
+sets whose proteins lean the same way without any one of them standing out.
+That is a coordinated but weak signal, and with 32 people one or two can set
+a slope. Before reporting a trait result, plot the trait against the
+proteins or the set average and look for the points that carry it. camera and
+ROAST, which fry approximates, are valid for any contrast of a linear model
+(Wu and Smyth 2012; Wu et al. 2010); validity does not make a small sample
+large.
 
 ## Change the look
 
@@ -454,6 +569,9 @@ panels <- list(
 write_plot(panels, "training.pdf", design = "AB\nCC", caption = "fgsea, Hallmark and GO slim")
 ```
 
+A dot matrix with many rows needs a taller page than the 7 by 7.5 inch
+default; set `height` in `write_plot()`.
+
 To see a composite on screen, pass the list to `patchwork::wrap_plots()`:
 
 ```{r composite, fig.width = 10, fig.height = 5.5, fig.alt = "Two volcano rings side by side for trained young and trained old"}
@@ -475,15 +593,44 @@ Ashburner M, Ball CA, Blake JA, et al. (2000). Gene Ontology: tool for the
 unification of biology. *Nature Genetics* 25:25-29.
 <https://doi.org/10.1038/75556>
 
+Cleveland WS, McGill R (1984). Graphical perception: theory, experimentation,
+and application to the development of graphical methods. *Journal of the
+American Statistical Association* 79:531-554.
+<https://doi.org/10.1080/01621459.1984.10478080>
+
 Fieller EC, Hartley HO, Pearson ES (1957). Tests for rank correlation
 coefficients. I. *Biometrika* 44:470-481.
 <https://doi.org/10.1093/biomet/44.3-4.470>
 
+Geistlinger L, Csaba G, Santarelli M, et al. (2021). Toward a gold standard
+for benchmarking gene set enrichment analysis. *Briefings in Bioinformatics*
+22:545-556. <https://doi.org/10.1093/bib/bbz158>
+
+Goeman JJ, Bühlmann P (2007). Analyzing gene expression data in terms of gene
+sets: methodological issues. *Bioinformatics* 23:980-987.
+<https://doi.org/10.1093/bioinformatics/btm051>
+
 Gene Ontology Consortium (2023). The Gene Ontology knowledgebase in 2023.
 *Genetics* 224:iyad031. <https://doi.org/10.1093/genetics/iyad031>
 
+Kohler D, Staniak M, Tsai TH, et al. (2023). MSstats version 4.0:
+statistical analyses of quantitative mass spectrometry-based proteomic
+experiments with chromatography-based quantification at scale. *Journal of
+Proteome Research* 22:1466-1482.
+<https://doi.org/10.1021/acs.jproteome.2c00834>
+
 Korotkevich G, Sukhov V, Sergushichev A (2019). Fast gene set enrichment
 analysis. *bioRxiv*. <https://doi.org/10.1101/060012>
+
+Li M, Smyth GK (2023). Neither random nor censored: estimating
+intensity-dependent probabilities for missing values in label-free
+proteomics. *Bioinformatics* 39:btad200.
+<https://doi.org/10.1093/bioinformatics/btad200>
+
+Li M, Cobbold SA, Smyth GK (2025). Quantification and differential analysis
+of mass spectrometry proteomics data with probabilistic recovery of
+information from missing values. *bioRxiv*.
+<https://doi.org/10.1101/2025.04.28.651125>
 
 Liberzon A, Subramanian A, Pinchback R, et al. (2011). Molecular signatures
 database (MSigDB) 3.0. *Bioinformatics* 27:1739-1740.
@@ -515,9 +662,22 @@ Smyth GK, Michaud J, Scott HS (2005). Use of within-array replicate spots for
 assessing differential expression in microarray experiments. *Bioinformatics*
 21:2067-2075. <https://doi.org/10.1093/bioinformatics/bti270>
 
+Sticker A, Goeminne L, Martens L, Clement L (2020). Robust summarization and
+inference in proteome-wide label-free quantification. *Molecular & Cellular
+Proteomics* 19:1209-1219. <https://doi.org/10.1074/mcp.RA119.001624>
+
 Subramanian A, Tamayo P, Mootha VK, et al. (2005). Gene set enrichment
 analysis: a knowledge-based approach for interpreting genome-wide expression
 profiles. *PNAS* 102:15545-15550. <https://doi.org/10.1073/pnas.0506580102>
+
+Thurman TJ, Washam CL, Alkam D, et al. (2023). proteoDA: a package for
+quantitative proteomics. *Journal of Open Source Software* 8:5184.
+<https://doi.org/10.21105/joss.05184>
+
+Wijesooriya K, Jadaan SA, Perera KL, Kaur T, Ziemann M (2022). Urgent need
+for consistent standards in functional enrichment analysis. *PLOS
+Computational Biology* 18:e1009935.
+<https://doi.org/10.1371/journal.pcbi.1009935>
 
 Wu D, Lim E, Vaillant F, et al. (2010). ROAST: rotation gene set tests for
 complex microarray experiments. *Bioinformatics* 26:2176-2182.
