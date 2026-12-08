@@ -133,15 +133,12 @@ test_that("the default draws from every database", {
 })
 
 test_that("the panel widens to fit long labels at the sides", {
-  x <- make_toy_ring_enrichment()
-  r <- x@results
-  r$term[r$term == "HALLMARK_TOY_B"] <- "HALLMARK_A_VERY_LONG_PATHWAY_NAME_THAT_SITS_AT_THE_SIDE"
-  x@results <- r
   ranges <- function(p) ggplot2::ggplot_build(p)$layout$panel_params[[1]][c("x.range", "y.range")]
   short <- ranges(ring())
-  long <- ranges(ring(x = x))
+  long <- ranges(ring(labels = c(HALLMARK_TOY_B = "A very long pathway name\nthat sits at the side")))
   expect_gt(diff(long$x.range), diff(short$x.range))
   expect_equal(sum(long$x.range), 0)
+  expect_equal(long$x.range, long$y.range)
 })
 
 test_that("a ring whose terms all go one way keeps them in that half", {
@@ -204,13 +201,7 @@ test_that("labels on a crowded one-sided ring do not overlap", {
   up <- data.frame(term = paste0("SET_", words), score = seq(3, 1.5, length.out = 12), padj = 0.001 * 1:12, size = 50)
   x <- suppressMessages(as_enrichment(list(toy = up), enrichment_test = "custom", score_type = "NES"))
   p <- suppressMessages(plot_volcano_ring(make_toy_da(), x))
-  arc_labels <- function(d) "label" %in% names(d) && any(grepl("Peroxisome", d$label))
-  d <- Filter(arc_labels, ggplot2::ggplot_build(p)$data)[[1]]
-  b <- label_boxes(d$x, d$y, d$hjust, d$vjust, d$label, d$size[1])
-  pairs <- utils::combn(nrow(b), 2)
-  clash <- b$x0[pairs[1, ]] < b$x1[pairs[2, ]] & b$x0[pairs[2, ]] < b$x1[pairs[1, ]] &
-    b$y0[pairs[1, ]] < b$y1[pairs[2, ]] & b$y0[pairs[2, ]] < b$y1[pairs[1, ]]
-  expect_false(any(clash))
+  expect_false(ring_labels_clash(p, 7, 7.5))
 })
 
 test_that("no arc is wider than in a full ring of 12", {

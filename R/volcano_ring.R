@@ -81,24 +81,41 @@ ev_ring_geometry <- function(enrich_df, term_col, padj_col, nes_col,
   ring
 }
 
-# Estimated extent of each ring label box in plot units. Label boxes grow
-# outward from their anchor. Per point of label_size, a bold character is about
-# 0.073 units wide and a line 0.112 units tall, plus 0.18 of padding, as
-# measured on the 7 in panel that write_plot() draws.
-label_boxes <- function(x, y, hjust, vjust, label, label_size) {
-  lines <- strsplit(label, "\n", fixed = TRUE)
-  w <- vapply(lines, function(l) max(nchar(l)), numeric(1)) * label_size * 0.073 + 0.18
-  h <- lengths(lines) * label_size * 0.112 + 0.18
+# Panel width, in inches, that label room is solved for: the panel of the
+# 7 x 7.5 in page that write_plot() gives each figure.
+ring_panel_in <- 6.5
+
+# Drawn width and height of each label in inches, padding included.
+label_inches <- function(label, label_size, family) {
+  if (grDevices::dev.cur() == 1) {
+    grDevices::pdf(NULL)
+    on.exit(grDevices::dev.off())
+  }
+  gp <- grid::gpar(fontsize = label_size * ggplot2::.pt, fontface = "bold", fontfamily = family, lineheight = 0.85)
+  pad <- 4 / 72
+  measure <- function(convert, extent) {
+    vapply(label, function(l) convert(extent(grid::textGrob(l, gp = gp)), "in", valueOnly = TRUE),
+      numeric(1),
+      USE.NAMES = FALSE
+    ) + pad
+  }
+  data.frame(w = measure(grid::convertWidth, grid::grobWidth), h = measure(grid::convertHeight, grid::grobHeight))
+}
+
+# Label boxes in plot units, growing outward from their anchors, on a panel
+# with `per_in` plot units to the inch.
+label_boxes <- function(x, y, hjust, vjust, size_in, per_in) {
+  w <- size_in$w * per_in
+  h <- size_in$h * per_in
   data.frame(x0 = x - hjust * w, x1 = x + (1 - hjust) * w, y0 = y - vjust * h, y1 = y + (1 - vjust) * h)
 }
 
 # Walks the labels by angle and pushes each outward, one box height at a time
-# and at most four times, while it overlaps a label placed before it. Boxes are
-# sized 30% up, because a wide legend or a smaller page shrinks the panel by
-# about that much and labels grow in plot units as it does.
-stagger_labels <- function(angle, r, hjust, vjust, label, label_size) {
+# and at most four times, while it comes within a tenth of its size of a label
+# placed before it.
+stagger_labels <- function(angle, r, hjust, vjust, size_in, per_in) {
   box <- function(i) {
-    label_boxes(r[i] * sin(angle[i]), r[i] * cos(angle[i]), hjust[i], vjust[i], label[i], 1.3 * label_size)
+    label_boxes(r[i] * sin(angle[i]), r[i] * cos(angle[i]), hjust[i], vjust[i], size_in[i, ], per_in)
   }
   overlaps <- function(a, b) a$x0 < b$x1 & b$x0 < a$x1 & a$y0 < b$y1 & b$y0 < a$y1
   placed <- integer(0)
@@ -110,6 +127,25 @@ stagger_labels <- function(angle, r, hjust, vjust, label, label_size) {
     placed <- c(placed, i)
   }
   r
+}
+
+# Label radii and the panel half-width, in plot units, that hold every label
+# box on a panel `ring_panel_in` wide. A label's size in plot units grows with
+# the limits it sets, so the half-width is iterated until it stops growing.
+# `fits` is FALSE when it never does: the labels are too wide for the panel.
+fit_ring_labels <- function(angle, r, hjust, vjust, size_in, floor_r) {
+  half <- floor_r
+  fits <- FALSE
+  for (i in 1:50) {
+    per_in <- 2 * half / ring_panel_in
+    placed <- stagger_labels(angle, r, hjust, vjust, size_in * 1.1, per_in)
+    box <- label_boxes(placed * sin(angle), placed * cos(angle), hjust, vjust, size_in, per_in)
+    need <- max(floor_r, abs(unlist(box))) * 1.02
+    fits <- need <= half * 1.001
+    if (fits) break
+    half <- need
+  }
+  list(r = placed, half = half, fits = fits)
 }
 
 #' @keywords internal
@@ -250,7 +286,6 @@ plot_volcano_ring <- function(da, enrichment,
   arc_span <- rlang::arg_match(arc_span)
   validate_ring_geometry(ring_radius, volcano_radius, arc_height_range)
   tick_width <- 0.3
-  label_headroom <- 0.5
   label_gap <- 0.6
   point_size <- 1.1
   point_alpha <- 0.85
@@ -416,12 +451,13 @@ plot_volcano_ring <- function(da, enrichment,
     count_badge(vr * 0.7, pal$up) |>
     count_badge(-vr * 0.7, pal$down)
 
-  # An empty ring keeps the room its arcs and labels would take, so its volcano
-  # draws at the scale of the others; a label is wrapped at 15 characters.
-  max_r <- ring_r1 + arc_height_range[2] + label_headroom
-  max_r <- max_r + label_gap + label_boxes(0, 0, 0, 0, strrep("x", 15), label_size)$x1
-  x_half <- NULL
-  y_half <- NULL
+  # An empty ring keeps the room a 15-character label would take, so its
+  # volcano draws at the scale of the others.
+  floor_r <- ring_r1 + arc_height_range[2] + label_gap
+  if (nrow(ring) == 0) {
+    placeholder <- label_inches(strrep("x", 15), label_size, theme$base_family)
+    half <- fit_ring_labels(pi / 2, floor_r, 0, 0.5, placeholder, floor_r)$half
+  }
   if (nrow(ring) > 0) {
     if (nrow(ticks) > 0) {
       p <- p + ggplot2::geom_segment(
@@ -451,12 +487,23 @@ plot_volcano_ring <- function(da, enrichment,
   }
   if (nrow(ring) > 0) {
     lbl <- ring
-    lbl$.ev_label_r <- lbl$arc_r1_var + label_gap
     lbl$.ev_hjust <- (1 - sin(lbl$.ev_mid_rad)) / 2
     lbl$.ev_vjust <- (1 - cos(lbl$.ev_mid_rad)) / 2
-    lbl$.ev_label_r <- stagger_labels(
-      lbl$.ev_mid_rad, lbl$.ev_label_r, lbl$.ev_hjust, lbl$.ev_vjust, lbl$.ev_clean_label, label_size
+    fit <- fit_ring_labels(
+      lbl$.ev_mid_rad, lbl$arc_r1_var + label_gap, lbl$.ev_hjust, lbl$.ev_vjust,
+      label_inches(lbl$.ev_clean_label, label_size, theme$base_family), floor_r
     )
+    if (!fit$fits) {
+      cli::cli_warn(
+        c(
+          "The term labels are too wide to fit a 7 in page at {.code label_size = {label_size}}.",
+          i = "Shorten them or add line breaks with {.arg labels}, or lower {.arg label_size}."
+        ),
+        class = c("enrichVolcano_label_warning", "enrichVolcano_warning")
+      )
+    }
+    lbl$.ev_label_r <- fit$r
+    half <- fit$half
     lbl$.ev_lbl_x <- lbl$.ev_label_r * sin(lbl$.ev_mid_rad)
     lbl$.ev_lbl_y <- lbl$.ev_label_r * cos(lbl$.ev_mid_rad)
     lbl$.ev_lead_x <- (lbl$arc_r1_var + 0.1) * sin(lbl$.ev_mid_rad)
@@ -464,10 +511,6 @@ plot_volcano_ring <- function(da, enrichment,
     lbl$.ev_lead_ex <- (lbl$.ev_label_r - 0.05) * sin(lbl$.ev_mid_rad)
     lbl$.ev_lead_ey <- (lbl$.ev_label_r - 0.05) * cos(lbl$.ev_mid_rad)
     lbl$.ev_lab_fill <- ifelse(lbl$.ev_is_up, pal$up, pal$down)
-    max_r <- max(lbl$.ev_label_r) + label_headroom
-    box <- label_boxes(lbl$.ev_lbl_x, lbl$.ev_lbl_y, lbl$.ev_hjust, lbl$.ev_vjust, lbl$.ev_clean_label, label_size)
-    x_half <- max(max_r, abs(c(box$x0, box$x1)) + label_headroom)
-    y_half <- max(max_r, abs(c(box$y0, box$y1)) + label_headroom)
 
     p <- p +
       ggplot2::geom_segment(
@@ -507,8 +550,7 @@ plot_volcano_ring <- function(da, enrichment,
       subtitle = subtitle
     ) +
     ggplot2::coord_fixed(
-      xlim = c(-1, 1) * ((x_half %||% max_r) + 0.1),
-      ylim = c(-1, 1) * ((y_half %||% max_r) + 0.1), clip = "off"
+      xlim = c(-1, 1) * half, ylim = c(-1, 1) * half, clip = "off"
     ) +
     ggplot2::theme_void(
       base_size = theme$base_size, base_family = theme$base_family
