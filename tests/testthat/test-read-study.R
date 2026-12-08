@@ -141,8 +141,23 @@ test_that("the YvO study ships its limpa matrix, weights and design", {
   expect_identical(dim(s$matrix), c(2106L, 62L))
   expect_identical(dim(s$weights), dim(s$matrix))
   expect_identical(length(unique(s$samples$subject)), 32L)
-  expect_setequal(s$contrasts$name, c("Training_Young", "Training_Old", "Aging", "Interaction"))
+  expect_identical(
+    s$contrasts$name,
+    c("Training_Young", "Training_Old", "Aging", "Interaction", "Training_x_VL", "Training_x_fCSA")
+  )
   expect_identical(s$info$species, "Homo sapiens")
+})
+
+test_that("the YvO study ships two traits, one of them with gaps, and no other participant data", {
+  skip_if_not_installed("org.Hs.eg.db")
+  s <- quietly(read_example("yvo"))
+  expect_named(s$samples, c("sample", "group", "subject", "vl_thickness_change", "type2_fcsa_change"))
+  expect_identical(s$contrasts$trait, c(rep(NA, 4), "vl_thickness_change", "type2_fcsa_change"))
+  expect_false(anyNA(s$samples$vl_thickness_change))
+  expect_identical(sum(is.na(s$samples$type2_fcsa_change)), 18L)
+  per_subject <- tapply(s$samples$vl_thickness_change, s$samples$subject, function(x) length(unique(x)))
+  expect_true(all(per_subject == 1))
+  expect_identical(as.integer(table(s$da$contrast)), rep(2106L, 6))
 })
 
 test_that("the rat study is a DA table alone", {

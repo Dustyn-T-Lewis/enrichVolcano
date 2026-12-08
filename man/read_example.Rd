@@ -20,6 +20,18 @@ and contrasts, so every test in \code{\link[=run_enrichment]{run_enrichment()}} 
 table alone, in rat, for fgsea and the figures. Call with no name to list
 them.
 }
+\section{Traits in \code{yvo}}{
+
+The sample sheet carries two traits per participant, as z-scores: the
+change in vastus lateralis thickness over training (\code{vl_thickness_change})
+and the change in type II fibre cross-sectional area (\code{type2_fcsa_change},
+not measured in nine participants). \code{Training_x_VL} and \code{Training_x_fCSA}
+contrast the training response, averaged over the two age groups, on each
+trait. Their DA rows were fitted with limma on the shipped matrix and
+weights, blocking on subject; the four group contrasts are the study's own
+limpa results.
+}
+
 \examples{
 read_example()
 }

@@ -187,6 +187,16 @@ matched_weights <- function(tbl, matrix) {
 #' table alone, in rat, for fgsea and the figures. Call with no name to list
 #' them.
 #'
+#' @section Traits in `yvo`:
+#' The sample sheet carries two traits per participant, as z-scores: the
+#' change in vastus lateralis thickness over training (`vl_thickness_change`)
+#' and the change in type II fibre cross-sectional area (`type2_fcsa_change`,
+#' not measured in nine participants). `Training_x_VL` and `Training_x_fCSA`
+#' contrast the training response, averaged over the two age groups, on each
+#' trait. Their DA rows were fitted with limma on the shipped matrix and
+#' weights, blocking on subject; the four group contrasts are the study's own
+#' limpa results.
+#'
 #' @param name A study name, or `NULL` to list them.
 #' @return The study, as [read_study()] returns it, with its index row in
 #'   `info`; or the index as a data frame.
