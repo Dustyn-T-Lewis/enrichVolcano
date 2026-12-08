@@ -8,7 +8,7 @@ ev_ring_r_outer <- 4.8
 #' @keywords internal
 #' @noRd
 ev_ring_geometry <- function(enrich_df, term_col, padj_col, nes_col,
-                             magnitude_col, genes_list, order_by = "padj",
+                             magnitude_col, genes_list,
                              gap_intra = 3, gap_split = 8,
                              arc_r0 = ev_ring_r_outer,
                              min_height = 0.05, max_height = 1.6,
@@ -27,14 +27,8 @@ ev_ring_geometry <- function(enrich_df, term_col, padj_col, nes_col,
 
   up <- ring[ring$.ev_is_up, , drop = FALSE]
   dn <- ring[!ring$.ev_is_up, , drop = FALSE]
-  ord_key <- function(df) {
-    switch(order_by,
-      padj = df[[padj_col]],
-      score = -abs(df[[nes_col]])
-    )
-  }
-  up <- up[order(ord_key(up)), , drop = FALSE]
-  dn <- dn[order(ord_key(dn)), , drop = FALSE]
+  up <- up[order(up[[padj_col]]), , drop = FALSE]
+  dn <- dn[order(dn[[padj_col]]), , drop = FALSE]
   n_up <- nrow(up)
   n_dn <- nrow(dn)
 
@@ -175,6 +169,12 @@ ev_tick_data <- function(ring_data, da, gene_col, logfc_col,
 #' collections is drawn once. `terms` overrides all of this with a hand-picked
 #' set.
 #'
+#' @section Fixed layout:
+#' Arcs are ordered by `padj` within each half, and arc height shows
+#' `-log10(padj)` for NES and set size for other scores. Add a subtitle or a
+#' panel tag with `+ ggplot2::labs()`, and set the fill limits with
+#' `plot_theme(score_limits = )`.
+#'
 #' @param da DA results from [as_da()]; the rows for `contrast` are drawn.
 #'   Points are called significant on `padj`, or on `p` when `padj` is empty.
 #'   To colour by another statistic, such as a pi-value, pass it to [as_da()]
@@ -200,14 +200,10 @@ ev_tick_data <- function(ring_data, da, gene_col, logfc_col,
 #' @param p_threshold Significance cutoff for volcano points.
 #' @param logfc_threshold Effect-size cutoff; a point is called up/down only
 #'   when `abs(logFC) >= logfc_threshold` as well as significant.
-#' @param title,subtitle,tag Title, subtitle and panel tag.
+#' @param title Plot title.
+#' @param label_genes Gene symbols or accessions to label on the volcano.
+#'   `NULL` (default) labels none.
 #' @param volcano_radius Radius of the volcano in plot units.
-#' @param x_scale Horizontal compression of the point cloud (default 1). Values
-#'   below 1 pull points toward the fold-change axis so the widest points clear
-#'   the enrichment ring; the up/down axis annotations are unaffected.
-#' @param y_scale Vertical compression of the point cloud (default 1), anchored
-#'   at the fold-change axis. Values below 1 lower the tallest points so they
-#'   clear the `-log10 p` label at the top of the volcano.
 #' @param ring_radius Inner radius of the enrichment ring (default 4.8), where
 #'   the leading-edge tick band begins. Raise it to widen the central breathing
 #'   gap around the volcano, lower it to close it. Keep it above
@@ -215,48 +211,13 @@ ev_tick_data <- function(ring_data, da, gene_col, logfc_col,
 #' @param ring_thickness Radial width of the tick band between `ring_radius` and
 #'   the foot of the coloured arcs (default 0.55). This is the length of the
 #'   leading-edge ticks; widen it to make ticks easier to read.
-#' @param tick_width Line width of the leading-edge ticks (default 0.3).
-#' @param label_headroom Extra radial room (data units, default 0.5) reserved
-#'   beyond the outermost pathway label so its box stays enclosed within the
-#'   square panel rather than clipping or spilling into a neighbour. Raise it
-#'   when wide label boxes are clipped; lower it to pack the ring tighter.
-#' @param disc_colour Optional fill for a tinted central disc.
-#' @param score_limits Length-2 numeric or `NULL`; limits of the arc fill scale.
-#'   `NULL` uses `c(-3, 3)` for NES, and otherwise spans the largest absolute
-#'   significant score in the whole object, so every contrast shares a scale.
-#' @param magnitude What arc height encodes: `"neg_log_padj"` or `"size"`.
-#'   `NULL` picks `"neg_log_padj"` for NES and `"size"` otherwise, so fill and
-#'   height never repeat the same number for fry or camera results; without
-#'   set sizes it falls back to `"neg_log_padj"`.
-#' @param arc_order Angular order of arcs within each up/down half:
-#'   `"padj"` (default, lowest FDR first) or `"score"` (strongest absolute score
-#'   first). The up/down split itself is always by direction.
 #' @param arc_span How a ring whose terms all go one way is laid out:
 #'   `"split"` (default) keeps them in their half, up on the right and down on
 #'   the left; `"auto"` spreads them over the whole circle, clockwise from the
 #'   top. A ring with terms in both directions is split either way.
 #' @param arc_height_range Length-2 numeric `c(min, max)` for the shortest
 #'   and tallest arc; widen it to exaggerate the magnitude encoding.
-#' @param show_counts Draw the up/down significant-point count badges.
-#' @param point_size,point_alpha Volcano point size (default 1.1) and opacity.
 #' @param label_size Text size of the term labels and the point labels.
-#' @param label_gap Radial gap between each arc's outer top and its own label
-#'   (default 0.6). Anchoring per-arc keeps every leader line the same short
-#'   length regardless of arc height; the label box grows outward from this
-#'   point so it never overlaps the arc. Widen it to lengthen all leaders.
-#' @param count_size Text size of the up/down count badges (default 2.4).
-#' @param count_x_mult,count_y_mult Badge position as a fraction of the volcano
-#'   radius (default 0.7).
-#' @param axis_size Text size of the `up`/`down`/`log2 FC`/`-log10 p` axis
-#'   annotations (default 2.2).
-#' @param label_mode Which points get a gene label: `"none"`,
-#'   `"top_per_direction"` (`label_n` up and `label_n` down),
-#'   `"by_significance"` (`label_n` in total) or `"by_genes"` (the proteins in
-#'   `label_genes`).
-#' @param label_n How many points the two top modes label.
-#' @param label_rank_by Rank points for the top modes by `"significance"`
-#'   (smallest `p`) or `"logfc"` (largest absolute fold change).
-#' @param label_genes Gene symbols or accessions to label with `"by_genes"`.
 #' @param theme Output of [plot_theme()].
 #' @return A ggplot.
 #' @export
@@ -278,55 +239,24 @@ plot_volcano_ring <- function(da, enrichment,
                               p_threshold = 0.05,
                               logfc_threshold = 0,
                               title = NULL,
-                              subtitle = NULL,
-                              tag = NULL,
+                              label_genes = NULL,
                               volcano_radius = 4.0,
-                              x_scale = 1,
-                              y_scale = 1,
                               ring_radius = 4.8,
                               ring_thickness = 0.55,
-                              tick_width = 0.3,
-                              label_headroom = 0.5,
-                              disc_colour = NULL,
-                              score_limits = NULL,
-                              magnitude = NULL,
-                              arc_order = c("padj", "score"),
-                              arc_span = c("split", "auto"),
                               arc_height_range = c(0.4, 1.6),
-                              show_counts = TRUE,
-                              point_size = 1.1,
-                              point_alpha = 0.85,
+                              arc_span = c("split", "auto"),
                               label_size = 2.8,
-                              label_gap = 0.6,
-                              count_size = 2.4,
-                              count_x_mult = 0.7,
-                              count_y_mult = 0.7,
-                              axis_size = 2.2,
-                              label_mode = c(
-                                "none", "top_per_direction",
-                                "by_significance", "by_genes"
-                              ),
-                              label_n = 5,
-                              label_rank_by = c("significance", "logfc"),
-                              label_genes = NULL,
                               theme = plot_theme()) {
-  do.call(draw_ring, as.list(environment()))
-}
-
-# The body of plot_volcano_ring().
-draw_ring <- function(da, enrichment, contrast, databases, collapse, term_threshold, n_terms, terms, labels,
-                      p_threshold, logfc_threshold, title, subtitle, tag, volcano_radius, x_scale,
-                      y_scale, ring_radius, ring_thickness, tick_width, label_headroom, disc_colour,
-                      score_limits, magnitude, arc_order, arc_span = "split", arc_height_range, show_counts,
-                      point_size,
-                      point_alpha, label_size, label_gap, count_size, count_x_mult, count_y_mult,
-                      axis_size, label_mode, label_n, label_rank_by, label_genes, theme) {
-  arc_order <- match.arg(arc_order, c("padj", "score"))
-  arc_span <- match.arg(arc_span, c("split", "auto"))
-  label_mode <- match.arg(label_mode, c("none", "top_per_direction", "by_significance", "by_genes"))
-  label_rank_by <- match.arg(label_rank_by, c("significance", "logfc"))
-  ev_assert_colour(disc_colour)
-  validate_ring_geometry(ring_radius, volcano_radius, arc_height_range, label_headroom)
+  arc_span <- rlang::arg_match(arc_span)
+  validate_ring_geometry(ring_radius, volcano_radius, arc_height_range)
+  tick_width <- 0.3
+  label_headroom <- 0.5
+  label_gap <- 0.6
+  point_size <- 1.1
+  point_alpha <- 0.85
+  count_size <- 2.4
+  axis_size <- 2.2
+  subtitle <- NULL
 
   if (!inherits(da, "enrichVolcano_da")) {
     ev_abort(
@@ -347,16 +277,15 @@ draw_ring <- function(da, enrichment, contrast, databases, collapse, term_thresh
   enrich_df <- contrast_rows(enrichment@results, contrast)
   if (is.null(terms)) enrich_df <- filter_view(enrich_df, databases, collapse)
   enrich_df <- ring_terms(enrich_df, term_threshold, n_terms, terms)
-  magnitude <- default_magnitude(magnitude, score_type, enrich_df$size)
+  magnitude <- default_magnitude(score_type, enrich_df$size)
   if (nrow(enrich_df) == 0) {
     ev_inform("No terms pass the selection, so the ring is empty.", class = "enrichVolcano_empty_ring")
-    subtitle <- subtitle %||% "No terms pass the selection"
+    subtitle <- "No terms pass the selection"
   }
   has_padj <- !all(is.na(da$padj))
 
   pal <- theme$palette
-  score_limits <- score_limits %||% theme$score_limits %||%
-    default_score_limits(score_type, enrichment@results, term_threshold)
+  score_limits <- theme$score_limits %||% default_score_limits(score_type, enrichment@results, term_threshold)
   vr <- volcano_radius * 0.92
   ring_r0 <- ring_radius
   ring_r1 <- ring_radius + ring_thickness
@@ -379,20 +308,15 @@ draw_ring <- function(da, enrichment, contrast, databases, collapse, term_thresh
   y_max <- max(v$.ev_neg_log10p, na.rm = TRUE)
   if (!is.finite(x_max) || x_max == 0) x_max <- 1
   if (!is.finite(y_max) || y_max == 0) y_max <- 1
-  v$.ev_x_plot <- lfc / x_max * vr * x_scale
-  v$.ev_y_plot <- v$.ev_neg_log10p / y_max * 2 * vr * y_scale - vr
+  v$.ev_x_plot <- lfc / x_max * vr
+  v$.ev_y_plot <- v$.ev_neg_log10p / y_max * 2 * vr - vr
   v_ns <- v[v$.ev_direction == "ns", , drop = FALSE]
   v_sig <- v[v$.ev_direction != "ns", , drop = FALSE]
 
   v_labels <- v
   v_labels$x_plot <- v$.ev_x_plot
   v_labels$y_plot <- v$.ev_y_plot
-  lab_pts <- ev_select_labels(
-    v_labels,
-    mode = label_mode, n = label_n, rank_by = label_rank_by,
-    genes = label_genes, p_col = pval_col,
-    p_threshold = p_threshold, logfc_threshold = logfc_threshold
-  )
+  lab_pts <- gene_labels(v_labels, label_genes)
 
   mag_vec <- switch(magnitude,
     neg_log_padj = -log10(pmax(enrich_df$padj, .Machine$double.xmin)),
@@ -401,7 +325,7 @@ draw_ring <- function(da, enrichment, contrast, databases, collapse, term_thresh
   ring <- ev_ring_geometry(enrich_df,
     term_col = "term", padj_col = "padj",
     nes_col = "score", magnitude_col = mag_vec,
-    genes_list = enrich_df$leading_edge, order_by = arc_order, arc_r0 = ring_r1,
+    genes_list = enrich_df$leading_edge, arc_r0 = ring_r1,
     min_height = arc_height_range[1], max_height = arc_height_range[2],
     labels = labels, arc_span = arc_span
   )
@@ -411,17 +335,6 @@ draw_ring <- function(da, enrichment, contrast, databases, collapse, term_thresh
   )
 
   p <- ggplot2::ggplot()
-
-  if (!is.null(disc_colour)) {
-    disc <- data.frame(
-      x = ring_r0 * cos(seq(0, 2 * pi, length.out = 200)),
-      y = ring_r0 * sin(seq(0, 2 * pi, length.out = 200))
-    )
-    p <- p + ggplot2::geom_polygon(
-      data = disc, ggplot2::aes(.data$x, .data$y),
-      fill = disc_colour, alpha = 0.12, colour = NA, inherit.aes = FALSE
-    )
-  }
 
   if (nrow(ring) > 0) {
     p <- p + ggforce::geom_arc_bar(
@@ -486,24 +399,22 @@ draw_ring <- function(da, enrichment, contrast, databases, collapse, term_thresh
       size = axis_size, colour = "grey40", fontface = "bold.italic"
     )
 
-  if (show_counts) {
-    count_badge <- function(p, x, fill) {
-      p +
-        ggplot2::annotate("label",
-          x = x, y = vr * count_y_mult, label = if (x > 0) n_up else n_down,
-          size = count_size, colour = "grey20", fill = fill, fontface = "bold",
-          linewidth = 0.3, label.r = ggplot2::unit(2, "pt"),
-          label.padding = ggplot2::unit(2, "pt")
-        ) +
-        ggplot2::annotate("text",
-          x = x, y = vr * count_y_mult, label = if (x > 0) n_up else n_down,
-          size = count_size, colour = "white", fontface = "bold"
-        )
-    }
-    p <- p |>
-      count_badge(vr * count_x_mult, pal$up) |>
-      count_badge(-vr * count_x_mult, pal$down)
+  count_badge <- function(p, x, fill) {
+    p +
+      ggplot2::annotate("label",
+        x = x, y = vr * 0.7, label = if (x > 0) n_up else n_down,
+        size = count_size, colour = "grey20", fill = fill, fontface = "bold",
+        linewidth = 0.3, label.r = ggplot2::unit(2, "pt"),
+        label.padding = ggplot2::unit(2, "pt")
+      ) +
+      ggplot2::annotate("text",
+        x = x, y = vr * 0.7, label = if (x > 0) n_up else n_down,
+        size = count_size, colour = "white", fontface = "bold"
+      )
   }
+  p <- p |>
+    count_badge(vr * 0.7, pal$up) |>
+    count_badge(-vr * 0.7, pal$down)
 
   # An empty ring keeps the room its arcs and labels would take, so its volcano
   # draws at the scale of the others; a label is wrapped at 15 characters.
@@ -593,8 +504,7 @@ draw_ring <- function(da, enrichment, contrast, databases, collapse, term_thresh
   p +
     ggplot2::labs(
       title = title %||% "",
-      subtitle = subtitle %||% NULL,
-      tag = tag %||% NULL
+      subtitle = subtitle
     ) +
     ggplot2::coord_fixed(
       xlim = c(-1, 1) * ((x_half %||% max_r) + 0.1),

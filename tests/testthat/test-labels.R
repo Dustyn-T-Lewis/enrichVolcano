@@ -9,67 +9,20 @@ make_lbl_input <- function() {
   )
 }
 
-test_that("ev_select_labels mode = 'none' returns zero rows", {
-  out <- ev_select_labels(
-    make_lbl_input(),
-    mode = "none", n = 5, rank_by = "significance",
-    genes = NULL, p_col = "P.Value",
-    p_threshold = 0.05, logfc_threshold = 0
-  )
-  expect_equal(nrow(out), 0L)
+test_that("gene_labels picks no rows without genes", {
+  expect_identical(nrow(gene_labels(make_lbl_input(), NULL)), 0L)
 })
 
-test_that("ev_select_labels mode = 'top_per_direction' picks n per side", {
-  out <- ev_select_labels(
-    make_lbl_input(),
-    mode = "top_per_direction", n = 2, rank_by = "significance",
-    genes = NULL, p_col = "P.Value",
-    p_threshold = 0.05, logfc_threshold = 0
-  )
-  expect_equal(nrow(out), 4L)
-  expect_true(any(out$logFC > 0))
-  expect_true(any(out$logFC < 0))
-})
-
-test_that("ev_select_labels mode = 'by_significance' returns the top n by significance", {
-  out <- ev_select_labels(
-    make_lbl_input(),
-    mode = "by_significance", n = 3, rank_by = "significance",
-    genes = NULL, p_col = "P.Value",
-    p_threshold = 0.05, logfc_threshold = 0
-  )
-  expect_equal(nrow(out), 3L)
-})
-
-test_that("ev_select_labels rank_by = 'logfc' sorts by |logFC|", {
-  out <- ev_select_labels(
-    make_lbl_input(),
-    mode = "by_significance", n = 2, rank_by = "logfc",
-    genes = NULL, p_col = "P.Value",
-    p_threshold = 0.05, logfc_threshold = 0
-  )
-  expect_equal(sort(out$gene), c("G1", "G10"))
-})
-
-test_that("ev_select_labels mode = 'by_genes' matches symbols and accessions", {
-  out <- ev_select_labels(
-    make_lbl_input(),
-    mode = "by_genes", n = 0, rank_by = "significance",
-    genes = c("G2", "P9"), p_col = "P.Value",
-    p_threshold = 0.05, logfc_threshold = 0
-  )
-  expect_equal(sort(out$gene), c("G2", "G9"))
+test_that("gene_labels matches symbols and accessions", {
+  out <- gene_labels(make_lbl_input(), c("G2", "P9"))
+  expect_identical(sort(out$gene), c("G2", "G9"))
 })
 
 test_that("a point without a gene symbol is labelled with its accession", {
   d <- make_lbl_input()
   d$gene[1:2] <- c(NA, "")
-  out <- ev_select_labels(
-    d,
-    mode = "by_significance", n = 2, rank_by = "significance",
-    genes = NULL, p_col = "P.Value", p_threshold = 0.05, logfc_threshold = 0
-  )
-  expect_setequal(out$label_text, c("P1", "G10"))
+  out <- gene_labels(d, c("P1", "P2", "G10"))
+  expect_setequal(out$label_text, c("P1", "P2", "G10"))
 })
 
 test_that("clean_label reads the shipped table, short by default", {
@@ -116,31 +69,6 @@ test_that("clean_label passes missing and empty names through", {
 
 test_that("clean_label refuses an unknown style", {
   expect_error(clean_label("HALLMARK_APOPTOSIS", style = "tiny"), class = "rlang_error")
-})
-
-test_that("plot_volcano_ring with label_mode = 'top_per_direction' runs", {
-  p <- suppressMessages(plot_volcano_ring(
-    make_toy_da(), make_toy_ring_enrichment(),
-    label_mode = "top_per_direction", label_n = 2
-  ))
-  expect_s3_class(p, "ggplot")
-})
-
-test_that("plot_volcano_ring with label_mode = 'by_significance' runs", {
-  p <- suppressMessages(plot_volcano_ring(
-    make_toy_da(), make_toy_ring_enrichment(),
-    label_mode = "by_significance", label_n = 3
-  ))
-  expect_s3_class(p, "ggplot")
-})
-
-test_that("plot_volcano_ring with label_mode = 'by_genes' runs", {
-  p <- suppressMessages(plot_volcano_ring(
-    make_toy_da(), make_toy_ring_enrichment(),
-    label_mode = "by_genes",
-    label_genes = c("G1", "G15")
-  ))
-  expect_s3_class(p, "ggplot")
 })
 
 test_that("labels replace the cleaned names of the terms they name", {

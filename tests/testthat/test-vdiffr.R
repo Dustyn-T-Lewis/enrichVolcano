@@ -11,9 +11,7 @@ toy_ring <- function(...) {
 snapshots <- list(
   "toy-default" = list(title = "toy default"),
   "toy-viridis" = list(title = "toy viridis", theme = plot_theme(palette = "viridis")),
-  "toy-okabe" = list(title = "toy okabe", theme = plot_theme(palette = "okabe")),
-  "toy-magnitude-size" = list(title = "toy size", magnitude = "size"),
-  "toy-gene-labels" = list(title = "toy gene labels", label_mode = "top_per_direction", label_n = 3)
+  "toy-okabe" = list(title = "toy okabe", theme = plot_theme(palette = "okabe"))
 )
 
 for (name in names(snapshots)) {

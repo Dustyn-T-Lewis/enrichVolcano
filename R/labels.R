@@ -1,37 +1,8 @@
-#' Select which volcano points to label
-#'
-#' @param df Single-contrast DA rows with `protein`, `gene` and `logFC`.
-#' @param mode One of `"none"`, `"top_per_direction"`, `"by_significance"`,
-#'   `"by_genes"`.
-#' @param n Cap for the top modes (per direction for `top_per_direction`).
-#' @param rank_by `"significance"` (smaller `p_col` first) or `"logfc"`
-#'   (larger `|logFC|` first).
-#' @param genes For `"by_genes"`: matched against `gene` and `protein`.
-#' @param p_col Column that ranks and filters points.
-#' @param p_threshold,logfc_threshold Cutoffs defining the candidate pool.
-#' @return The rows to label, with a `label_text` column (the gene symbol, or
-#'   the accession when the symbol is missing).
-#' @keywords internal
-#' @noRd
-ev_select_labels <- function(df, mode, n, rank_by, genes,
-                             p_col, p_threshold, logfc_threshold) {
+# The volcano points to label: rows whose symbol or accession is in `genes`,
+# with `label_text` holding the symbol, or the accession when there is none.
+gene_labels <- function(df, genes) {
   df$label_text <- ifelse(is.na(df$gene) | !nzchar(df$gene), df$protein, df$gene)
-  if (mode == "by_genes") {
-    return(df[df$gene %in% genes | df$protein %in% genes, , drop = FALSE])
-  }
-  if (mode == "none") {
-    return(df[0, , drop = FALSE])
-  }
-
-  sig <- df[[p_col]] < p_threshold & abs(df$logFC) >= logfc_threshold
-  pool <- df[sig & !is.na(sig), , drop = FALSE]
-  ord <- if (rank_by == "logfc") order(-abs(pool$logFC)) else order(pool[[p_col]])
-  pool <- pool[ord, , drop = FALSE]
-  if (mode == "by_significance") {
-    return(utils::head(pool, n))
-  }
-  # logFC == 0 belongs to neither direction and is intentionally excluded.
-  rbind(utils::head(pool[pool$logFC > 0, , drop = FALSE], n), utils::head(pool[pool$logFC < 0, , drop = FALSE], n))
+  df[df$gene %in% genes | df$protein %in% genes, , drop = FALSE]
 }
 
 #' Clean a pathway name for display

@@ -385,19 +385,19 @@ ring, and `label_n` and `label_min_size` set which terms are named.
 plot_volcano_ring(yvo$da, res$fgsea,
   contrast = "Training_Young",
   theme = plot_theme(palette = "okabe"),
-  label_mode = "top_per_direction", label_n = 4
+  label_genes = c("SDHA", "COX4I1")
 )
 ```
 
 The arguments you will reach for most:
 
-- `magnitude`: what arc height encodes, `"neg_log_padj"` or `"size"`.
+- `volcano_radius`, `ring_radius`, `ring_thickness`: the size of the volcano
+  and where the ring sits around it.
 - `arc_height_range`: shortest and tallest arc.
-- `arc_order`: order arcs by `"padj"` or by absolute score within each half.
-- `x_scale`, `y_scale`: compress the volcano when points crowd the ring.
-- `label_mode`, `label_n`, `label_genes`: which proteins get text.
-- `labels`: the label style, or your own names (see below).
-- `show_counts`, `disc_colour`: count badges and a tinted central disc.
+- `arc_span`: `"auto"` spreads a one-way ring over the whole circle.
+- `label_genes`: the proteins that get text.
+- `labels`, `label_size`: the label style or your own names (see below), and
+  their size.
 
 ## Name the terms
 
