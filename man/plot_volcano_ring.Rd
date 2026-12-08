@@ -71,9 +71,10 @@ Skipped, with a note, when the object has no database labels.}
 
 \item{terms}{Optional character vector of exact term names to draw instead.}
 
-\item{labels}{Term labels. \code{"short"} (default) or \code{"clean"} picks the
-style of \code{\link[=clean_label]{clean_label()}}. Your own names replace it for the terms they
-name, as a character vector named by term, such as
+\item{labels}{Term labels. \code{"short"} (default) or \code{"clean"} picks a style
+from the label table shipped with the package: \code{"short"} fits two ring
+lines, \code{"clean"} spells every word out. Your own names replace it for
+the terms they name, as a character vector named by term, such as
 \code{c(HALLMARK_OXIDATIVE_PHOSPHORYLATION = "Mito respiration")}, or as a data
 frame with \code{term} and \code{label} columns. A function takes the term names and
 returns one label each. A label with a line break (\verb{\\n}, typed or

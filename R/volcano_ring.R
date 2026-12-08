@@ -11,7 +11,7 @@ ev_ring_geometry <- function(enrich_df, term_col, padj_col, nes_col,
                              magnitude_col, genes_list, order_by = "padj",
                              gap_intra = 3, gap_split = 8,
                              arc_r0 = ev_ring_r_outer,
-                             min_height = 0.05, max_height = 1.6, proportional = FALSE,
+                             min_height = 0.05, max_height = 1.6,
                              labels = NULL, arc_span = "split") {
   if (nrow(enrich_df) == 0) {
     return(enrich_df)
@@ -39,9 +39,6 @@ ev_ring_geometry <- function(enrich_df, term_col, padj_col, nes_col,
   n_dn <- nrow(dn)
 
   scale_h <- function(df) {
-    if (proportional) {
-      return(arc_r0 + max_height * df$.ev_magnitude)
-    }
     if (nrow(df) == 1) {
       return(arc_r0 + (min_height + max_height) / 2)
     }
@@ -192,9 +189,10 @@ ev_tick_data <- function(ring_data, da, gene_col, logfc_col,
 #' @param term_threshold Terms need `padj` below this to be drawn.
 #' @param n_terms Most unique terms drawn, counted across both directions.
 #' @param terms Optional character vector of exact term names to draw instead.
-#' @param labels Term labels. `"short"` (default) or `"clean"` picks the
-#'   style of [clean_label()]. Your own names replace it for the terms they
-#'   name, as a character vector named by term, such as
+#' @param labels Term labels. `"short"` (default) or `"clean"` picks a style
+#'   from the label table shipped with the package: `"short"` fits two ring
+#'   lines, `"clean"` spells every word out. Your own names replace it for
+#'   the terms they name, as a character vector named by term, such as
 #'   `c(HALLMARK_OXIDATIVE_PHOSPHORYLATION = "Mito respiration")`, or as a data
 #'   frame with `term` and `label` columns. A function takes the term names and
 #'   returns one label each. A label with a line break (`\n`, typed or
@@ -315,17 +313,14 @@ plot_volcano_ring <- function(da, enrichment,
   do.call(draw_ring, as.list(environment()))
 }
 
-# The body of plot_volcano_ring(), shared with plot_bias_ring(). It takes every
-# plot_volcano_ring() argument; `normalise` scales fill and arc height to the
-# strongest drawn term.
+# The body of plot_volcano_ring().
 draw_ring <- function(da, enrichment, contrast, databases, collapse, term_threshold, n_terms, terms, labels,
                       p_threshold, logfc_threshold, title, subtitle, tag, volcano_radius, x_scale,
                       y_scale, ring_radius, ring_thickness, tick_width, label_headroom, disc_colour,
                       score_limits, magnitude, arc_order, arc_span = "split", arc_height_range, show_counts,
                       point_size,
                       point_alpha, label_size, label_gap, count_size, count_x_mult, count_y_mult,
-                      axis_size, label_mode, label_n, label_rank_by, label_genes, theme,
-                      term_labels = TRUE, normalise = FALSE) {
+                      axis_size, label_mode, label_n, label_rank_by, label_genes, theme) {
   arc_order <- match.arg(arc_order, c("padj", "score"))
   arc_span <- match.arg(arc_span, c("split", "auto"))
   label_mode <- match.arg(label_mode, c("none", "top_per_direction", "by_significance", "by_genes"))
@@ -362,15 +357,6 @@ draw_ring <- function(da, enrichment, contrast, databases, collapse, term_thresh
   pal <- theme$palette
   score_limits <- score_limits %||% theme$score_limits %||%
     default_score_limits(score_type, enrichment@results, term_threshold)
-  if (normalise) {
-    subtitle <- subtitle %||% sprintf(
-      "%d up, %d down of %d significant terms",
-      sum(enrich_df$score > 0), sum(enrich_df$score < 0), nrow(enrich_df)
-    )
-    if (nrow(enrich_df) > 0) enrich_df$score <- enrich_df$score / max(abs(enrich_df$score))
-    score_type <- paste(score_type, "/ max")
-    score_limits <- c(-1, 1)
-  }
   vr <- volcano_radius * 0.92
   ring_r0 <- ring_radius
   ring_r1 <- ring_radius + ring_thickness
@@ -408,19 +394,15 @@ draw_ring <- function(da, enrichment, contrast, databases, collapse, term_thresh
     p_threshold = p_threshold, logfc_threshold = logfc_threshold
   )
 
-  mag_vec <- if (normalise) {
-    abs(enrich_df$score)
-  } else {
-    switch(magnitude,
-      neg_log_padj = -log10(pmax(enrich_df$padj, .Machine$double.xmin)),
-      size         = enrich_df$size
-    )
-  }
+  mag_vec <- switch(magnitude,
+    neg_log_padj = -log10(pmax(enrich_df$padj, .Machine$double.xmin)),
+    size         = enrich_df$size
+  )
   ring <- ev_ring_geometry(enrich_df,
     term_col = "term", padj_col = "padj",
     nes_col = "score", magnitude_col = mag_vec,
     genes_list = enrich_df$leading_edge, order_by = arc_order, arc_r0 = ring_r1,
-    min_height = arc_height_range[1], max_height = arc_height_range[2], proportional = normalise,
+    min_height = arc_height_range[1], max_height = arc_height_range[2],
     labels = labels, arc_span = arc_span
   )
   ticks <- ev_tick_data(ring, v,
@@ -526,7 +508,7 @@ draw_ring <- function(da, enrichment, contrast, databases, collapse, term_thresh
   # An empty ring keeps the room its arcs and labels would take, so its volcano
   # draws at the scale of the others; a label is wrapped at 15 characters.
   max_r <- ring_r1 + arc_height_range[2] + label_headroom
-  if (term_labels) max_r <- max_r + label_gap + label_boxes(0, 0, 0, 0, strrep("x", 15), label_size)$x1
+  max_r <- max_r + label_gap + label_boxes(0, 0, 0, 0, strrep("x", 15), label_size)$x1
   x_half <- NULL
   y_half <- NULL
   if (nrow(ring) > 0) {
@@ -556,8 +538,7 @@ draw_ring <- function(da, enrichment, contrast, databases, collapse, term_thresh
         limits = score_limits, oob = scales::squish, name = score_type
       )
   }
-  if (nrow(ring) > 0 && !term_labels) max_r <- max(ring$arc_r1_var) + label_headroom
-  if (nrow(ring) > 0 && term_labels) {
+  if (nrow(ring) > 0) {
     lbl <- ring
     lbl$.ev_label_r <- lbl$arc_r1_var + label_gap
     lbl$.ev_hjust <- (1 - sin(lbl$.ev_mid_rad)) / 2

@@ -15,14 +15,11 @@ reference:
     contents:
       - plot_volcano_ring
       - plot_scatter
-      - plot_bias_ring
   - title: "Write"
     contents:
       - write_plot
-      - write_table
   - title: "Labels"
     contents:
-      - clean_label
       - list_labels
   - title: "Style"
     contents:
