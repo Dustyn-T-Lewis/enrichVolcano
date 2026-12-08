@@ -37,7 +37,7 @@ opposite-direction quadrants.}
 \code{score_stops} they spread evenly across \code{score_limits}, or \code{c(-3, 3)}.}
 
 \item{score_limits}{Length-2 limits of the score scale. \code{NULL} lets each
-plot choose; see \code{score_limits} in \code{\link[=plot_volcano_ring]{plot_volcano_ring()}}.}
+plot choose from its own scores.}
 
 \item{score_stops}{Score values at which each ramp colour sits, one per
 colour.}

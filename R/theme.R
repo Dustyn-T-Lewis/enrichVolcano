@@ -18,7 +18,7 @@
 #' @param score_colours Colours of the score ramp, low to high. Without
 #'   `score_stops` they spread evenly across `score_limits`, or `c(-3, 3)`.
 #' @param score_limits Length-2 limits of the score scale. `NULL` lets each
-#'   plot choose; see `score_limits` in [plot_volcano_ring()].
+#'   plot choose from its own scores.
 #' @param score_stops Score values at which each ramp colour sits, one per
 #'   colour.
 #' @return A list with `base_size`, `base_family`, `palette` and

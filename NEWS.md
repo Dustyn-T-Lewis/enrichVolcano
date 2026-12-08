@@ -1,3 +1,35 @@
+# enrichVolcano 3.0.0 (in development)
+
+3.0.0 is a smaller package. The last release with everything listed below is
+2.3.1.
+
+## Breaking changes
+
+* `plot_bias_ring()`, `write_table()` and `write_labels()` are gone, and
+  `clean_label()` is no longer exported. Write a results table with
+  `utils::write.csv(x@results)`, and labels with
+  `utils::write.csv(list_labels(x))`.
+* `plot_volcano_ring()` takes 20 arguments, down from 41. Dimensions stay:
+  `volcano_radius`, `ring_radius`, `ring_thickness`, `arc_height_range`,
+  `arc_span` and `label_size`. Fine positioning is fixed at the 2.3.1
+  defaults. `label_genes` alone chooses the proteins to label. Set a subtitle
+  or tag with `+ ggplot2::labs()`, and fill limits with
+  `plot_theme(score_limits = )`.
+* `as_da()` recognises limma, limpa, proteoDA and MSstats tables. Tables from
+  other tools are read by naming their columns.
+* Two example studies ship, `yvo` and `mito`. The other five are in 2.3.1.
+
+## Changes
+
+* Ring labels are measured at their drawn font and the panel is sized to hold
+  them on the 7 by 7.5 inch page `write_plot()` gives, and on larger pages.
+  The ring draws about 8% larger as a result. Labels too wide for that page
+  give a warning. `label_headroom` is gone.
+
+## Bug fixes
+
+* `plot_scatter()` no longer warns when no term is significant.
+
 # enrichVolcano 2.3.1
 
 ## Bug fixes
