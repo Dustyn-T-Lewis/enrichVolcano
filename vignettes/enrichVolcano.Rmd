@@ -21,8 +21,7 @@ enrichVolcano turns differential-abundance results into enrichment figures.
 The steps:
 
 1. Read your results. `read_study()` reads a set of study files; `as_da()`
-   reads one DA table from limma, limpa, proteoDA, MSstats, proDA, msqrob2,
-   prolfQua or ProtRank.
+   reads one DA table from limma, limpa, proteoDA or MSstats.
 2. Get enrichment. `run_enrichment()` runs fgsea, camera and fry.
    `as_enrichment()` converts results you already have. Both return one
    validated `enrichment` object per test.
@@ -86,8 +85,8 @@ because `-` inside one would read as subtraction. An interaction is a
 difference of differences: `(BFR_T2 - BFR_T1) - (HLRT_T2 - HLRT_T1)`.
 
 The `da_results` sheet can use each tool's own column names; `as_da()`
-recognises limma and limpa `topTable()`, proteoDA, MSstats, proDA, msqrob2,
-prolfQua and ProtRank output, and takes column arguments for anything else.
+recognises limma and limpa `topTable()`, proteoDA and MSstats output, and
+takes column arguments for anything else.
 Proteins are ranked by the moderated t where the table has one, otherwise by
 the signed \(-\log_{10}\) p-value (Reimand et al. 2019), or by the signed
 \(-\log_{10}\) padj when that is all the table has.
