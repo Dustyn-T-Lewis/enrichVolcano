@@ -33,6 +33,7 @@ plot_volcano_ring(
   score_limits = NULL,
   magnitude = NULL,
   arc_order = c("padj", "score"),
+  arc_span = c("split", "auto"),
   arc_height_range = c(0.4, 1.6),
   show_counts = TRUE,
   point_size = 1.1,
@@ -185,6 +186,13 @@ plot_volcano_ring(
   Angular order of arcs within each up/down half: `"padj"` (default,
   lowest FDR first) or `"score"` (strongest absolute score first). The
   up/down split itself is always by direction.
+
+- arc_span:
+
+  How a ring whose terms all go one way is laid out: `"split"` (default)
+  keeps them in their half, up on the right and down on the left;
+  `"auto"` spreads them over the whole circle, clockwise from the top. A
+  ring with terms in both directions is split either way.
 
 - arc_height_range:
 
