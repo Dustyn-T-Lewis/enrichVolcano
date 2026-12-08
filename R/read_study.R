@@ -10,7 +10,10 @@ study_sheets <- c("matrix", "samples", "contrasts", "da_results", "weights")
 #' * `samples`: `sample` and `group`, optionally `subject` for repeated
 #'   measures, plus any covariate columns.
 #' * `contrasts`: `name` and `expression`, arithmetic on group names such as
-#'   `Post - Pre` or `(B_Post - B_Pre) - (A_Post - A_Pre)`.
+#'   `Post - Pre` or `(B_Post - B_Pre) - (A_Post - A_Pre)`. An optional `trait`
+#'   column names a numeric column of `samples`; that row then contrasts the
+#'   groups' slopes on the trait instead of their means (see
+#'   [run_enrichment()]). Leave it blank for a group contrast.
 #' * `weights` (optional): precision weights shaped like `matrix`.
 #'
 #' `da_results` alone is enough for fgsea and the figures; fry and camera also
@@ -49,7 +52,7 @@ read_study <- function(path, species = "Homo sapiens") {
   )
   if (length(present) == 3) {
     study$samples <- check_samples(sheets$samples)
-    study$contrasts <- check_contrasts(sheets$contrasts, study$samples$group, study$da$contrast)
+    study$contrasts <- check_contrasts(sheets$contrasts, study$samples, study$da$contrast)
     study$matrix <- numeric_matrix(sheets$matrix, "matrix")
     check_sample_links(study$matrix, study$samples)
     study$matrix <- study$matrix[, study$samples$sample, drop = FALSE]
@@ -97,10 +100,10 @@ check_samples <- function(samples) {
   samples
 }
 
-check_contrasts <- function(contrasts, groups, da_contrasts) {
+check_contrasts <- function(contrasts, samples, da_contrasts) {
   require_columns(contrasts, c("name", "expression"))
   used <- unique(unlist(lapply(contrasts$expression, function(e) all.vars(str2lang(e)))))
-  unknown <- setdiff(used, groups)
+  unknown <- setdiff(used, samples$group)
   if (length(unknown) > 0) {
     ev_abort("Contrasts use groups not in {.field samples}: {.val {unknown}}.", class = "enrichVolcano_input_error")
   }
@@ -116,7 +119,25 @@ check_contrasts <- function(contrasts, groups, da_contrasts) {
       class = "enrichVolcano_input_error"
     )
   }
+  if (!is.null(contrasts$trait)) contrasts$trait <- check_traits(contrasts$trait, samples)
   contrasts
+}
+
+check_traits <- function(trait, samples) {
+  trait <- trimws(as.character(trait))
+  trait[!nzchar(trait)] <- NA
+  named <- unique(trait[!is.na(trait)])
+  unknown <- setdiff(named, names(samples))
+  if (length(unknown) > 0) {
+    ev_abort("Contrasts name traits not in {.field samples}: {.val {unknown}}.", class = "enrichVolcano_input_error")
+  }
+  not_numeric <- named[!vapply(samples[named], is.numeric, logical(1))]
+  if (length(not_numeric) > 0) {
+    ev_abort("A trait must be a numeric {.field samples} column: {.val {not_numeric}}.",
+      class = "enrichVolcano_data_error"
+    )
+  }
+  trait
 }
 
 numeric_matrix <- function(tbl, name) {

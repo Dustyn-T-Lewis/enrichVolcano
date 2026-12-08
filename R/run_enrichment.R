@@ -28,6 +28,24 @@
 #' `inter_gene_cor` (limma's default, 0.01); `NA` estimates it from the data,
 #' which can change results substantially and needs an unblocked design.
 #'
+#' fry is self-contained: it asks whether a set's proteins change at all, not
+#' whether they change more than the rest. Where many proteins change it flags
+#' most sets, so `run_enrichment()` reports each contrast's share of proteins
+#' at FDR < 0.05 when fry runs.
+#'
+#' @section Trait contrasts:
+#' A contrast with a `trait` (see [read_study()]) asks how abundance tracks a
+#' numeric sample column instead of how group means differ. The design becomes
+#' `~ 0 + group + group:trait`, with the trait centred, and the contrast's
+#' arithmetic is applied to the per-group slopes: `Post - Pre` with a trait is
+#' the Post slope minus the Pre slope. Each trait is fitted in its own model,
+#' so group contrasts are unaffected. Samples without a trait value are left
+#' out of that trait's contrasts. camera and ROAST, which fry approximates,
+#' test any contrast of a linear model (Wu and Smyth 2012; Wu et al. 2010).
+#' fgsea ranks on the trait contrast's rows of the DA table, as for any other
+#' contrast. With few subjects one or two can set a slope, so plot the trait
+#' against the proteins of interest before reading a trait result.
+#'
 #' @param study Output of [read_study()], or of [as_da()] for fgsea alone.
 #' @param gene_sets Output of [load_gene_sets()], a named list of collections
 #'   of gene-symbol vectors, or one named list of sets.
@@ -88,9 +106,8 @@ run_enrichment <- function(study, gene_sets, tests = c("fgsea", "camera", "fry")
   out <- list()
   if ("fgsea" %in% tests) out$fgsea <- run_fgsea(study, collections, min_size, max_size)
   if (length(limma_tests) > 0) {
-    model <- limma_model(study, subject_effect, covariates)
-    model$inter_gene_cor <- inter_gene_cor
-    if ("camera" %in% limma_tests && is.na(inter_gene_cor) && !is.null(model$block)) {
+    models <- limma_models(study, subject_effect, covariates)
+    if ("camera" %in% limma_tests && is.na(inter_gene_cor) && !is.null(models[[1]]$block)) {
       ev_abort(
         c(
           "A blocked design runs camera as {.fn limma::cameraPR}, which cannot estimate {.arg inter_gene_cor}.",
@@ -99,9 +116,30 @@ run_enrichment <- function(study, gene_sets, tests = c("fgsea", "camera", "fry")
         class = "enrichVolcano_param_error"
       )
     }
-    for (test in limma_tests) out[[test]] <- run_limma_test(test, model, collections, min_size, max_size)
+    if ("fry" %in% limma_tests) inform_da_share(study$da)
+    for (test in limma_tests) {
+      out[[test]] <- run_limma_test(test, models, collections, inter_gene_cor, min_size, max_size)
+    }
   }
   out
+}
+
+inform_da_share <- function(da) {
+  share <- vapply(split(da$padj, factor(da$contrast, unique(da$contrast))), function(q) {
+    mean(q < 0.05, na.rm = TRUE)
+  }, numeric(1))
+  share <- share[!is.na(share)]
+  if (length(share) == 0) {
+    return(invisible())
+  }
+  listed <- paste0(names(share), " ", round(100 * share), "%")
+  ev_inform(
+    c(
+      "Proteins at FDR < 0.05: {listed}.",
+      i = "fry flags most sets where that share is high."
+    ),
+    class = "enrichVolcano_da_share"
+  )
 }
 
 as_study <- function(x) {
@@ -196,7 +234,7 @@ fill_abundance <- function(da, matrix) {
   da
 }
 
-limma_model <- function(study, subject_effect, covariates) {
+limma_models <- function(study, subject_effect, covariates) {
   rlang::check_installed("limma", reason = "to run camera and fry.")
   n_missing <- sum(is.na(study$matrix))
   if (n_missing > 0) {
@@ -218,29 +256,55 @@ limma_model <- function(study, subject_effect, covariates) {
     w <- w[genes$protein, , drop = FALSE]
     rownames(w) <- genes$gene
   }
-  samples <- study$samples
-  design <- design_matrix(samples, subject_effect, covariates)
-  cm <- limma::makeContrasts(contrasts = study$contrasts$expression, levels = design)
-  colnames(cm) <- study$contrasts$name
+  if (subject_effect == "block" && is.null(study$samples$subject)) {
+    ev_inform("No {.field subject} column, so samples are treated as independent.",
+      class = "enrichVolcano_no_blocking"
+    )
+  }
+  trait <- study$contrasts$trait %||% rep(NA_character_, nrow(study$contrasts))
+  models <- lapply(unique(trait), function(one) {
+    limma_model(m, w, study$samples, study$contrasts[trait %in% one, , drop = FALSE], one, subject_effect, covariates)
+  })
+  structure(models, contrasts = study$contrasts$name)
+}
+
+# One fitted design: the group contrasts, or the contrasts on one trait.
+limma_model <- function(m, w, samples, contrasts, trait, subject_effect, covariates) {
+  if (!is.na(trait)) {
+    keep <- !is.na(samples[[trait]])
+    if (!all(keep)) {
+      ev_inform(
+        "{sum(!keep)} sample{?s} without {.field {trait}} left out of {.val {contrasts$name}}.",
+        class = "enrichVolcano_trait_dropped"
+      )
+    }
+    samples <- samples[keep, , drop = FALSE]
+    m <- m[, keep, drop = FALSE]
+    w <- w[, keep, drop = FALSE]
+    used <- unique(unlist(lapply(contrasts$expression, function(e) all.vars(str2lang(e)))))
+    empty <- setdiff(used, samples$group)
+    if (length(empty) > 0) {
+      ev_abort(
+        "No sample with {.field {trait}} in {.val {empty}}, which {.val {contrasts$name}} needs.",
+        class = "enrichVolcano_data_error"
+      )
+    }
+  }
+  design <- design_matrix(samples, subject_effect, covariates, trait)
+  cm <- contrast_matrix(contrasts, design, samples$group, trait)
 
   model <- list(m = m, w = w, design = design, cm = cm, block = NULL, correlation = NULL)
-  if (subject_effect == "block") {
-    if (is.null(samples$subject)) {
-      ev_inform("No {.field subject} column, so samples are treated as independent.",
-        class = "enrichVolcano_no_blocking"
-      )
-    } else {
-      model$block <- samples$subject
-      dupcor <- limma::duplicateCorrelation(m, design, block = model$block, weights = w)
-      model$correlation <- dupcor$consensus.correlation
-      fit <- limma::lmFit(m, design, block = model$block, correlation = model$correlation, weights = w)
-      model$t <- limma::eBayes(limma::contrasts.fit(fit, cm))$t
-    }
+  if (subject_effect == "block" && !is.null(samples$subject)) {
+    model$block <- samples$subject
+    dupcor <- limma::duplicateCorrelation(m, design, block = model$block, weights = w)
+    model$correlation <- dupcor$consensus.correlation
+    fit <- limma::lmFit(m, design, block = model$block, correlation = model$correlation, weights = w)
+    model$t <- limma::eBayes(limma::contrasts.fit(fit, cm))$t
   }
   model
 }
 
-design_matrix <- function(samples, subject_effect, covariates) {
+design_matrix <- function(samples, subject_effect, covariates, trait = NA_character_) {
   require_columns(samples, covariates)
   if (subject_effect == "fixed") require_columns(samples, "subject")
   group <- factor(samples$group)
@@ -250,14 +314,42 @@ design_matrix <- function(samples, subject_effect, covariates) {
     data$subject <- factor(samples$subject)
     terms <- c(terms, "subject")
   }
+  if (!is.na(trait)) {
+    data$.trait <- samples[[trait]] - mean(samples[[trait]])
+    terms <- c(terms, "group:.trait")
+  }
   design <- stats::model.matrix(stats::reformulate(terms), data)
   colnames(design)[seq_len(nlevels(group))] <- levels(group)
+  if (!is.na(trait) && qr(design)$rank < ncol(design)) {
+    ev_abort(
+      c(
+        "The per-group slopes on {.field {trait}} cannot be estimated with this design.",
+        i = "A trait that is constant within a subject needs {.code subject_effect = \"block\"}.",
+        i = "Each group also needs at least two different trait values."
+      ),
+      class = "enrichVolcano_data_error"
+    )
+  }
   design
 }
 
-run_limma_test <- function(test, model, collections, min_size, max_size) {
-  blocked_camera <- test == "camera" && !is.null(model$block)
-  per_contrast <- lapply(colnames(model$cm), function(contrast) {
+# Contrast expressions are arithmetic on group names. Without a trait they
+# weight the group means; with one, the same weights go on the group slopes.
+contrast_matrix <- function(contrasts, design, group, trait) {
+  if (is.na(trait)) {
+    cm <- limma::makeContrasts(contrasts = contrasts$expression, levels = design)
+    colnames(cm) <- contrasts$name
+    return(cm)
+  }
+  slopes <- limma::makeContrasts(contrasts = contrasts$expression, levels = levels(factor(group)))
+  cm <- matrix(0, ncol(design), nrow(contrasts), dimnames = list(colnames(design), contrasts$name))
+  cm[grep(":.trait", colnames(design), fixed = TRUE), ] <- slopes
+  cm
+}
+
+run_limma_test <- function(test, models, collections, inter_gene_cor, min_size, max_size) {
+  blocked_camera <- test == "camera" && !is.null(models[[1]]$block)
+  one_contrast <- function(model, contrast) {
     do.call(rbind, lapply(names(collections), function(db) {
       index <- limma::ids2indices(collections[[db]], rownames(model$m))
       index <- index[lengths(index) >= min_size & lengths(index) <= max_size]
@@ -269,10 +361,10 @@ run_limma_test <- function(test, model, collections, min_size, max_size) {
           block = model$block, correlation = model$correlation, weights = model$w, sort = "none"
         )
       } else if (blocked_camera) {
-        limma::cameraPR(model$t[, contrast], index, inter.gene.cor = model$inter_gene_cor, sort = FALSE)
+        limma::cameraPR(model$t[, contrast], index, inter.gene.cor = inter_gene_cor, sort = FALSE)
       } else {
         limma::camera(model$m, index, model$design, model$cm[, contrast],
-          weights = model$w, inter.gene.cor = model$inter_gene_cor, sort = FALSE
+          weights = model$w, inter.gene.cor = inter_gene_cor, sort = FALSE
         )
       }
       res$term <- rownames(res)
@@ -280,8 +372,12 @@ run_limma_test <- function(test, model, collections, min_size, max_size) {
       rownames(res) <- NULL
       res
     }))
-  })
-  names(per_contrast) <- colnames(model$cm)
+  }
+  per_contrast <- list()
+  for (model in models) {
+    for (contrast in colnames(model$cm)) per_contrast[contrast] <- list(one_contrast(model, contrast))
+  }
+  per_contrast <- per_contrast[attr(models, "contrasts")]
   if (all(vapply(per_contrast, is.null, logical(1)))) {
     ev_abort(
       "There is no gene set with {min_size} to {max_size} genes present in the data.",
@@ -291,10 +387,10 @@ run_limma_test <- function(test, model, collections, min_size, max_size) {
   name <- if (blocked_camera) "cameraPR" else test
   x <- as_enrichment(per_contrast, enrichment_test = name)
   x@metadata$gene_sets <- attr(collections, "versions")
-  if (test == "camera") x@metadata$inter_gene_cor <- model$inter_gene_cor
+  if (test == "camera") x@metadata$inter_gene_cor <- inter_gene_cor
   x@metadata$design <- list(
-    columns = colnames(model$design), blocked = !is.null(model$block),
-    correlation = model$correlation, weighted = !is.null(model$w)
+    columns = colnames(models[[1]]$design), blocked = !is.null(models[[1]]$block),
+    correlation = models[[1]]$correlation, weighted = !is.null(models[[1]]$w)
   )
   x
 }

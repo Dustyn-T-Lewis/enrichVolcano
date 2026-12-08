@@ -70,6 +70,26 @@ result records \code{cameraPR} as its test. Precision weights are used when the
 study has them. camera assumes genes within a set correlate at
 \code{inter_gene_cor} (limma's default, 0.01); \code{NA} estimates it from the data,
 which can change results substantially and needs an unblocked design.
+
+fry is self-contained: it asks whether a set's proteins change at all, not
+whether they change more than the rest. Where many proteins change it flags
+most sets, so \code{run_enrichment()} reports each contrast's share of proteins
+at FDR < 0.05 when fry runs.
+}
+
+\section{Trait contrasts}{
+
+A contrast with a \code{trait} (see \code{\link[=read_study]{read_study()}}) asks how abundance tracks a
+numeric sample column instead of how group means differ. The design becomes
+\code{~ 0 + group + group:trait}, with the trait centred, and the contrast's
+arithmetic is applied to the per-group slopes: \code{Post - Pre} with a trait is
+the Post slope minus the Pre slope. Each trait is fitted in its own model,
+so group contrasts are unaffected. Samples without a trait value are left
+out of that trait's contrasts. camera and ROAST, which fry approximates,
+test any contrast of a linear model (Wu and Smyth 2012; Wu et al. 2010).
+fgsea ranks on the trait contrast's rows of the DA table, as for any other
+contrast. With few subjects one or two can set a slope, so plot the trait
+against the proteins of interest before reading a trait result.
 }
 
 \references{

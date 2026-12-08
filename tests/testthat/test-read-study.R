@@ -179,3 +179,30 @@ test_that("a sample listed twice is refused", {
   dir <- edited_study("samples", function(s) rbind(s, s[1, ]), drop = "weights")
   expect_error(quietly(read_study(dir)), "twice", class = "enrichVolcano_input_error")
 })
+
+trait_files <- function(trait, strength = c(1, 2, 4, 7, 1, 2, 4, 7), env = parent.frame()) {
+  dir <- edited_study("samples", function(x) cbind(x, strength = strength), env = env)
+  path <- file.path(dir, "contrasts.csv")
+  utils::write.csv(cbind(utils::read.csv(path), trait = trait), path, row.names = FALSE)
+  dir
+}
+
+test_that("a contrast may name a numeric sample column as its trait", {
+  s <- quietly(read_study(trait_files("strength")))
+  expect_identical(s$contrasts$trait, "strength")
+  expect_equal(s$samples$strength, c(1, 2, 4, 7, 1, 2, 4, 7))
+})
+
+test_that("a blank trait is a group contrast", {
+  expect_identical(quietly(read_study(trait_files("")))$contrasts$trait, NA_character_)
+  expect_identical(quietly(read_study(trait_files(NA)))$contrasts$trait, NA_character_)
+})
+
+test_that("a trait must be a numeric column of the sample sheet", {
+  expect_error(read_study(trait_files("grip")), "grip", class = "enrichVolcano_input_error")
+  expect_error(
+    read_study(trait_files("strength", strength = rep(c("low", "high"), 4))),
+    "strength",
+    class = "enrichVolcano_data_error"
+  )
+})
