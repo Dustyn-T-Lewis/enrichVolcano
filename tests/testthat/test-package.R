@@ -1,6 +1,7 @@
 test_that("the public exports are visible", {
   exports <- c(
-    "as_da", "as_enrichment", "dedup_terms", "list_labels", "load_gene_sets", "plot_scatter", "plot_theme",
+    "as_da", "as_enrichment", "dedup_terms", "list_labels", "load_gene_sets", "plot_dot_matrix", "plot_scatter",
+    "plot_theme",
     "plot_volcano_ring", "read_example", "read_study", "run_enrichment", "write_plot"
   )
   expect_setequal(getNamespaceExports("enrichVolcano"), exports)

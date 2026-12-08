@@ -21,3 +21,15 @@ for (name in names(snapshots)) {
     vdiffr::expect_doppelganger(name, do.call(toy_ring, snapshots[[name]]))
   })
 }
+
+test_that("dot matrix snapshots are stable", {
+  skip_on_ci()
+  skip_if_not_installed("vdiffr")
+  x <- make_toy_scatter_enrichment()
+  x@results$leading_edge <- lapply(seq_len(nrow(x@results)), function(i) paste0("G", seq_len(5)))
+  vdiffr::expect_doppelganger("dot-matrix-grid", plot_dot_matrix(x, n_terms = 2, title = "toy matrix"))
+  vdiffr::expect_doppelganger(
+    "dot-matrix-strips",
+    plot_dot_matrix(x, n_terms = 2, leading_edge = TRUE, counts = TRUE, title = "toy matrix")
+  )
+})

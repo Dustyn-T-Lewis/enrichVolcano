@@ -19,6 +19,25 @@
   other tools are read by naming their columns.
 * Two example studies ship, `yvo` and `mito`. The other five are in 2.3.1.
 
+## New features
+
+* `plot_dot_matrix()` draws terms by contrasts: fill is the score, dot area is
+  the adjusted p-value and a black ring marks significance. Each contrast
+  contributes its top terms, grouped and boxed. `leading_edge = TRUE` and
+  `counts = TRUE` add a bar strip beside and under the grid.
+* Trait contrasts. A `trait` column in the contrast sheet names a numeric
+  column of the sample sheet; that row then contrasts the groups' slopes on
+  the trait instead of their means. camera and fry fit
+  `~ 0 + group + group:trait`, one model per trait, so group contrasts are
+  unaffected.
+* The `yvo` example carries two traits, as z-scores, and two trait contrasts,
+  `Training_x_VL` and `Training_x_fCSA`.
+* `dedup_terms()` takes the list `run_enrichment()` returns and the
+  collections `load_gene_sets()` returns.
+* `run_enrichment()` reports each contrast's share of proteins at FDR < 0.05
+  when fry runs. fry is self-contained and flags most sets where that share
+  is high.
+
 ## Changes
 
 * Ring labels are measured at their drawn font and the panel is sized to hold

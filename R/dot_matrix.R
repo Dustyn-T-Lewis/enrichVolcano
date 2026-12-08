@@ -1,0 +1,244 @@
+#' Dot matrix of enrichment terms across contrasts
+#'
+#' One row per term and one column per contrast, so a set of contrasts can be
+#' read at once: which terms move, in which direction, and where they are
+#' significant.
+#'
+#' @section Reading it:
+#' Fill is the score, on the same scale as the ring. Dot area is
+#' \eqn{-\log_{10}} of the adjusted p-value, capped at 4 so one extreme term
+#' does not shrink the rest. A black ring marks the cells below
+#' `term_threshold`; read significance from the ring, not from dot size,
+#' because area is judged less accurately than position (Cleveland and McGill
+#' 1984). The layout follows `clusterProfiler::dotplot()` for
+#' `compareCluster()` results (Wu et al. 2021).
+#'
+#' @section Which terms are drawn:
+#' Contrasts are taken in column order. Each contributes its `n_terms` most
+#' significant terms in each direction that an earlier contrast has not
+#' already taken, so every term appears once. Rows are grouped by the contrast
+#' that chose them, and a box marks that contrast's column within its group.
+#' With `terms`, exactly those terms are drawn, each grouped under the contrast
+#' where it is most significant. Terms flagged redundant by [dedup_terms()]
+#' are not chosen while `collapse = TRUE`.
+#'
+#' @section Strips:
+#' `leading_edge = TRUE` adds a bar per row: the share of the set's genes in
+#' the leading edge, in the contrast that chose the row. It needs results that
+#' carry leading edges (fgsea). `counts = TRUE` adds bars under the grid: the
+#' number of significant terms per contrast, up above zero and down below,
+#' stacked by database.
+#'
+#' @param enrichment An enrichment object from [as_enrichment()] or
+#'   [run_enrichment()].
+#' @param contrasts Contrasts to draw, in column order. `NULL` draws all.
+#' @param databases Databases to draw. `NULL` draws all.
+#' @param collapse Leave out terms [dedup_terms()] flagged redundant.
+#' @param term_threshold Adjusted p-value below which a term is significant.
+#' @param n_terms Terms each contrast contributes in each direction.
+#' @param terms Terms to draw instead of the automatic selection.
+#' @param labels As in [plot_volcano_ring()].
+#' @param leading_edge,counts Add the strips described above.
+#' @param title Plot title.
+#' @param theme Output of [plot_theme()].
+#'
+#' @return A ggplot, or a patchwork when a strip is added. A long matrix needs
+#'   a taller page: set `height` in [write_plot()].
+#' @references
+#' Cleveland WS, McGill R (1984). Graphical perception: theory,
+#' experimentation, and application to the development of graphical methods.
+#' Journal of the American Statistical Association 79(387):531-554.
+#' \doi{10.1080/01621459.1984.10478080}
+#'
+#' Wu T, Hu E, Xu S, et al. (2021). clusterProfiler 4.0: a universal
+#' enrichment tool for interpreting omics data. The Innovation 2(3):100141.
+#' \doi{10.1016/j.xinn.2021.100141}
+#' @export
+#' @examples
+#' ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.gz",
+#'   package = "enrichVolcano"
+#' )))
+#' plot_dot_matrix(ex, n_terms = 3)
+plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, collapse = TRUE,
+                            term_threshold = 0.05, n_terms = 5, terms = NULL, labels = "short",
+                            leading_edge = FALSE, counts = FALSE, title = NULL, theme = plot_theme()) {
+  check_enrichment(enrichment)
+  check_labels(labels)
+  score_type <- enrichment@metadata$score_type
+  shown <- filter_view(enrichment@results, databases, collapse = FALSE)
+  available <- unique(shown$contrast)
+  contrasts <- contrasts %||% available
+  if (!all(contrasts %in% available)) {
+    ev_abort(
+      "No contrast {.val {setdiff(contrasts, available)}} in this object; it holds {.val {available}}.",
+      class = "enrichVolcano_input_error"
+    )
+  }
+  shown <- shown[shown$contrast %in% contrasts & !is.na(shown$padj), , drop = FALSE]
+  view <- filter_view(shown, NULL, collapse)
+  rows <- matrix_terms(view, contrasts, term_threshold, n_terms, terms)
+
+  cells <- shown[shown$term %in% rows$term, , drop = FALSE]
+  cells$contrast <- factor(cells$contrast, contrasts)
+  cells$block <- rows$block[match(cells$term, rows$term)]
+  cells$term <- factor(cells$term, rev(rows$term))
+  cells$neg_log_fdr <- pmin(-log10(cells$padj), 4)
+  cells$significant <- cells$padj < term_threshold
+  ring_name <- paste("FDR <", term_threshold)
+  boxes <- as.data.frame(table(block = rows$block), responseName = "n")
+  boxes <- boxes[boxes$n > 0, , drop = FALSE]
+  boxes$x <- match(boxes$block, contrasts)
+
+  pal <- theme$palette
+  limits <- theme$score_limits %||% default_score_limits(score_type, shown, term_threshold)
+  one_line <- gsub("\n", " ", display_labels(rows$term, labels, 200), fixed = TRUE)
+  row_labels <- stats::setNames(one_line, rows$term)
+  blocks <- ggplot2::facet_grid(block ~ ., scales = "free_y", space = "free_y")
+  base <- ggplot2::theme_bw(base_size = theme$base_size, base_family = theme$base_family) +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      panel.grid.major = ggplot2::element_line(colour = "grey93", linewidth = 0.25),
+      axis.ticks = ggplot2::element_blank(),
+      axis.text = ggplot2::element_text(colour = "grey10"),
+      strip.background = ggplot2::element_rect(fill = "grey95", colour = "grey60", linewidth = 0.3),
+      strip.text.y = ggplot2::element_text(angle = 0, hjust = 0, face = "bold"),
+      panel.spacing = ggplot2::unit(2, "pt"),
+      plot.title = ggplot2::element_text(face = "bold")
+    )
+  slanted <- ggplot2::element_text(angle = 45, hjust = 1, vjust = 1, face = "bold")
+
+  grid <- ggplot2::ggplot(cells, ggplot2::aes(.data$contrast, .data$term)) +
+    ggplot2::geom_point(
+      ggplot2::aes(fill = .data$score, size = .data$neg_log_fdr),
+      shape = 21, colour = "grey55", stroke = 0.2
+    ) +
+    ggplot2::geom_point(
+      data = cells[cells$significant, , drop = FALSE],
+      ggplot2::aes(size = .data$neg_log_fdr, shape = ring_name),
+      fill = NA, colour = "black", stroke = 0.6, show.legend = c(size = FALSE, shape = TRUE)
+    ) +
+    ggplot2::geom_rect(
+      data = boxes,
+      ggplot2::aes(xmin = .data$x - 0.45, xmax = .data$x + 0.45, ymin = 0.5, ymax = .data$n + 0.5),
+      inherit.aes = FALSE, fill = NA, colour = "black", linewidth = 0.4
+    ) +
+    blocks +
+    ggplot2::scale_x_discrete(drop = FALSE) +
+    ggplot2::scale_y_discrete(labels = row_labels) +
+    ggplot2::scale_fill_gradientn(
+      colours = pal$nes_scale, values = scales::rescale(pal$nes_values),
+      limits = limits, oob = scales::squish, name = score_type
+    ) +
+    ggplot2::scale_size_area(
+      max_size = 4.5, limits = c(0, 4), breaks = c(1, -log10(0.05), 2, 4),
+      labels = c("0.1", "0.05", "0.01", "1e-4 or less"), name = "FDR"
+    ) +
+    ggplot2::scale_shape_manual(values = 21, name = NULL) +
+    ggplot2::guides(
+      fill = ggplot2::guide_colourbar(order = 1),
+      size = ggplot2::guide_legend(order = 2, override.aes = list(fill = "grey65")),
+      shape = ggplot2::guide_legend(order = 3, override.aes = list(size = 3))
+    ) +
+    ggplot2::labs(x = NULL, y = NULL, title = title) +
+    base +
+    ggplot2::theme(axis.text.x = slanted)
+  if (!leading_edge && !counts) {
+    return(grid)
+  }
+
+  no_strips <- ggplot2::theme(strip.text.y = ggplot2::element_blank(), strip.background = ggplot2::element_blank())
+  panels <- list(grid)
+  if (leading_edge) {
+    panels[[1]] <- panels[[1]] + no_strips
+    panels$edge <- edge_strip(cells, rows, enrichment@metadata$enrichment_test) + blocks + base +
+      ggplot2::theme(axis.text.y = ggplot2::element_blank(), panel.grid.major.y = ggplot2::element_blank())
+  }
+  if (counts) {
+    panels[[1]] <- panels[[1]] + ggplot2::theme(axis.text.x = ggplot2::element_blank())
+    panels$counts <- count_strip(view, contrasts, term_threshold) + base +
+      ggplot2::theme(axis.text.x = slanted, panel.grid.major.x = ggplot2::element_blank())
+  }
+  design <- if (leading_edge && counts) "AB\nC#" else if (leading_edge) "AB" else "A\nC"
+  patchwork::wrap_plots(panels, design = design, guides = "collect") +
+    patchwork::plot_layout(
+      widths = if (leading_edge) c(4, 1) else 1,
+      heights = if (counts) c(5, 1) else 1
+    )
+}
+
+# The rows of the matrix: each contrast's top terms each way, in column order,
+# skipping terms an earlier contrast took. `block` is the contrast that chose
+# the row.
+matrix_terms <- function(view, contrasts, term_threshold, n_terms, terms) {
+  view <- view[order(view$padj), , drop = FALSE]
+  if (!is.null(terms)) {
+    missing <- setdiff(terms, view$term)
+    if (length(missing) > 0) {
+      ev_abort("{.arg terms} not found in these contrasts: {.val {missing}}.", class = "enrichVolcano_input_error")
+    }
+    best <- view[view$term %in% terms, , drop = FALSE]
+    best <- best[!duplicated(best$term), , drop = FALSE]
+    best <- best[order(match(best$contrast, contrasts)), , drop = FALSE]
+    return(data.frame(term = best$term, block = factor(best$contrast, contrasts)))
+  }
+  taken <- character(0)
+  picked <- lapply(contrasts, function(contrast) {
+    sig <- view[view$contrast == contrast & view$padj < term_threshold & !view$term %in% taken, , drop = FALSE]
+    sig <- sig[!duplicated(sig$term), , drop = FALSE]
+    own <- unlist(lapply(c("up", "down"), function(way) utils::head(sig$term[sig$direction == way], n_terms)))
+    taken <<- c(taken, own)
+    data.frame(term = own, block = rep(contrast, length(own)))
+  })
+  rows <- do.call(rbind, picked)
+  if (nrow(rows) == 0) {
+    ev_abort(
+      c(
+        "No term is below {.arg term_threshold} = {term_threshold} in these contrasts.",
+        i = "Raise {.arg term_threshold}, or name the rows with {.arg terms}."
+      ),
+      class = "enrichVolcano_input_error"
+    )
+  }
+  rows$block <- factor(rows$block, contrasts)
+  rows
+}
+
+edge_strip <- function(cells, rows, enrichment_test) {
+  own <- cells[as.character(cells$contrast) == as.character(cells$block), , drop = FALSE]
+  own$share <- lengths(own$leading_edge) / own$size
+  if (!any(lengths(own$leading_edge) > 0)) {
+    ev_abort(
+      "{.arg leading_edge} needs leading-edge genes, which these {.val {enrichment_test}} results do not carry.",
+      class = "enrichVolcano_input_error"
+    )
+  }
+  ggplot2::ggplot(own, ggplot2::aes(.data$share, .data$term)) +
+    ggplot2::geom_col(fill = "grey45", width = 0.7) +
+    ggplot2::scale_x_continuous(
+      limits = c(0, 1), breaks = c(0, 0.5, 1), labels = c("0", "0.5", "1"), expand = c(0, 0)
+    ) +
+    ggplot2::labs(x = "Leading edge\n(share of set)", y = NULL)
+}
+
+count_strip <- function(view, contrasts, term_threshold) {
+  sig <- view[view$padj < term_threshold, , drop = FALSE]
+  sig$database[is.na(sig$database)] <- "Terms"
+  sig$contrast <- factor(sig$contrast, contrasts)
+  n <- as.data.frame(table(contrast = sig$contrast, database = sig$database, direction = sig$direction),
+    responseName = "n", stringsAsFactors = FALSE
+  )
+  n$contrast <- factor(n$contrast, contrasts)
+  n$n <- ifelse(n$direction == "down", -n$n, n$n)
+  n <- n[n$n != 0, , drop = FALSE]
+  databases <- unique(n$database)
+  fills <- stats::setNames(
+    rep_len(unname(grDevices::palette.colors(8, palette = "Okabe-Ito")[-1]), length(databases)), databases
+  )
+  ggplot2::ggplot(n, ggplot2::aes(.data$contrast, .data$n, fill = .data$database)) +
+    ggplot2::geom_col(width = 0.7) +
+    ggplot2::geom_hline(yintercept = 0, linewidth = 0.3) +
+    ggplot2::scale_x_discrete(drop = FALSE) +
+    ggplot2::scale_y_continuous(labels = abs) +
+    ggplot2::scale_fill_manual(values = fills, name = "Database") +
+    ggplot2::labs(x = NULL, y = paste0("Terms at\nFDR < ", term_threshold))
+}
