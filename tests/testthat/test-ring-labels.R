@@ -23,10 +23,11 @@ too_wide <- function(terms) {
 pages <- list(c(7, 7.5), c(10, 8))
 
 test_that("label_inches measures wider text as wider and two lines as taller", {
+  open_before <- grDevices::dev.list()
   s <- label_inches(c("i", "WWWW", "one\ntwo"), 2.8, "")
   expect_lt(s$w[1], s$w[2])
   expect_gt(s$h[3], s$h[1])
-  expect_identical(grDevices::dev.cur(), c("null device" = 1L))
+  expect_identical(grDevices::dev.list(), open_before)
 })
 
 test_that("the longest shipped labels stay inside the panel on write_plot's page and a larger one", {

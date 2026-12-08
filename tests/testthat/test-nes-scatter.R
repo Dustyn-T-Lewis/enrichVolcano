@@ -42,6 +42,14 @@ test_that("with no significant terms the subtitle reports no share", {
   expect_identical(p$labels$caption, "12 terms, 0 significant")
 })
 
+test_that("a scatter with no significant terms draws without a warning", {
+  x <- make_toy_scatter_enrichment()
+  x@results$padj <- 0.5
+  pdf(NULL)
+  on.exit(dev.off())
+  expect_no_warning(print(scatter(x)))
+})
+
 test_that("the correlation carries a CI when the correlation package is there", {
   skip_if_not_installed("correlation")
   x <- c(1, 2, 3, 4, 5, 6, 7, 8)

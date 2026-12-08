@@ -250,7 +250,11 @@ draw_scatter <- function(wide, sig, counts, comparison, colour_by, shape_by,
   points$label[shown] <- display_labels(points$term[shown], labels, 18)
   points$face <- rep("plain", nrow(points))
   points$face[utils::head(shown, 10)] <- "bold"
-  points$point_size <- if (sized) scales::area_pal(size_range)(scales::rescale(points$size)) else rep(3, nrow(points))
+  points$point_size <- if (sized && nrow(points) > 0) {
+    scales::area_pal(size_range)(scales::rescale(points$size))
+  } else {
+    rep(3, nrow(points))
+  }
   class_colours <- c(pal$up, pal$down, pal$both, pal$ns)
   segment <- if (identical(colour_by, "significance")) class_colours[points$significance] else "grey40"
 
@@ -313,7 +317,9 @@ draw_scatter <- function(wide, sig, counts, comparison, colour_by, shape_by,
       guide = ggplot2::guide_legend(order = 2, override.aes = list(fill = "grey50", size = 3, alpha = 1))
     )
   }
-  if (!is.null(colour_by)) p <- p + scatter_fill_scale(points[[colour_by]], colour_by, class_colours)
+  if (!is.null(colour_by) && nrow(points) > 0) {
+    p <- p + scatter_fill_scale(points[[colour_by]], colour_by, class_colours)
+  }
   if (!is.null(shape_by) && identical(colour_by, shape_by)) {
     p <- p + ggplot2::guides(
       fill = ggplot2::guide_legend(order = 1, override.aes = list(size = 3)),
