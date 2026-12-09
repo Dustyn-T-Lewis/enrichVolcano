@@ -37,7 +37,8 @@
 #' @param term_threshold Adjusted p-value below which a term is significant.
 #' @param n_terms Terms each contrast contributes in each direction.
 #' @param terms Terms to draw instead of the automatic selection.
-#' @param labels As in [plot_volcano_ring()].
+#' @param labels As in [plot_volcano_ring()]. Each label is drawn on one line
+#'   and cut at 50 characters.
 #' @param leading_edge,counts Add the strips described above.
 #' @param title Plot title.
 #' @param theme Output of [plot_theme()].
@@ -91,7 +92,9 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
 
   pal <- theme$palette
   limits <- theme$score_limits %||% default_score_limits(score_type, shown, term_threshold)
+  # A row label gets one line, and a long one would take the grid's width.
   one_line <- gsub("\n", " ", display_labels(rows$term, labels, 200), fixed = TRUE)
+  one_line <- stringr::str_trunc(one_line, 50, ellipsis = "...")
   row_labels <- stats::setNames(one_line, rows$term)
   blocks <- ggplot2::facet_grid(block ~ ., scales = "free_y", space = "free_y")
   base <- ggplot2::theme_bw(base_size = theme$base_size, base_family = theme$base_family) +

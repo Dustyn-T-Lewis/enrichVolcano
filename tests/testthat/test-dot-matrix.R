@@ -142,3 +142,13 @@ test_that("write_plot takes a dot matrix with strips", {
 test_that("plot_dot_matrix refuses what is not an enrichment object", {
   expect_error(plot_dot_matrix(data.frame()), class = "enrichVolcano_input_error")
 })
+
+test_that("a long term name is cut short so it cannot squeeze out the grid", {
+  long <- strrep("Variant Mutation Caused Aberrant Something ", 3)
+  name_terms <- function(terms) ifelse(terms == "T12", long, terms)
+  p <- plot_dot_matrix(make_toy_scatter_enrichment(), n_terms = 2, labels = name_terms)
+  shown <- p$scales$get_scales("y")$labels
+  expect_identical(shown[["T12"]], paste0(substr(long, 1, 47), "..."))
+  expect_identical(shown[["T01"]], "T01")
+  expect_lte(max(nchar(shown)), 50)
+})
