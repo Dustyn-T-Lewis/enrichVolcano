@@ -14,13 +14,24 @@ The study, as \code{\link[=read_study]{read_study()}} returns it, with its index
 \code{info}; or the index as a data frame.
 }
 \description{
-Seven proteomics studies from one lab, prepared as \code{\link[=read_study]{read_study()}} inputs.
-The three limpa studies (\code{bfr_limpa}, \code{mouse_pas}, \code{yvo}) include the
-matrix, samples,
-contrasts and precision weights, so every test in \code{\link[=run_enrichment]{run_enrichment()}} runs on
-them; the rest ship DA results only, for fgsea and the figures. Call with no
-name to list them with their species and designs.
+Two proteomics studies from one lab, prepared as \code{\link[=read_study]{read_study()}} inputs.
+\code{yvo} is a full study with its limpa matrix, precision weights, sample sheet
+and contrasts, so every test in \code{\link[=run_enrichment]{run_enrichment()}} runs on it. \code{mito} is a DA
+table alone, in rat, for fgsea and the figures. Call with no name to list
+them.
 }
+\section{Traits in \code{yvo}}{
+
+The sample sheet carries two traits per participant, as z-scores: the
+change in vastus lateralis thickness over training (\code{vl_thickness_change})
+and the change in type II fibre cross-sectional area (\code{type2_fcsa_change},
+not measured in nine participants). \code{Training_x_VL} and \code{Training_x_fCSA}
+contrast the training response, averaged over the two age groups, on each
+trait. Their DA rows were fitted with limma on the shipped matrix and
+weights, blocking on subject; the four group contrasts are the study's own
+limpa results.
+}
+
 \examples{
 read_example()
 }

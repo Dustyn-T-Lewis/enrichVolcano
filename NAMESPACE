@@ -2,20 +2,19 @@
 
 export(as_da)
 export(as_enrichment)
-export(clean_label)
 export(dedup_terms)
 export(list_labels)
 export(load_gene_sets)
-export(plot_bias_ring)
+export(plot_dot_matrix)
 export(plot_scatter)
 export(plot_theme)
 export(plot_volcano_ring)
 export(read_example)
 export(read_study)
 export(run_enrichment)
-export(write_labels)
 export(write_plot)
-export(write_table)
 if (getRversion() < "4.3.0") importFrom("S7", "@")
-importFrom(rlang,"%||%")
-importFrom(rlang,.data)
+importFrom(rlang,
+  "%||%",
+  .data
+)

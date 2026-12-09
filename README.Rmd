@@ -13,8 +13,9 @@ knitr::opts_chunk$set(
 
 # enrichVolcano <a href="https://Dustyn-T-Lewis.github.io/enrichVolcano/"><img src="man/figures/logo.png" align="right" height="139" alt="enrichVolcano website" /></a>
 
-enrichVolcano draws gene-set enrichment around a differential-abundance
-volcano.
+enrichVolcano turns differential-abundance results into gene-set enrichment
+figures: a volcano inside a ring of terms, a scatter comparing two contrasts,
+and a dot matrix of terms by contrasts.
 
 ## Install
 
@@ -23,28 +24,66 @@ install.packages("remotes")
 remotes::install_github("Dustyn-T-Lewis/enrichVolcano")
 ```
 
-2.0.0 renamed the functions. Code written for 1.x runs on the last 1.x
-release:
+3.0.0 removed functions and arguments; `NEWS.md` lists them. Code written for
+2.x runs on the last 2.x release:
 
 ```{r install-old, eval = FALSE}
-remotes::install_github("Dustyn-T-Lewis/enrichVolcano@v1.1.0")
+remotes::install_github("Dustyn-T-Lewis/enrichVolcano@v2.3.1")
 ```
 
 ## Workflow
 
-<img src="man/figures/workflow.png" width="100%" alt="Five steps from left to right: read, enrich, dedup, plot and write, each listing its functions" />
+| Step | Function | What it does |
+|---|---|---|
+| Read | `read_study()`, `as_da()` | Reads a study workbook or folder, or one DA table from limma, limpa, proteoDA or MSstats |
+| Gene sets | `load_gene_sets()` | Hallmark, GO slim, Reactome, KEGG or GO:BP for human, mouse or rat |
+| Enrich | `run_enrichment()`, `as_enrichment()` | Runs fgsea, camera and fry, or converts results you already have |
+| Dedup | `dedup_terms()` | Flags redundant terms for display; no p-value changes |
+| Plot | `plot_volcano_ring()`, `plot_scatter()`, `plot_dot_matrix()` | One contrast, two contrasts, all contrasts |
+| Write | `write_plot()` | One PDF with embedded fonts |
+
+enrichVolcano starts from a differential-abundance table. To get one from
+label-free proteomics we suggest limpa; MSstats, msqrob2, proteoDA and limma
+are alternatives. The vignette gives the reasons and the references.
 
 ## Example
 
-```{r ring, fig.width = 7, fig.height = 7, dpi = 110, fig.alt = "A volcano plot ringed by enrichment arcs coloured by normalised enrichment score"}
+The `yvo` example is human muscle from 32 people, young and old, before and
+after resistance training.
+
+```{r run}
 library(enrichVolcano)
 
 yvo <- read_example("yvo")
 sets <- load_gene_sets(c("Hallmark", "GO Slim"))
 set.seed(1)
-res <- run_enrichment(yvo, sets, tests = "fgsea")
+res <- run_enrichment(yvo, sets)
+```
+
+One contrast, with its volcano:
+
+```{r ring, fig.width = 7, fig.height = 7.5, dpi = 110, fig.alt = "A volcano plot ringed by enrichment arcs coloured by normalised enrichment score"}
 plot_volcano_ring(yvo$da, res$fgsea, contrast = "Training_Young", title = "Training, young")
 ```
 
-The documentation, a full walkthrough and the migration table from 1.x are on
-the site: <https://Dustyn-T-Lewis.github.io/enrichVolcano/>.
+Two contrasts, term by term:
+
+```{r scatter, fig.width = 6.5, fig.height = 7.5, dpi = 110, fig.alt = "Scatter of enrichment scores in trained young against trained old muscle"}
+plot_scatter(res$fgsea, "Training_Young", "Training_Old")
+```
+
+Every contrast, including the two phenotype contrasts:
+
+```{r matrix, fig.width = 7, fig.height = 8, dpi = 110, fig.alt = "Dot matrix of enrichment terms in rows against six contrasts in columns"}
+plot_dot_matrix(res$fgsea, n_terms = 3)
+```
+
+## Phenotype contrasts
+
+A `trait` column in the contrast sheet turns a contrast of group means into a
+contrast of slopes on a numeric sample column, so the same three tests ask
+whether a pathway tracks a phenotype. `Training_x_VL` above is the training
+response per standard deviation of muscle growth.
+
+The documentation and a full walkthrough are on the site:
+<https://Dustyn-T-Lewis.github.io/enrichVolcano/>.

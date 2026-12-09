@@ -62,11 +62,10 @@ test_that("ring_terms takes a hand-picked set as given", {
   expect_error(ring_terms(r, 0.05, 8, terms = c("T1", "T9")), "T9", class = "enrichVolcano_input_error")
 })
 
-test_that("arc magnitude follows the score type unless set", {
-  expect_identical(default_magnitude(NULL, "NES"), "neg_log_padj")
-  expect_identical(default_magnitude(NULL, "signed -log10(FDR)"), "size")
-  expect_identical(default_magnitude("size", "NES"), "size")
-  expect_error(default_magnitude("height", "NES"), class = "rlang_error")
+test_that("arc height shows padj for NES and set size for other scores", {
+  expect_identical(default_magnitude("NES"), "neg_log_padj")
+  expect_identical(default_magnitude("signed -log10(FDR)"), "size")
+  expect_identical(default_magnitude("signed -log10(FDR)", c(10, NA)), "neg_log_padj")
 })
 
 test_that("NES keeps fixed fill limits; other scores scale to the object", {

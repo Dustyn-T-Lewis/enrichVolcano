@@ -38,16 +38,15 @@ A data frame of class \code{enrichVolcano_da} with columns \code{protein},
 \code{rank_stat}, followed by any input columns it did not use.
 }
 \description{
-Reads a DA results table from any common proteomics tool and returns it with
-one set of column names, so the plots and \code{\link[=run_enrichment]{run_enrichment()}} can read it.
+Reads a DA results table and returns it with one set of column names, so the
+plots and \code{\link[=run_enrichment]{run_enrichment()}} can read it.
 }
 \section{Recognised tools}{
 
 limma and limpa \code{topTable()} (IDs in the row names, or an unnamed first
-column once written to CSV), proteoDA results and per-contrast CSVs, MSstats
-\code{groupComparison()}, proDA \code{test_diff()}, msqrob2 \code{topFeatures()}, prolfQua
-contrast tables and ProtRank output. Any other table works through the
-column arguments. F-test tables (no fold change) and wide tables with one
+column once written to CSV), proteoDA results and per-contrast CSVs, and
+MSstats \code{groupComparison()}. Any other table works through the column
+arguments. F-test tables (no fold change) and wide tables with one
 column per contrast are refused; reshape them to one row per protein and
 contrast first.
 }

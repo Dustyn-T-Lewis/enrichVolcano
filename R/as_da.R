@@ -1,25 +1,24 @@
 da_candidates <- list(
-  protein = c("protein", "Protein", "uniprot_id", "UniProt ID", "feature", "name", "protein_Id", "row"),
+  protein = c("protein", "Protein", "uniprot_id", "UniProt ID"),
   gene = c("gene", "Genes", "gene_symbol", "Gene", "PG.Genes", "Gene.names"),
   contrast = c("contrast", "Label"),
-  logFC = c("logFC", "log2FC", "diff", "LFC"),
-  t = c("t", "Tvalue", "t_statistic", "statistic"),
-  p = c("p", "P.Value", "pvalue", "pval", "p.value"),
-  padj = c("padj", "adj.P.Val", "adj.pvalue", "adj_pval", "adjPval", "FDR", "bh"),
-  abundance = c("abundance", "AveExpr", "average_intensity", "avg_abundance", "avgAbd")
+  logFC = c("logFC", "log2FC"),
+  t = c("t", "Tvalue"),
+  p = c("p", "P.Value", "pvalue"),
+  padj = c("padj", "adj.P.Val", "adj.pvalue"),
+  abundance = c("abundance", "AveExpr", "average_intensity")
 )
 
 #' Standardise differential-abundance results
 #'
-#' Reads a DA results table from any common proteomics tool and returns it with
-#' one set of column names, so the plots and [run_enrichment()] can read it.
+#' Reads a DA results table and returns it with one set of column names, so the
+#' plots and [run_enrichment()] can read it.
 #'
 #' @section Recognised tools:
 #' limma and limpa `topTable()` (IDs in the row names, or an unnamed first
-#' column once written to CSV), proteoDA results and per-contrast CSVs, MSstats
-#' `groupComparison()`, proDA `test_diff()`, msqrob2 `topFeatures()`, prolfQua
-#' contrast tables and ProtRank output. Any other table works through the
-#' column arguments. F-test tables (no fold change) and wide tables with one
+#' column once written to CSV), proteoDA results and per-contrast CSVs, and
+#' MSstats `groupComparison()`. Any other table works through the column
+#' arguments. F-test tables (no fold change) and wide tables with one
 #' column per contrast are refused; reshape them to one row per protein and
 #' contrast first.
 #'
@@ -174,7 +173,7 @@ lookup_genes <- function(d, species) {
 
 # F-test and wide tables have no single fold change per protein and contrast.
 refuse_shape <- function(tbl) {
-  if (any(c("F", "f_statistic") %in% names(tbl))) {
+  if ("F" %in% names(tbl)) {
     ev_abort("This looks like an F-test table, which has no per-contrast fold change.",
       class = "enrichVolcano_input_error"
     )

@@ -1,3 +1,68 @@
+# enrichVolcano 3.0.0
+
+3.0.0 is a smaller package. The last release with everything listed below is
+2.3.1.
+
+## Breaking changes
+
+* `plot_bias_ring()`, `write_table()` and `write_labels()` are gone, and
+  `clean_label()` is no longer exported. Write a results table with
+  `utils::write.csv(x@results)`, and labels with
+  `utils::write.csv(list_labels(x))`.
+* `plot_volcano_ring()` takes 20 arguments, down from 41. Dimensions stay:
+  `volcano_radius`, `ring_radius`, `ring_thickness`, `arc_height_range`,
+  `arc_span` and `label_size`. Fine positioning is fixed at the 2.3.1
+  defaults. `label_genes` alone chooses the proteins to label. Set a subtitle
+  or tag with `+ ggplot2::labs()`, and fill limits with
+  `plot_theme(score_limits = )`.
+* `as_da()` recognises limma, limpa, proteoDA and MSstats tables. Tables from
+  other tools are read by naming their columns.
+* Two example studies ship, `yvo` and `mito`. The other five are in 2.3.1.
+
+## Moving from 2.x
+
+| 2.x | 3.0 |
+|---|---|
+| `plot_bias_ring()` | Removed |
+| `write_table(x, file)` | `utils::write.csv()` on `x@results`, after pasting `leading_edge` |
+| `write_labels(x, file)` | `utils::write.csv(list_labels(x), file)` |
+| `clean_label()` | Internal; `list_labels()` shows the labels |
+| `subtitle`, `tag` | `+ ggplot2::labs(subtitle = , tag = )` |
+| `score_limits` | `plot_theme(score_limits = )` |
+| `label_mode`, `label_n`, `label_rank_by` | `label_genes` |
+| `label_headroom` | Not needed; label room is measured |
+| `x_scale`, `y_scale`, `tick_width`, `disc_colour`, `magnitude`, `arc_order`, `show_counts`, `point_size`, `point_alpha`, `label_gap`, `count_size`, `count_x_mult`, `count_y_mult`, `axis_size` | Fixed at the 2.3.1 defaults |
+
+## New features
+
+* `plot_dot_matrix()` draws terms by contrasts: fill is the score, dot area is
+  the adjusted p-value and a black ring marks significance. Each contrast
+  contributes its top terms, grouped and boxed. `leading_edge = TRUE` and
+  `counts = TRUE` add a bar strip beside and under the grid.
+* Trait contrasts. A `trait` column in the contrast sheet names a numeric
+  column of the sample sheet; that row then contrasts the groups' slopes on
+  the trait instead of their means. camera and fry fit
+  `~ 0 + group + group:trait`, one model per trait, so group contrasts are
+  unaffected.
+* The `yvo` example carries two traits, as z-scores, and two trait contrasts,
+  `Training_x_VL` and `Training_x_fCSA`.
+* `dedup_terms()` takes the list `run_enrichment()` returns and the
+  collections `load_gene_sets()` returns.
+* `run_enrichment()` reports each contrast's share of proteins at FDR < 0.05
+  when fry runs. fry is self-contained and flags most sets where that share
+  is high.
+
+## Changes
+
+* Ring labels are measured at their drawn font and the panel is sized to hold
+  them on the 7 by 7.5 inch page `write_plot()` gives, and on larger pages.
+  The ring draws about 8% larger as a result. Labels too wide for that page
+  give a warning. `label_headroom` is gone.
+
+## Bug fixes
+
+* `plot_scatter()` no longer warns when no term is significant.
+
 # enrichVolcano 2.3.1
 
 ## Bug fixes

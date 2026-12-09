@@ -17,10 +17,6 @@ test_that("plot_volcano_ring builds without leading edges (no ticks)", {
   expect_s3_class(ring(x = x), "ggplot")
 })
 
-test_that("plot_volcano_ring respects the magnitude = 'size' switch", {
-  expect_s3_class(ring(magnitude = "size"), "ggplot")
-})
-
 test_that("plot_volcano_ring works with the okabe palette", {
   expect_s3_class(ring(theme = plot_theme(palette = "okabe")), "ggplot")
 })
@@ -92,37 +88,6 @@ test_that("a ring with no terms left keeps the volcano's scale and says why", {
   expect_equal(half(term_threshold = 0), half(), tolerance = 0.15)
 })
 
-test_that("disc_colour draws a tinted central disc", {
-  expect_s3_class(ring(disc_colour = "grey70"), "ggplot")
-})
-
-test_that("x_scale and y_scale compress the volcano point cloud", {
-  point_span <- function(p, axis) {
-    pts <- Filter(function(d) "shape" %in% names(d), ggplot2::ggplot_build(p)$data)
-    diff(range(unlist(lapply(pts, `[[`, axis)), na.rm = TRUE))
-  }
-  full <- ring()
-  narrow <- ring(x_scale = 0.5)
-  short <- ring(y_scale = 0.5)
-  expect_lt(point_span(narrow, "x"), point_span(full, "x"))
-  expect_lt(point_span(short, "y"), point_span(full, "y"))
-})
-
-test_that("arc_order = 'score' reorders arcs by absolute score within a half", {
-  # P: most significant, weakest score; Q: least significant, strongest score.
-  e <- data.frame(
-    term = c("P", "Q"), score = c(1.2, 3.0),
-    padj = c(0.001, 0.04), size = c(20L, 20L),
-    stringsAsFactors = FALSE
-  )
-  gl <- replicate(nrow(e), character(0), simplify = FALSE)
-  mag <- -log10(e$padj)
-  by_padj <- ev_ring_geometry(e, "term", "padj", "score", mag, gl, order_by = "padj")
-  by_nes <- ev_ring_geometry(e, "term", "padj", "score", mag, gl, order_by = "score")
-  expect_equal(by_padj$term, c("P", "Q"))
-  expect_equal(by_nes$term, c("Q", "P"))
-})
-
 test_that("arc_height_range sets the shortest and tallest arc extent", {
   e <- make_toy_ring_enrichment()@results
   mag <- -log10(pmax(e$padj, 1e-300))
@@ -132,20 +97,6 @@ test_that("arc_height_range sets the shortest and tallest arc extent", {
   heights <- wide$arc_r1_var - ev_ring_r_outer
   expect_lte(max(heights), 3)
   expect_gte(min(heights), 0.1 - 1e-8)
-})
-
-test_that("show_counts = FALSE drops the up/down count badges", {
-  v <- make_toy_da()
-  labels_of <- function(p) {
-    unlist(lapply(ggplot2::ggplot_build(p)$data, function(d) {
-      if ("label" %in% names(d)) as.character(d$label) else character(0)
-    }))
-  }
-  with_counts <- labels_of(ring(v, show_counts = TRUE))
-  without <- labels_of(ring(v, show_counts = FALSE))
-  n_up <- as.character(sum(v$logFC > 0))
-  expect_true(n_up %in% with_counts)
-  expect_false(n_up %in% without)
 })
 
 test_that("a fry ring's fill scale spans its scores instead of squishing at 3", {
@@ -170,10 +121,6 @@ test_that("results without set sizes draw arcs by padj instead of failing", {
   ora <- data.frame(term = c("S1", "S2", "S3"), padj = c(0.001, 0.01, 0.02), direction = c("up", "down", "up"))
   x <- as_enrichment(list(toy = ora), enrichment_test = "ora")
   expect_s3_class(suppressMessages(plot_volcano_ring(make_toy_da(), x)), "ggplot")
-  expect_error(
-    suppressMessages(plot_volcano_ring(make_toy_da(), x, magnitude = "size")),
-    class = "enrichVolcano_param_error"
-  )
 })
 
 test_that("the default draws from every database", {
@@ -186,15 +133,12 @@ test_that("the default draws from every database", {
 })
 
 test_that("the panel widens to fit long labels at the sides", {
-  x <- make_toy_ring_enrichment()
-  r <- x@results
-  r$term[r$term == "HALLMARK_TOY_B"] <- "HALLMARK_A_VERY_LONG_PATHWAY_NAME_THAT_SITS_AT_THE_SIDE"
-  x@results <- r
   ranges <- function(p) ggplot2::ggplot_build(p)$layout$panel_params[[1]][c("x.range", "y.range")]
   short <- ranges(ring())
-  long <- ranges(ring(x = x))
+  long <- ranges(ring(labels = c(HALLMARK_TOY_B = "A very long pathway name\nthat sits at the side")))
   expect_gt(diff(long$x.range), diff(short$x.range))
   expect_equal(sum(long$x.range), 0)
+  expect_equal(long$x.range, long$y.range)
 })
 
 test_that("a ring whose terms all go one way keeps them in that half", {
@@ -240,11 +184,8 @@ test_that("each drawing argument changes the ring", {
   }
   base <- build(ring())
   changes <- list(
-    tag = "A", ring_thickness = 0.9, tick_width = 0.6, score_limits = c(-2, 2), point_alpha = 0.3,
-    point_size = 2, label_size = 4, label_gap = 1.2, label_headroom = 1, count_size = 4,
-    count_x_mult = 0.5, count_y_mult = 0.5, axis_size = 4, disc_colour = "grey90",
-    show_counts = FALSE, arc_height_range = c(0.2, 2), volcano_radius = 3, ring_radius = 5,
-    x_scale = 0.8, y_scale = 0.8, logfc_threshold = 2, p_threshold = 0.01, label_mode = "by_significance"
+    ring_thickness = 0.9, label_size = 4, arc_height_range = c(0.2, 2), volcano_radius = 3,
+    ring_radius = 5, logfc_threshold = 2, p_threshold = 0.01, label_genes = "G1"
   )
   for (arg in names(changes)) {
     expect_false(identical(build(do.call(ring, changes[arg])), base), info = arg)
@@ -260,13 +201,7 @@ test_that("labels on a crowded one-sided ring do not overlap", {
   up <- data.frame(term = paste0("SET_", words), score = seq(3, 1.5, length.out = 12), padj = 0.001 * 1:12, size = 50)
   x <- suppressMessages(as_enrichment(list(toy = up), enrichment_test = "custom", score_type = "NES"))
   p <- suppressMessages(plot_volcano_ring(make_toy_da(), x))
-  arc_labels <- function(d) "label" %in% names(d) && any(grepl("Peroxisome", d$label))
-  d <- Filter(arc_labels, ggplot2::ggplot_build(p)$data)[[1]]
-  b <- label_boxes(d$x, d$y, d$hjust, d$vjust, d$label, d$size[1])
-  pairs <- utils::combn(nrow(b), 2)
-  clash <- b$x0[pairs[1, ]] < b$x1[pairs[2, ]] & b$x0[pairs[2, ]] < b$x1[pairs[1, ]] &
-    b$y0[pairs[1, ]] < b$y1[pairs[2, ]] & b$y0[pairs[2, ]] < b$y1[pairs[1, ]]
-  expect_false(any(clash))
+  expect_false(ring_labels_clash(p, 7, 7.5))
 })
 
 test_that("no arc is wider than in a full ring of 12", {
@@ -371,4 +306,22 @@ test_that("ticks on an arc narrower than their padding still fan out inside it",
   expect_identical(ticks$gene, c("G1", "G2"))
   expect_true(all(is.finite(c(ticks$x0, ticks$y0, ticks$x1, ticks$y1))))
   expect_gt(ticks$x0[2], ticks$x0[1])
+})
+
+test_that("plot_volcano_ring takes the twenty arguments of 3.0.0", {
+  expect_identical(names(formals(plot_volcano_ring)), c(
+    "da", "enrichment", "contrast", "databases", "collapse", "term_threshold", "n_terms", "terms", "labels",
+    "p_threshold", "logfc_threshold", "title", "label_genes", "volcano_radius", "ring_radius", "ring_thickness",
+    "arc_height_range", "arc_span", "label_size", "theme"
+  ))
+})
+
+test_that("label_genes labels the named proteins by symbol or accession and no others", {
+  text_of <- function(p) {
+    b <- ggplot2::ggplot_build(p)
+    repel <- vapply(b$plot$layers, function(l) inherits(l$geom, "GeomTextRepel"), logical(1))
+    unlist(lapply(b$data[repel], `[[`, "label"))
+  }
+  expect_null(text_of(ring()))
+  expect_setequal(text_of(ring(label_genes = c("G1", "G15"))), c("G1", "G15"))
 })

@@ -50,33 +50,25 @@ test_that("MSstats results keep their Label contrasts", {
   expect_true(all(is.na(d$abundance)))
 })
 
-test_that("proDA, msqrob2 and prolfQua columns are recognised", {
-  prod <- data.frame(
-    name = c("P1", "P2"), pval = c(0.01, 0.2), adj_pval = c(0.02, 0.3), diff = c(1, -0.5),
-    t_statistic = c(3, -1), se = 0.3, df = 8, avg_abundance = c(21, 19), n_approx = 6, n_obs = 6
-  )
-  msq <- data.frame(
-    logFC = c(1, -0.5), se = 0.3, df = 8, t = c(3, -1), pval = c(0.01, 0.2),
-    adjPval = c(0.02, 0.3), row.names = c("P1", "P2")
-  )
+test_that("a table from another tool is read through the column arguments", {
   prolf <- data.frame(
-    protein_Id = c("P1", "P2"), contrast = "B_vs_A", modelName = "m", avgAbd = c(21, 19),
+    protein_Id = c("P1", "P2"), contrast = "B_vs_A", avgAbd = c(21, 19),
     diff = c(1, -0.5), FDR = c(0.02, 0.3), statistic = c(3, -1), p.value = c(0.01, 0.2)
   )
-  for (d in list(as_da(prod, contrast = "B_vs_A"), as_da(msq, contrast = "B_vs_A"), as_da(prolf))) {
-    expect_identical(d$protein, c("P1", "P2"))
-    expect_equal(d$logFC, c(1, -0.5))
-    expect_equal(d$t, c(3, -1))
-    expect_equal(d$padj, c(0.02, 0.3))
-  }
+  expect_error(as_da(prolf), class = "enrichVolcano_column_error")
+  d <- as_da(prolf,
+    protein = "protein_Id", logfc = "diff", t = "statistic", p = "p.value", padj = "FDR", abundance = "avgAbd"
+  )
+  expect_identical(d$protein, c("P1", "P2"))
+  expect_equal(d$logFC, c(1, -0.5))
+  expect_equal(d$t, c(3, -1))
+  expect_equal(d$padj, c(0.02, 0.3))
+  expect_equal(d$abundance, c(21, 19))
 })
 
-test_that("ProtRank tables without p rank by signed -log10(padj)", {
-  tbl <- data.frame(
-    row = c("P1", "P2"), LFC = c(1, -1), `rank score` = c(9, 8), FDR = c(0.01, 0.1),
-    check.names = FALSE
-  )
-  d <- as_da(tbl, contrast = "B_vs_A")
+test_that("a table with padj alone ranks by signed -log10(padj)", {
+  tbl <- data.frame(id = c("P1", "P2"), fc = c(1, -1), q = c(0.01, 0.1))
+  d <- as_da(tbl, contrast = "B_vs_A", protein = "id", logfc = "fc", padj = "q")
   expect_identical(unique(d$rank_stat), "signed -log10(padj)")
   expect_equal(d$rank, c(2, -1))
 })

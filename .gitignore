@@ -23,3 +23,7 @@ Rplots.pdf
 
 # rendered pkgdown site
 docs/
+
+# testthat failure dumps
+tests/testthat/_problems/
+tests/testthat/testthat-problems.rds

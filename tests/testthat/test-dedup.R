@@ -182,3 +182,25 @@ test_that("collapse_pathways keeps terms that have no gene set", {
   )
   expect_identical(y@results$dedup_status[y@results$term == top], "kept")
 })
+
+test_that("the list run_enrichment() returns is flagged test by test", {
+  x <- make_toy_dedup_enrichment()
+  out <- dedup_terms(list(fgsea = x, fry = x), make_toy_gene_sets(), similarity = "jaccard")
+  expect_named(out, c("fgsea", "fry"))
+  expect_identical(flags(out$fry), flags(dedup_terms(x, make_toy_gene_sets(), similarity = "jaccard")))
+  expect_identical(out$fgsea@metadata$dedup$similarity, "jaccard")
+})
+
+test_that("collections from load_gene_sets() are read as one list of sets", {
+  sets <- make_toy_gene_sets()
+  collections <- list(Hallmark = sets[c(1:4, 6)], Reactome = sets[5])
+  x <- make_toy_dedup_enrichment()
+  expect_identical(flags(dedup_terms(x, collections)), flags(dedup_terms(x, sets)))
+})
+
+test_that("a list holding something other than enrichment objects is refused", {
+  expect_error(
+    dedup_terms(list(make_toy_dedup_enrichment(), 1), make_toy_gene_sets()),
+    class = "enrichVolcano_input_error"
+  )
+})

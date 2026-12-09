@@ -275,3 +275,158 @@ test_that("a missing matrix value does not hide a protein's abundance", {
   filled <- fill_abundance(s$da, s$matrix)
   expect_false(anyNA(filled$abundance))
 })
+
+# The toy study with a per-subject trait and a contrast of the groups' slopes
+# on it. The trait contrast reuses the Training DA rows; only fgsea reads them.
+trait_study <- function(strength = c(1, 2, 4, 7), expression = "Post - Pre") {
+  s <- toy_study()
+  s$samples$strength <- strength[match(s$samples$subject, unique(s$samples$subject))]
+  s$contrasts <- rbind(
+    cbind(s$contrasts, trait = NA_character_),
+    data.frame(name = "Training_x_strength", expression = expression, trait = "strength")
+  )
+  slope <- s$da
+  slope$contrast <- "Training_x_strength"
+  s$da <- rbind(s$da, slope)
+  s
+}
+
+# Group means and per-group slopes, built without the package's design code.
+trait_expected <- function(s, keep = rep(TRUE, nrow(s$samples))) {
+  e <- toy_expected()
+  means <- model.matrix(~ 0 + group, data.frame(group = factor(s$samples$group[keep])))
+  z <- s$samples$strength[keep] - mean(s$samples$strength[keep])
+  design <- cbind(means, means * z)
+  colnames(design) <- c("Post", "Pre", "Post_slope", "Pre_slope")
+  list(
+    m = e$m[, keep], w = e$w[, keep], design = design, contrast = c(0, 0, 1, -1), index = e$index,
+    subject = s$samples$subject[keep]
+  )
+}
+
+run_trait <- function(study, tests, ...) {
+  skip_if_not_installed("limma")
+  skip_if_not_installed("org.Hs.eg.db")
+  suppressMessages(run_enrichment(study, toy_sets(), tests = tests, min_size = 5, ...))
+}
+
+hallmark_p <- function(x, contrast, terms) {
+  r <- x@results[x@results$database == "Hallmark" & x@results$contrast == contrast, ]
+  r$p[match(terms, r$term)]
+}
+
+test_that("fry on a trait contrast equals limma::fry on the per-group slopes", {
+  s <- trait_study()
+  e <- trait_expected(s)
+  corr <- limma::duplicateCorrelation(e$m, e$design, block = e$subject, weights = e$w)$consensus.correlation
+  expected <- limma::fry(e$m, e$index, e$design, e$contrast,
+    block = e$subject, correlation = corr, weights = e$w, sort = "none"
+  )
+  x <- run_trait(s, "fry")$fry
+  expect_equal(hallmark_p(x, "Training_x_strength", rownames(expected)), expected$PValue)
+  expect_identical(unique(x@results$contrast), c("Training", "Training_x_strength"))
+})
+
+test_that("blocked camera on a trait contrast runs cameraPR on the slope contrast's t", {
+  s <- trait_study()
+  e <- trait_expected(s)
+  corr <- limma::duplicateCorrelation(e$m, e$design, block = e$subject, weights = e$w)$consensus.correlation
+  fit <- limma::lmFit(e$m, e$design, block = e$subject, correlation = corr, weights = e$w)
+  fit <- limma::eBayes(limma::contrasts.fit(fit, e$contrast))
+  expected <- limma::cameraPR(fit$t[, 1], e$index, sort = FALSE)
+  x <- run_trait(s, "camera")$camera
+  expect_equal(hallmark_p(x, "Training_x_strength", rownames(expected)), expected$PValue)
+})
+
+test_that("unblocked camera on a trait contrast equals limma::camera", {
+  s <- trait_study()
+  s$samples$subject <- NULL
+  e <- trait_expected(s)
+  expected <- limma::camera(e$m, e$index, e$design, e$contrast, weights = e$w, sort = FALSE)
+  x <- run_trait(s, "camera")$camera
+  expect_equal(hallmark_p(x, "Training_x_strength", rownames(expected)), expected$PValue)
+})
+
+test_that("adding a trait contrast leaves the group contrast's results unchanged", {
+  with_trait <- run_trait(trait_study(), c("camera", "fry"))
+  without <- run_limma(c("camera", "fry"))
+  for (test in c("camera", "fry")) {
+    r <- with_trait[[test]]@results
+    expect_equal(r$p[r$contrast == "Training"], without[[test]]@results$p)
+  }
+})
+
+test_that("a trait contrast listed first still comes out in sheet order", {
+  s <- trait_study()
+  s$contrasts <- s$contrasts[2:1, ]
+  x <- run_trait(s, "fry")$fry
+  expect_identical(unique(x@results$contrast), c("Training_x_strength", "Training"))
+})
+
+test_that("samples without a trait value are left out of that trait's contrasts, and said so", {
+  s <- trait_study(strength = c(1, 2, 4, 7))
+  s$samples$strength[s$samples$sample == "S08"] <- NA
+  keep <- s$samples$sample != "S08"
+  e <- trait_expected(s, keep)
+  corr <- limma::duplicateCorrelation(e$m, e$design, block = e$subject, weights = e$w)$consensus.correlation
+  expected <- limma::fry(e$m, e$index, e$design, e$contrast,
+    block = e$subject, correlation = corr, weights = e$w, sort = "none"
+  )
+  skip_if_not_installed("org.Hs.eg.db")
+  expect_message(
+    x <- run_enrichment(s, toy_sets(), tests = "fry", min_size = 5)$fry,
+    "1 sample without",
+    class = "enrichVolcano_trait_dropped"
+  )
+  expect_equal(hallmark_p(x, "Training_x_strength", rownames(expected)), expected$PValue)
+})
+
+test_that("a trait constant within subject cannot be fitted with fixed subjects", {
+  expect_error(
+    run_trait(trait_study(), "fry", subject_effect = "fixed"),
+    "subject_effect",
+    class = "enrichVolcano_data_error"
+  )
+})
+
+test_that("a trait contrast needs trait values in every group it names", {
+  s <- trait_study()
+  s$samples$strength[s$samples$group == "Pre"] <- NA
+  expect_error(run_trait(s, "fry"), "Pre", class = "enrichVolcano_data_error")
+})
+
+test_that("fgsea ranks a trait contrast on its own DA rows", {
+  s <- trait_study()
+  flip <- s$da$contrast == "Training_x_strength"
+  s$da$rank[flip] <- -s$da$rank[flip]
+  x <- run_fgsea(s, toy_sets())$fgsea
+  r <- x@results
+  a <- r[r$contrast == "Training", ]
+  b <- r[r$contrast == "Training_x_strength", ]
+  expect_identical(sign(b$score[match(a$term, b$term)]), -sign(a$score))
+  expect_equal(b$ES[match(a$term, b$term)], -a$ES)
+})
+
+test_that("fry reports each contrast's share of proteins at FDR < 0.05", {
+  skip_if_not_installed("org.Hs.eg.db")
+  s <- toy_study()
+  share <- round(100 * mean(s$da$padj < 0.05))
+  expect_message(
+    run_enrichment(s, toy_sets(), tests = "fry", min_size = 5),
+    paste0("Training ", share, "%"),
+    class = "enrichVolcano_da_share"
+  )
+  expect_no_message(
+    suppressMessages(run_enrichment(s, toy_sets(), tests = "camera", min_size = 5), classes = c(
+      "enrichVolcano_symbol_lookup", "enrichVolcano_study_overlap"
+    )),
+    class = "enrichVolcano_da_share"
+  )
+})
+
+test_that("a DA table without adjusted p-values gives no share to report", {
+  s <- toy_study()
+  s$da$padj <- NA_real_
+  expect_no_message(run_trait(s, "fry"), class = "enrichVolcano_da_share")
+  expect_null(inform_da_share(s$da))
+})

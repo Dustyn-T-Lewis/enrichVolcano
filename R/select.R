@@ -13,6 +13,10 @@ check_enrichment <- function(x, arg = "enrichment") {
   }
 }
 
+is_enrichment_list <- function(x) {
+  is.list(x) && length(x) > 0 && all(vapply(x, S7::S7_inherits, logical(1), class = enrichment))
+}
+
 contrast_rows <- function(results, contrast) {
   available <- unique(results$contrast)
   if (is.null(contrast)) {
@@ -73,17 +77,8 @@ ring_terms <- function(results, term_threshold, n_terms, terms) {
   utils::head(sig[!duplicated(sig$term), , drop = FALSE], n_terms)
 }
 
-default_magnitude <- function(magnitude, score_type, size = 1) {
-  if (is.null(magnitude)) {
-    return(if (identical(score_type, "NES") || anyNA(size)) "neg_log_padj" else "size")
-  }
-  magnitude <- rlang::arg_match(magnitude, c("neg_log_padj", "size"))
-  if (magnitude == "size" && anyNA(size)) {
-    ev_abort("{.code magnitude = \"size\"} needs a set size for every drawn term.",
-      class = "enrichVolcano_param_error"
-    )
-  }
-  magnitude
+default_magnitude <- function(score_type, size = 1) {
+  if (identical(score_type, "NES") || anyNA(size)) "neg_log_padj" else "size"
 }
 
 default_score_limits <- function(score_type, results, term_threshold) {

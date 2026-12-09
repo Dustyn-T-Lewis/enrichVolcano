@@ -38,11 +38,10 @@ test_that("shipped terms show both styles, with line breaks written as \\n", {
   expect_identical(out$short[2], "Precursor Metabolites\\n& Energy")
 })
 
-test_that("an edited write_labels file relabels the ring", {
+test_that("a list_labels table edited in a CSV relabels the ring", {
   x <- make_toy_ring_enrichment()
   file <- withr::local_tempfile(fileext = ".csv")
-  expect_invisible(out <- write_labels(x, file, databases = NULL))
-  expect_identical(out, file)
+  utils::write.csv(list_labels(x, databases = NULL), file, row.names = FALSE)
   edited <- utils::read.csv(file)
   edited$label[1] <- "Edited\\nname"
   p <- suppressMessages(plot_volcano_ring(make_toy_da(), x, databases = NULL, labels = edited))

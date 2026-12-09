@@ -26,7 +26,10 @@ every other column is a sample.
 \item \code{samples}: \code{sample} and \code{group}, optionally \code{subject} for repeated
 measures, plus any covariate columns.
 \item \code{contrasts}: \code{name} and \code{expression}, arithmetic on group names such as
-\code{Post - Pre} or \code{(B_Post - B_Pre) - (A_Post - A_Pre)}.
+\code{Post - Pre} or \code{(B_Post - B_Pre) - (A_Post - A_Pre)}. An optional \code{trait}
+column names a numeric column of \code{samples}; that row then contrasts the
+groups' slopes on the trait instead of their means (see
+\code{\link[=run_enrichment]{run_enrichment()}}). Leave it blank for a group contrast.
 \item \code{weights} (optional): precision weights shaped like \code{matrix}.
 }
 }

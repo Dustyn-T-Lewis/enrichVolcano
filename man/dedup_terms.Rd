@@ -15,10 +15,12 @@ dedup_terms(
 )
 }
 \arguments{
-\item{enrichment}{An enrichment object from \code{\link[=as_enrichment]{as_enrichment()}} or \code{\link[=run_enrichment]{run_enrichment()}}.}
+\item{enrichment}{An enrichment object from \code{\link[=as_enrichment]{as_enrichment()}}, or the list
+of them \code{\link[=run_enrichment]{run_enrichment()}} returns.}
 
-\item{gene_sets}{A named list of character vectors, one per term, holding
-the full gene sets that were tested. Terms without a set are kept.}
+\item{gene_sets}{The gene sets that were tested: the collections
+\code{\link[=load_gene_sets]{load_gene_sets()}} returns, or one named list of gene vectors, one per
+term. Terms without a set are kept.}
 
 \item{method}{\code{"enrichmentmap"} (gene-set overlap) or \code{"collapse_pathways"}
 (conditional enrichment).}
@@ -36,7 +38,7 @@ conditional p-value threshold.}
 numeric vector of gene statistics) per contrast.}
 }
 \value{
-\code{enrichment}, with \code{dedup_status} (\code{"kept"}, \code{"redundant"} or \code{NA}),
+\code{enrichment} (a list when a list was given), with \code{dedup_status} (\code{"kept"}, \code{"redundant"} or \code{NA}),
 \code{merged_into} and \code{similarity} columns in its results, and the settings
 stored in \code{metadata$dedup}.
 }

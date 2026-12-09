@@ -29,9 +29,11 @@
 #' so call [set.seed()] first for reproducible flags. The p-values it computes
 #' decide redundancy only; the reported `padj` stay those of the original run.
 #'
-#' @param enrichment An enrichment object from [as_enrichment()] or [run_enrichment()].
-#' @param gene_sets A named list of character vectors, one per term, holding
-#'   the full gene sets that were tested. Terms without a set are kept.
+#' @param enrichment An enrichment object from [as_enrichment()], or the list
+#'   of them [run_enrichment()] returns.
+#' @param gene_sets The gene sets that were tested: the collections
+#'   [load_gene_sets()] returns, or one named list of gene vectors, one per
+#'   term. Terms without a set are kept.
 #' @param method `"enrichmentmap"` (gene-set overlap) or `"collapse_pathways"`
 #'   (conditional enrichment).
 #' @param similarity For `"enrichmentmap"`: `"combined"` or `"jaccard"`.
@@ -43,7 +45,7 @@
 #' @param stats For `"collapse_pathways"`: a named list with one ranking (named
 #'   numeric vector of gene statistics) per contrast.
 #'
-#' @return `enrichment`, with `dedup_status` (`"kept"`, `"redundant"` or `NA`),
+#' @return `enrichment` (a list when a list was given), with `dedup_status` (`"kept"`, `"redundant"` or `NA`),
 #'   `merged_into` and `similarity` columns in its results, and the settings
 #'   stored in `metadata$dedup`.
 #' @references
@@ -58,7 +60,16 @@
 dedup_terms <- function(enrichment, gene_sets, method = c("enrichmentmap", "collapse_pathways"),
                         similarity = c("combined", "jaccard"), cutoff = NULL,
                         term_threshold = 0.05, stats = NULL) {
+  if (is_enrichment_list(enrichment)) {
+    return(lapply(enrichment, dedup_terms,
+      gene_sets = gene_sets, method = method, similarity = similarity,
+      cutoff = cutoff, term_threshold = term_threshold, stats = stats
+    ))
+  }
   check_enrichment(enrichment)
+  if (is.list(gene_sets) && length(gene_sets) > 0 && all(vapply(gene_sets, is.list, logical(1)))) {
+    gene_sets <- unlist(unname(gene_sets), recursive = FALSE)
+  }
   if (!is.list(gene_sets) || is.null(names(gene_sets)) || any(!nzchar(names(gene_sets)))) {
     ev_abort("{.arg gene_sets} must be a named list of gene vectors, one per term.",
       class = "enrichVolcano_input_error"

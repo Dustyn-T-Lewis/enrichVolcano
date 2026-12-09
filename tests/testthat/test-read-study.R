@@ -129,26 +129,10 @@ test_that("required columns and files are named when missing", {
   expect_error(read_study(file.path(tempdir(), "no_such_study")), class = "enrichVolcano_input_error")
 })
 
-test_that("read_example() lists the shipped studies", {
+test_that("read_example() lists the two shipped studies", {
   idx <- read_example()
-  expect_setequal(idx$name, c("bfr_limpa", "mouse_pas", "yvo", "bfr_proteoda", "cvh", "hrvlr", "mito"))
+  expect_identical(idx$name, c("yvo", "mito"))
   expect_true(all(c("species", "description") %in% names(idx)))
-})
-
-test_that("a shipped study loads with its species", {
-  skip_if_not_installed("org.Mm.eg.db")
-  s <- quietly(read_example("mouse_pas"))
-  expect_identical(dim(s$matrix), c(1842L, 20L))
-  expect_identical(dim(s$weights), dim(s$matrix))
-  expect_identical(s$info$species, "Mus musculus")
-  expect_true("Sdha" %in% s$da$gene)
-})
-
-test_that("a DA-only shipped study has no matrix", {
-  skip_if_not_installed("org.Hs.eg.db")
-  s <- quietly(read_example("cvh"))
-  expect_null(s$matrix)
-  expect_identical(length(unique(s$da$contrast)), 7L)
 })
 
 test_that("the YvO study ships its limpa matrix, weights and design", {
@@ -157,19 +141,32 @@ test_that("the YvO study ships its limpa matrix, weights and design", {
   expect_identical(dim(s$matrix), c(2106L, 62L))
   expect_identical(dim(s$weights), dim(s$matrix))
   expect_identical(length(unique(s$samples$subject)), 32L)
-  expect_setequal(s$contrasts$name, c("Training_Young", "Training_Old", "Aging", "Interaction"))
+  expect_identical(
+    s$contrasts$name,
+    c("Training_Young", "Training_Old", "Aging", "Interaction", "Training_x_VL", "Training_x_fCSA")
+  )
+  expect_identical(s$info$species, "Homo sapiens")
 })
 
-test_that("every example study loads, with one DA row per protein and contrast", {
+test_that("the YvO study ships two traits, one of them with gaps, and no other participant data", {
   skip_if_not_installed("org.Hs.eg.db")
-  skip_if_not_installed("org.Mm.eg.db")
+  s <- quietly(read_example("yvo"))
+  expect_named(s$samples, c("sample", "group", "subject", "vl_thickness_change", "type2_fcsa_change"))
+  expect_identical(s$contrasts$trait, c(rep(NA, 4), "vl_thickness_change", "type2_fcsa_change"))
+  expect_false(anyNA(s$samples$vl_thickness_change))
+  expect_identical(sum(is.na(s$samples$type2_fcsa_change)), 18L)
+  per_subject <- tapply(s$samples$vl_thickness_change, s$samples$subject, function(x) length(unique(x)))
+  expect_true(all(per_subject == 1))
+  expect_identical(as.integer(table(s$da$contrast)), rep(2106L, 6))
+})
+
+test_that("the rat study is a DA table alone", {
   skip_if_not_installed("org.Rn.eg.db")
-  for (name in read_example()$name) {
-    s <- quietly(read_example(name))
-    expect_s3_class(s$da, "enrichVolcano_da")
-    expect_false(anyDuplicated(s$da[c("contrast", "protein")]) > 0, label = name)
-    expect_identical(is.null(s$matrix), is.null(s$samples), label = name)
-  }
+  s <- quietly(read_example("mito"))
+  expect_null(s$matrix)
+  expect_null(s$samples)
+  expect_identical(s$info$species, "Rattus norvegicus")
+  expect_false(anyDuplicated(s$da[c("contrast", "protein")]) > 0)
 })
 
 test_that("the rat study keeps its pipeline's symbols where the annotation package has none", {
@@ -196,4 +193,31 @@ test_that("numeric sample IDs select matrix columns by name, not position", {
 test_that("a sample listed twice is refused", {
   dir <- edited_study("samples", function(s) rbind(s, s[1, ]), drop = "weights")
   expect_error(quietly(read_study(dir)), "twice", class = "enrichVolcano_input_error")
+})
+
+trait_files <- function(trait, strength = c(1, 2, 4, 7, 1, 2, 4, 7), env = parent.frame()) {
+  dir <- edited_study("samples", function(x) cbind(x, strength = strength), env = env)
+  path <- file.path(dir, "contrasts.csv")
+  utils::write.csv(cbind(utils::read.csv(path), trait = trait), path, row.names = FALSE)
+  dir
+}
+
+test_that("a contrast may name a numeric sample column as its trait", {
+  s <- quietly(read_study(trait_files("strength")))
+  expect_identical(s$contrasts$trait, "strength")
+  expect_equal(s$samples$strength, c(1, 2, 4, 7, 1, 2, 4, 7))
+})
+
+test_that("a blank trait is a group contrast", {
+  expect_identical(quietly(read_study(trait_files("")))$contrasts$trait, NA_character_)
+  expect_identical(quietly(read_study(trait_files(NA)))$contrasts$trait, NA_character_)
+})
+
+test_that("a trait must be a numeric column of the sample sheet", {
+  expect_error(read_study(trait_files("grip")), "grip", class = "enrichVolcano_input_error")
+  expect_error(
+    read_study(trait_files("strength", strength = rep(c("low", "high"), 4))),
+    "strength",
+    class = "enrichVolcano_data_error"
+  )
 })

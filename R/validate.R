@@ -4,19 +4,11 @@
 #' render an inverted or collapsed ring.
 #' @keywords internal
 #' @noRd
-validate_ring_geometry <- function(ring_radius, volcano_radius, arc_height_range,
-                                   label_headroom = 0.5) {
+validate_ring_geometry <- function(ring_radius, volcano_radius, arc_height_range) {
   if (!is.numeric(ring_radius) || length(ring_radius) != 1L ||
     !is.finite(ring_radius) || ring_radius <= 0) {
     ev_abort(
       "{.arg ring_radius} must be a single positive number; got {.val {ring_radius}}.",
-      class = "enrichVolcano_param_error"
-    )
-  }
-  if (!is.numeric(label_headroom) || length(label_headroom) != 1L ||
-    !is.finite(label_headroom) || label_headroom < 0) {
-    ev_abort(
-      "{.arg label_headroom} must be a single non-negative number; got {.val {label_headroom}}.",
       class = "enrichVolcano_param_error"
     )
   }

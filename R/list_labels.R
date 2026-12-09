@@ -1,10 +1,10 @@
 #' List the term labels a figure will draw, to review or edit
 #'
 #' Picks terms the way [plot_volcano_ring()] does, for each contrast, and lists
-#' each term once with both shipped styles from [clean_label()]. Edit the
-#' `label` column, in R or in the CSV that `write_labels()` writes, and pass
-#' the table back through `labels` of [plot_volcano_ring()] or
-#' [plot_scatter()]. A line break is written as the two characters `\n`.
+#' each term once with the package's two label styles. Edit the `label`
+#' column, in R or in a CSV, and pass the table back through `labels` of
+#' [plot_volcano_ring()] or [plot_scatter()]. A line break is written as the
+#' two characters `\n`.
 #'
 #' @inheritParams plot_volcano_ring
 #' @param contrast Contrasts to list; `NULL` (default) lists every contrast.
@@ -42,14 +42,4 @@ list_labels <- function(enrichment, contrast = NULL, databases = NULL, collapse 
     short = short,
     label = short
   )
-}
-
-#' @rdname list_labels
-#' @param file Path of the CSV to write.
-#' @param ... Arguments passed on to `list_labels()`.
-#' @return `write_labels()`: `file`, invisibly.
-#' @export
-write_labels <- function(enrichment, file, ...) {
-  utils::write.csv(list_labels(enrichment, ...), file, row.names = FALSE)
-  invisible(file)
 }
