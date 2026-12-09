@@ -76,9 +76,8 @@ fry need here. The limpa paper is a preprint and no independent benchmark has
 compared it with the alternatives, so this is our preference, not a settled
 ranking.
 
-MSstats (Kohler et al. 2023) and msqrob2 (Sticker et al. 2020) are
-peer-reviewed alternatives. proteoDA (Thurman et al. 2023) wraps limma for a
-standard analysis, and limma itself (Ritchie et al. 2015) works on any
+MSstats (Kohler et al. 2023) and msqrob2 are peer-reviewed alternatives.
+proteoDA (Thurman et al. 2023) wraps limma for a standard analysis, and limma itself (Ritchie et al. 2015) works on any
 complete matrix. `as_da()` reads limma, limpa, proteoDA and MSstats tables as
 they are, and any other table once you name its columns.
 
@@ -661,10 +660,6 @@ Research* 43:e47. <https://doi.org/10.1093/nar/gkv007>
 Smyth GK, Michaud J, Scott HS (2005). Use of within-array replicate spots for
 assessing differential expression in microarray experiments. *Bioinformatics*
 21:2067-2075. <https://doi.org/10.1093/bioinformatics/bti270>
-
-Sticker A, Goeminne L, Martens L, Clement L (2020). Robust summarization and
-inference in proteome-wide label-free quantification. *Molecular & Cellular
-Proteomics* 19:1209-1219. <https://doi.org/10.1074/mcp.RA119.001624>
 
 Subramanian A, Tamayo P, Mootha VK, et al. (2005). Gene set enrichment
 analysis: a knowledge-based approach for interpreting genome-wide expression

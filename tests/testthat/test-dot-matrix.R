@@ -132,7 +132,7 @@ test_that("the matrix and its strips draw without warnings", {
 })
 
 test_that("write_plot takes a dot matrix with strips", {
-  skip_if_not(capabilities("cairo"))
+  skip_if_not(cairo_works(), "cairo cannot start here")
   file <- withr::local_tempfile(fileext = ".pdf")
   p <- plot_dot_matrix(toy_with_edges(), leading_edge = TRUE, counts = TRUE)
   expect_identical(write_plot(list(Matrix = p), file), file)
