@@ -26,17 +26,14 @@ dedup_terms(
 - enrichment:
 
   An enrichment object from
-  [`as_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/as_enrichment.md),
-  or the list of them
-  [`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md)
-  returns.
+  [`as_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/as_enrichment.md)
+  or
+  [`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md).
 
 - gene_sets:
 
-  The gene sets that were tested: the collections
-  [`load_gene_sets()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/load_gene_sets.md)
-  returns, or one named list of gene vectors, one per term. Terms
-  without a set are kept.
+  A named list of character vectors, one per term, holding the full gene
+  sets that were tested. Terms without a set are kept.
 
 - method:
 
@@ -66,9 +63,9 @@ dedup_terms(
 
 ## Value
 
-`enrichment` (a list when a list was given), with `dedup_status`
-(`"kept"`, `"redundant"` or `NA`), `merged_into` and `similarity`
-columns in its results, and the settings stored in `metadata$dedup`.
+`enrichment`, with `dedup_status` (`"kept"`, `"redundant"` or `NA`),
+`merged_into` and `similarity` columns in its results, and the settings
+stored in `metadata$dedup`.
 
 ## How terms are compared
 

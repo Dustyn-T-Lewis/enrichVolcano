@@ -31,17 +31,22 @@
   : Volcano-in-ring composite for one contrast
 - [`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md)
   : Compare two contrasts term by term
-- [`plot_dot_matrix()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_dot_matrix.md)
-  : Dot matrix of enrichment terms across contrasts
+- [`plot_bias_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_bias_ring.md)
+  : Every significant term of one contrast around its volcano
 
 ## Write
 
 - [`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
   : Write panels to one PDF
+- [`write_table()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_table.md)
+  : Write enrichment results to a CSV file
 
 ## Labels
 
+- [`clean_label()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/clean_label.md)
+  : Clean a pathway name for display
 - [`list_labels()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/list_labels.md)
+  [`write_labels()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/list_labels.md)
   : List the term labels a figure will draw, to review or edit
 
 ## Style

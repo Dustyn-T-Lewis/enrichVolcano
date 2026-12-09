@@ -2,9 +2,11 @@
 
 Picks terms the way
 [`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md)
-does, for each contrast, and lists each term once with the package's two
-label styles. Edit the `label` column, in R or in a CSV, and pass the
-table back through `labels` of
+does, for each contrast, and lists each term once with both shipped
+styles from
+[`clean_label()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/clean_label.md).
+Edit the `label` column, in R or in the CSV that `write_labels()`
+writes, and pass the table back through `labels` of
 [`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md)
 or
 [`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md).
@@ -21,6 +23,8 @@ list_labels(
   term_threshold = 0.05,
   n_terms = 12
 )
+
+write_labels(enrichment, file, ...)
 ```
 
 ## Arguments
@@ -56,11 +60,21 @@ list_labels(
   Most unique terms per contrast, as on the ring. `Inf` lists every
   significant term.
 
+- file:
+
+  Path of the CSV to write.
+
+- ...:
+
+  Arguments passed on to `list_labels()`.
+
 ## Value
 
 A data frame with one row per term: `database`, `term`, `contrasts` (the
 contrasts that draw it, joined by `;`), `clean`, `short` and `label`, a
 copy of `short` to edit.
+
+`write_labels()`: `file`, invisibly.
 
 ## Examples
 

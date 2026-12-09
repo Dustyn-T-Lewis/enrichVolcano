@@ -1,12 +1,13 @@
 # Example studies shipped with the package
 
-Two proteomics studies from one lab, prepared as
+Seven proteomics studies from one lab, prepared as
 [`read_study()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/read_study.md)
-inputs. `yvo` is a full study with its limpa matrix, precision weights,
-sample sheet and contrasts, so every test in
+inputs. The three limpa studies (`bfr_limpa`, `mouse_pas`, `yvo`)
+include the matrix, samples, contrasts and precision weights, so every
+test in
 [`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md)
-runs on it. `mito` is a DA table alone, in rat, for fgsea and the
-figures. Call with no name to list them.
+runs on them; the rest ship DA results only, for fgsea and the figures.
+Call with no name to list them with their species and designs.
 
 ## Usage
 
@@ -26,25 +27,24 @@ The study, as
 [`read_study()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/read_study.md)
 returns it, with its index row in `info`; or the index as a data frame.
 
-## Traits in `yvo`
-
-The sample sheet carries two traits per participant, as z-scores: the
-change in vastus lateralis thickness over training
-(`vl_thickness_change`) and the change in type II fibre cross-sectional
-area (`type2_fcsa_change`, not measured in nine participants).
-`Training_x_VL` and `Training_x_fCSA` contrast the training response,
-averaged over the two age groups, on each trait. Their DA rows were
-fitted with limma on the shipped matrix and weights, blocking on
-subject; the four group contrasts are the study's own limpa results.
-
 ## Examples
 
 ``` r
 read_example()
-#>   name           species
-#> 1  yvo      Homo sapiens
-#> 2 mito Rattus norvegicus
-#>                                                           description
-#> 1       Human muscle, young and old, before and after training; limpa
-#> 2 Rat cardiomyoblasts, stressor by mitochondrial transplant; proteoDA
+#>           name           species subject_effect
+#> 1    bfr_limpa      Homo sapiens          fixed
+#> 2    mouse_pas      Mus musculus           <NA>
+#> 3          yvo      Homo sapiens           <NA>
+#> 4 bfr_proteoda      Homo sapiens           <NA>
+#> 5          cvh      Homo sapiens           <NA>
+#> 6        hrvlr      Homo sapiens           <NA>
+#> 7         mito Rattus norvegicus           <NA>
+#>                                                                                        description
+#> 1 Human muscle, one leg blood-flow-restricted and one heavy-load, before and after training; limpa
+#> 2                                               Mouse muscle mitochondria, treatment by sex; limpa
+#> 3                                    Human muscle, young and old, before and after training; limpa
+#> 4                                         The blood-flow-restriction cohort analysed with proteoDA
+#> 5                            Human muscle, cancer recovery arms against healthy controls; proteoDA
+#> 6                          Human muscle, high and low responders across three timepoints; proteoDA
+#> 7                              Rat cardiomyoblasts, stressor by mitochondrial transplant; proteoDA
 ```

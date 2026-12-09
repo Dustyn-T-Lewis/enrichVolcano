@@ -98,38 +98,7 @@ them. camera assumes genes within a set correlate at `inter_gene_cor`
 (limma's default, 0.01); `NA` estimates it from the data, which can
 change results substantially and needs an unblocked design.
 
-fry is self-contained: it asks whether a set's proteins change at all,
-not whether they change more than the rest. Where many proteins change
-it flags most sets (Goeman and Buhlmann 2007; Geistlinger et al. 2021),
-so `run_enrichment()` reports each contrast's share of proteins at FDR
-\< 0.05 when fry runs.
-
-## Trait contrasts
-
-A contrast with a `trait` (see
-[`read_study()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/read_study.md))
-asks how abundance tracks a numeric sample column instead of how group
-means differ. The design becomes `~ 0 + group + group:trait`, with the
-trait centred, and the contrast's arithmetic is applied to the per-group
-slopes: `Post - Pre` with a trait is the Post slope minus the Pre slope.
-Each trait is fitted in its own model, so group contrasts are
-unaffected. Samples without a trait value are left out of that trait's
-contrasts. camera and ROAST, which fry approximates, test any contrast
-of a linear model (Wu and Smyth 2012; Wu et al. 2010). fgsea ranks on
-the trait contrast's rows of the DA table, as for any other contrast.
-With few subjects one or two can set a slope, so plot the trait against
-the proteins of interest before reading a trait result.
-
 ## References
-
-Geistlinger L, Csaba G, Santarelli M, et al. (2021). Toward a gold
-standard for benchmarking gene set enrichment analysis. Briefings in
-Bioinformatics 22(1):545-556.
-[doi:10.1093/bib/bbz158](https://doi.org/10.1093/bib/bbz158)
-
-Goeman JJ, Buhlmann P (2007). Analyzing gene expression data in terms of
-gene sets: methodological issues. Bioinformatics 23(8):980-987.
-[doi:10.1093/bioinformatics/btm051](https://doi.org/10.1093/bioinformatics/btm051)
 
 Subramanian A, Tamayo P, Mootha VK, et al. (2005). Gene set enrichment
 analysis: a knowledge-based approach for interpreting genome-wide

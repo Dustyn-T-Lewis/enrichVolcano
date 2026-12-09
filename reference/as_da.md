@@ -1,7 +1,7 @@
 # Standardise differential-abundance results
 
-Reads a DA results table and returns it with one set of column names, so
-the plots and
+Reads a DA results table from any common proteomics tool and returns it
+with one set of column names, so the plots and
 [`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md)
 can read it.
 
@@ -55,11 +55,12 @@ A data frame of class `enrichVolcano_da` with columns `protein`, `gene`,
 ## Recognised tools
 
 limma and limpa `topTable()` (IDs in the row names, or an unnamed first
-column once written to CSV), proteoDA results and per-contrast CSVs, and
-MSstats `groupComparison()`. Any other table works through the column
-arguments. F-test tables (no fold change) and wide tables with one
-column per contrast are refused; reshape them to one row per protein and
-contrast first.
+column once written to CSV), proteoDA results and per-contrast CSVs,
+MSstats `groupComparison()`, proDA `test_diff()`, msqrob2
+`topFeatures()`, prolfQua contrast tables and ProtRank output. Any other
+table works through the column arguments. F-test tables (no fold change)
+and wide tables with one column per contrast are refused; reshape them
+to one row per protein and contrast first.
 
 ## Ranking statistic
 

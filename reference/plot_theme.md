@@ -59,8 +59,9 @@ plot_theme(
 
 - score_limits:
 
-  Length-2 limits of the score scale. `NULL` lets each plot choose from
-  its own scores.
+  Length-2 limits of the score scale. `NULL` lets each plot choose; see
+  `score_limits` in
+  [`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md).
 
 - score_stops:
 

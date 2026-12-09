@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +57,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>enrichVolcano</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/vignettes/enrichVolcano.Rmd" class="external-link"><code>vignettes/enrichVolcano.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v2.3.0/vignettes/enrichVolcano.Rmd" class="external-link"><code>vignettes/enrichVolcano.Rmd</code></a></small>
       <div class="d-none name"><code>enrichVolcano.Rmd</code></div>
     </div>
 
@@ -68,26 +68,26 @@ figures. The steps:</p>
 <ol style="list-style-type: decimal">
 <li>Read your results. <code><a href="../reference/read_study.html">read_study()</a></code> reads a set of study
 files; <code><a href="../reference/as_da.html">as_da()</a></code> reads one DA table from limma, limpa,
-proteoDA or MSstats.</li>
+proteoDA, MSstats, proDA, msqrob2, prolfQua or ProtRank.</li>
 <li>Get enrichment. <code><a href="../reference/run_enrichment.html">run_enrichment()</a></code> runs fgsea, camera and
 fry. <code><a href="../reference/as_enrichment.html">as_enrichment()</a></code> converts results you already have.
 Both return one validated <code>enrichment</code> object per test.</li>
 <li>Optionally, <code><a href="../reference/dedup_terms.html">dedup_terms()</a></code> flags redundant terms so a
 figure shows each signal once.</li>
 <li>Plot. <code><a href="../reference/plot_volcano_ring.html">plot_volcano_ring()</a></code> puts the volcano inside a
-ring of enrichment terms. <code><a href="../reference/plot_scatter.html">plot_scatter()</a></code> compares two
-contrasts term by term. <code><a href="../reference/plot_dot_matrix.html">plot_dot_matrix()</a></code> sets every
-contrast side by side.</li>
-<li>Write. <code><a href="../reference/write_plot.html">write_plot()</a></code> saves figures to one PDF.</li>
+ring of enrichment terms. <code><a href="../reference/plot_bias_ring.html">plot_bias_ring()</a></code> rings it with
+every significant term. <code><a href="../reference/plot_scatter.html">plot_scatter()</a></code> compares two
+contrasts term by term.</li>
+<li>Write. <code><a href="../reference/write_plot.html">write_plot()</a></code> saves figures to one PDF;
+<code><a href="../reference/write_table.html">write_table()</a></code> saves results to CSV.</li>
 </ol>
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
 <p>The <code>yvo</code> example study is human muscle from 32 people,
 young and old, before and after resistance training: 2,106 proteins in
-62 samples, quantified with limpa. It has four group contrasts and two
-phenotype contrasts, and ships every sheet a study can have, so the
-whole workflow runs on it:</p>
+62 samples, quantified with limpa, with four contrasts. It ships every
+sheet a study can have, so the whole workflow runs on it:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Dustyn-T-Lewis/enrichVolcano" class="external-link">enrichVolcano</a></span><span class="op">)</span></span>
 <span></span>
@@ -98,15 +98,10 @@ whole workflow runs on it:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_enrichment.html">run_enrichment</a></span><span class="op">(</span><span class="va">yvo</span>, <span class="va">sets</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Up to 10 of 2103 ranked genes tie; fgsea orders tied genes arbitrarily.</span></span>
-<span><span class="co">#&gt; 18 samples without <span style="color: #00BB00;">type2_fcsa_change</span> left out of <span style="color: #0000BB;">"Training_x_fCSA"</span>.</span></span>
-<span><span class="co">#&gt; Proteins at FDR &lt; 0.05: Training_Young 6%, Training_Old 0%, Aging 15%,</span></span>
-<span><span class="co">#&gt; Interaction 0%, Training_x_VL 0%, and Training_x_fCSA 0%.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> fry flags most sets where that share is high.</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;enrichment&gt;</span> fgsea, score: NES</span></span>
-<span><span class="co">#&gt; 6 contrasts: Training_Young, Training_Old, Aging, Interaction, Training_x_VL,</span></span>
-<span><span class="co">#&gt; and Training_x_fCSA</span></span>
-<span><span class="co">#&gt; 564 rows: GO Slim (348) and Hallmark (216)</span></span>
+<span><span class="co">#&gt; 4 contrasts: Training_Young, Training_Old, Aging, and Interaction</span></span>
+<span><span class="co">#&gt; 376 rows: GO Slim (232) and Hallmark (144)</span></span>
 <span><span class="co">#&gt; Dedup: not deduplicated</span></span></code></pre></div>
 <p><code><a href="../reference/read_example.html">read_example()</a></code> read the study through
 <code><a href="../reference/read_study.html">read_study()</a></code>, which checked that its sheets agree and
@@ -125,23 +120,6 @@ significant unique terms (padj &lt; 0.05), in either direction, from
 every collection in the object; <code>databases</code>,
 <code>term_threshold</code>, <code>n_terms</code> and <code>terms</code>
 change the selection.</p>
-</div>
-<div class="section level2">
-<h2 id="before-enrichvolcano-the-da-table">Before enrichVolcano: the DA table<a class="anchor" aria-label="anchor" href="#before-enrichvolcano-the-da-table"></a>
-</h2>
-<p>enrichVolcano starts from differential-abundance results; it does not
-fit them. For label-free data we suggest limpa (Li et al. 2025). It
-models missing values instead of imputing them (Li and Smyth 2023),
-down-weights protein values that rest on few detected peptides, and
-returns a limma fit. The complete matrix and precision weights it
-produces are the inputs camera and fry need here. The limpa paper is a
-preprint and no independent benchmark has compared it with the
-alternatives, so this is our preference, not a settled ranking.</p>
-<p>MSstats (Kohler et al. 2023) and msqrob2 are peer-reviewed
-alternatives. proteoDA (Thurman et al. 2023) wraps limma for a standard
-analysis, and limma itself (Ritchie et al. 2015) works on any complete
-matrix. <code><a href="../reference/as_da.html">as_da()</a></code> reads limma, limpa, proteoDA and MSstats
-tables as they are, and any other table once you name its columns.</p>
 </div>
 <div class="section level2">
 <h2 id="your-data">Your data<a class="anchor" aria-label="anchor" href="#your-data"></a>
@@ -185,7 +163,7 @@ or a folder of CSV files:</p>
 <td><code>contrasts</code></td>
 <td>
 <code>name</code>, <code>expression</code>,
-e.g. <code>Post - Pre</code>, optional <code>trait</code>
+e.g. <code>Post - Pre</code>
 </td>
 <td>camera, fry</td>
 </tr>
@@ -208,21 +186,27 @@ difference of differences:
 <code>(BFR_T2 - BFR_T1) - (HLRT_T2 - HLRT_T1)</code>.</p>
 <p>The <code>da_results</code> sheet can use each tool’s own column
 names; <code><a href="../reference/as_da.html">as_da()</a></code> recognises limma and limpa
-<code>topTable()</code>, proteoDA and MSstats output, and takes column
-arguments for anything else. Proteins are ranked by the moderated t
-where the table has one, otherwise by the signed
+<code>topTable()</code>, proteoDA, MSstats, proDA, msqrob2, prolfQua and
+ProtRank output, and takes column arguments for anything else. Proteins
+are ranked by the moderated t where the table has one, otherwise by the
+signed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub></mrow><annotation encoding="application/x-tex">-\log_{10}</annotation></semantics></math>
 p-value (Reimand et al. 2019), or by the signed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub></mrow><annotation encoding="application/x-tex">-\log_{10}</annotation></semantics></math>
 padj when that is all the table has.</p>
-<p>The package ships two studies in this format:</p>
+<p>The package ships seven studies in this format:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/read_example.html">read_example</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"species"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   name           species</span></span>
-<span><span class="co">#&gt; 1  yvo      Homo sapiens</span></span>
-<span><span class="co">#&gt; 2 mito Rattus norvegicus</span></span></code></pre></div>
-<p><code>yvo</code> includes every sheet; <code>mito</code> ships DA
-results only.</p>
+<span><span class="co">#&gt;           name           species</span></span>
+<span><span class="co">#&gt; 1    bfr_limpa      Homo sapiens</span></span>
+<span><span class="co">#&gt; 2    mouse_pas      Mus musculus</span></span>
+<span><span class="co">#&gt; 3          yvo      Homo sapiens</span></span>
+<span><span class="co">#&gt; 4 bfr_proteoda      Homo sapiens</span></span>
+<span><span class="co">#&gt; 5          cvh      Homo sapiens</span></span>
+<span><span class="co">#&gt; 6        hrvlr      Homo sapiens</span></span>
+<span><span class="co">#&gt; 7         mito Rattus norvegicus</span></span></code></pre></div>
+<p><code>yvo</code>, <code>bfr_limpa</code> and <code>mouse_pas</code>
+include every sheet; the others ship DA results only.</p>
 </div>
 <div class="section level2">
 <h2 id="choose-gene-set-collections">Choose gene-set collections<a class="anchor" aria-label="anchor" href="#choose-gene-set-collections"></a>
@@ -274,9 +258,8 @@ collections. The quick start ran all three tests on
 <span><span class="co">#&gt; [1] "fgsea"  "camera" "fry"</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">camera</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;enrichment&gt;</span> cameraPR, score: signed -log10(FDR)</span></span>
-<span><span class="co">#&gt; 6 contrasts: Training_Young, Training_Old, Aging, Interaction, Training_x_VL,</span></span>
-<span><span class="co">#&gt; and Training_x_fCSA</span></span>
-<span><span class="co">#&gt; 564 rows: GO Slim (348) and Hallmark (216)</span></span>
+<span><span class="co">#&gt; 4 contrasts: Training_Young, Training_Old, Aging, and Interaction</span></span>
+<span><span class="co">#&gt; 376 rows: GO Slim (232) and Hallmark (144)</span></span>
 <span><span class="co">#&gt; Dedup: not deduplicated</span></span></code></pre></div>
 <p>The three tests answer different questions. fgsea (Korotkevich et
 al. 2019), a fast GSEA (Subramanian et al. 2005), and camera (Wu and
@@ -297,23 +280,6 @@ subject in the design instead. camera assumes a correlation between
 genes in a set; limma’s default is 0.01, and
 <code>inter_gene_cor = NA</code> estimates it from the data (unblocked
 designs only), which can change results substantially.</p>
-<p>Read the three together, because they fail in different ways:</p>
-<ul>
-<li>fgsea treats proteins as independent. Proteins in a set are
-co-regulated, which makes its p-values too small (Goeman and Bühlmann
-2007; Wu and Smyth 2012). camera allows for that correlation, so a term
-fgsea calls and camera does not deserves less weight.</li>
-<li>fry’s question is easy to satisfy. Where a large share of proteins
-change, most sets contain some of them, and self-contained tests flag a
-large fraction of sets (Goeman and Bühlmann 2007; Geistlinger et
-al. 2021). When fry runs, <code><a href="../reference/run_enrichment.html">run_enrichment()</a></code> prints each
-contrast’s share of proteins at FDR &lt; 0.05 so you can judge this: 15%
-for Aging and 6% for Training_Young here.</li>
-<li>All three test against the proteins measured, not the genome. Sets
-are cut to the detected proteins before the size filter. A genome-wide
-background is the most common flaw in published enrichment analyses
-(Wijesooriya et al. 2022).</li>
-</ul>
 <p>Each result is an <code>enrichment</code> object, so every figure
 reads any of them:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -455,14 +421,10 @@ redundant terms by default (<code>collapse = TRUE</code>). No row is
 removed and no p-value changes: the multiple-testing correction already
 covered every term, so redundancy is a display decision.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_enrichment.html">run_enrichment</a></span><span class="op">(</span><span class="va">yvo</span>, <span class="va">sets</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/dedup_terms.html">dedup_terms</a></span><span class="op">(</span><span class="va">sets</span><span class="op">)</span></span>
-<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dedup_terms.html">dedup_terms</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">sets</span>, similarity <span class="op">=</span> <span class="st">"jaccard"</span><span class="op">)</span></span>
-<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dedup_terms.html">dedup_terms</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">sets</span>, method <span class="op">=</span> <span class="st">"collapse_pathways"</span>, stats <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Aging <span class="op">=</span> <span class="va">ranks</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/dedup_terms.html">dedup_terms()</a></code> takes one enrichment object or the list
-<code><a href="../reference/run_enrichment.html">run_enrichment()</a></code> returns, and the collections from
-<code><a href="../reference/load_gene_sets.html">load_gene_sets()</a></code> or your own named list of gene vectors.
-The 0.375 cutoff is EnrichmentMap’s preset, not a validated optimum;
-lower it to merge more.</p>
+<code class="sourceCode R"><span><span class="va">gene_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">msig</span><span class="op">$</span><span class="va">gene_symbol</span>, <span class="va">msig</span><span class="op">$</span><span class="va">gs_name</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dedup_terms.html">dedup_terms</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">gene_sets</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dedup_terms.html">dedup_terms</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">gene_sets</span>, similarity <span class="op">=</span> <span class="st">"jaccard"</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dedup_terms.html">dedup_terms</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">gene_sets</span>, method <span class="op">=</span> <span class="st">"collapse_pathways"</span>, stats <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Aging <span class="op">=</span> <span class="va">ranks</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Within each contrast and database, significant terms are walked from
 the smallest padj. A term is redundant when its gene set is similar
 enough to a term already kept:</p>
@@ -502,9 +464,21 @@ Reactome:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">aging</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_enrichment.html">run_enrichment</a></span><span class="op">(</span><span class="va">yvo</span>, <span class="va">reactome</span>, tests <span class="op">=</span> <span class="st">"fgsea"</span><span class="op">)</span><span class="op">$</span><span class="va">fgsea</span></span>
 <span><span class="co">#&gt; Up to 10 of 2103 ranked genes tie; fgsea orders tied genes arbitrarily.</span></span>
-<span><span class="va">aging</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dedup_terms.html">dedup_terms</a></span><span class="op">(</span><span class="va">aging</span>, <span class="va">reactome</span><span class="op">)</span></span>
+<span><span class="va">aging</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dedup_terms.html">dedup_terms</a></span><span class="op">(</span><span class="va">aging</span>, <span class="va">reactome</span><span class="op">$</span><span class="va">Reactome</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">aging</span>, contrast <span class="op">=</span> <span class="st">"Aging"</span>, title <span class="op">=</span> <span class="st">"Aging, Reactome"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="enrichVolcano_files/figure-html/reactome-1.png" class="r-plt" alt="Volcano of the Aging contrast ringed by Reactome terms with redundant terms hidden" width="432"></p>
+</div>
+<div class="section level2">
+<h2 id="see-the-whole-contrast">See the whole contrast<a class="anchor" aria-label="anchor" href="#see-the-whole-contrast"></a>
+</h2>
+<p>The ring above draws the twelve most significant terms.
+<code><a href="../reference/plot_bias_ring.html">plot_bias_ring()</a></code> draws every significant term of a
+contrast, without names, to show whether the contrast leans up or down.
+Each arc gets the same angle, so the larger half holds more terms. Fill
+and height are each score over the strongest score in the contrast.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_bias_ring.html">plot_bias_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, contrast <span class="op">=</span> <span class="st">"Aging"</span>, title <span class="op">=</span> <span class="st">"Aging"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="enrichVolcano_files/figure-html/bias-1.png" class="r-plt" alt="Volcano of the Aging contrast ringed by every significant term, more of them up than down, with no term names" width="432"></p>
 </div>
 <div class="section level2">
 <h2 id="compare-two-contrasts">Compare two contrasts<a class="anchor" aria-label="anchor" href="#compare-two-contrasts"></a>
@@ -517,7 +491,7 @@ way.</p>
 <p>The default, <code>comparison = "concordance"</code>, asks whether
 two conditions regulate the same pathways. Terms in the red top-right
 and bottom-left quadrants move the same way in both.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_scatter.html">plot_scatter</a></span><span class="op">(</span><span class="va">ex</span>, <span class="st">"Training_Young"</span>, <span class="st">"Training_Old"</span>, databases <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Hallmark"</span>, <span class="st">"GO Slim"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="enrichVolcano_files/figure-html/concordance-1.png" class="r-plt" alt="Scatter of NES in trained young against trained old, with most significant terms in the concordant quadrants" width="468"></p>
 <p><code>comparison = "reversal"</code> asks whether one condition
@@ -525,7 +499,7 @@ undoes another. The blue quadrants hold the answer: a pathway raised by
 aging and lowered by training, or the reverse. The reference line
 becomes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>−</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">y = -x</annotation></semantics></math>.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_scatter.html">plot_scatter</a></span><span class="op">(</span><span class="va">ex</span>, <span class="st">"Aging"</span>, <span class="st">"Training_Old"</span>,</span>
 <span>  comparison <span class="op">=</span> <span class="st">"reversal"</span>, databases <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Hallmark"</span>, <span class="st">"GO Slim"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -552,124 +526,38 @@ ring, and <code>label_n</code> and <code>label_min_size</code> set which
 terms are named.</p>
 </div>
 <div class="section level2">
-<h2 id="see-every-contrast-at-once">See every contrast at once<a class="anchor" aria-label="anchor" href="#see-every-contrast-at-once"></a>
-</h2>
-<p><code><a href="../reference/plot_dot_matrix.html">plot_dot_matrix()</a></code> puts terms in rows and contrasts in
-columns. Fill is the score, as on the ring. Dot area is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub></mrow><annotation encoding="application/x-tex">-\log_{10}</annotation></semantics></math>(padj),
-capped at 4, and a black ring marks the cells below
-<code>term_threshold</code>. Read significance from the ring: area is
-judged less accurately than position (Cleveland and McGill 1984). The
-layout is the one clusterProfiler uses for <code>compareCluster()</code>
-results (Wu et al. 2021).</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_dot_matrix.html">plot_dot_matrix</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, n_terms <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
-<p><img src="enrichVolcano_files/figure-html/matrix-1.png" class="r-plt" alt="Dot matrix of enrichment terms in rows against six contrasts in columns, grouped by the contrast that chose each term" width="504"></p>
-<p>Contrasts are taken left to right. Each contributes its
-<code>n_terms</code> most significant terms in each direction that an
-earlier contrast has not taken, so a term appears once. Rows are grouped
-by the contrast that chose them, and a box marks that contrast’s column.
-<code>contrasts</code> picks and orders the columns; <code>terms</code>
-names the rows yourself.</p>
-<p>Two strips are optional. <code>leading_edge = TRUE</code> adds each
-row’s share of the set in the leading edge, for fgsea results.
-<code>counts = TRUE</code> adds the number of significant terms per
-contrast, up above zero and down below.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_dot_matrix.html">plot_dot_matrix</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, n_terms <span class="op">=</span> <span class="fl">4</span>, leading_edge <span class="op">=</span> <span class="cn">TRUE</span>, counts <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="enrichVolcano_files/figure-html/matrix-strips-1.png" class="r-plt" alt="The same dot matrix with a leading-edge bar beside each row and counts of significant terms under each contrast" width="648"></p>
-</div>
-<div class="section level2">
-<h2 id="phenotype-contrasts">Phenotype contrasts<a class="anchor" aria-label="anchor" href="#phenotype-contrasts"></a>
-</h2>
-<p>A group contrast asks how two conditions differ. A phenotype contrast
-asks whether abundance tracks a measurement: do the people whose muscle
-grew most also change a pathway most? Add a numeric column to the sample
-sheet and name it in a <code>trait</code> column of the contrast
-sheet:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">yvo</span><span class="op">$</span><span class="va">contrasts</span></span>
-<span><span class="co">#&gt;              name                                        expression</span></span>
-<span><span class="co">#&gt; 1  Training_Young                            Young_Post - Young_Pre</span></span>
-<span><span class="co">#&gt; 2    Training_Old                                Old_Post - Old_Pre</span></span>
-<span><span class="co">#&gt; 3           Aging                               Old_Pre - Young_Pre</span></span>
-<span><span class="co">#&gt; 4     Interaction   (Old_Post - Old_Pre) - (Young_Post - Young_Pre)</span></span>
-<span><span class="co">#&gt; 5   Training_x_VL (Young_Post - Young_Pre + Old_Post - Old_Pre) / 2</span></span>
-<span><span class="co">#&gt; 6 Training_x_fCSA (Young_Post - Young_Pre + Old_Post - Old_Pre) / 2</span></span>
-<span><span class="co">#&gt;                 trait</span></span>
-<span><span class="co">#&gt; 1                &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 2                &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 3                &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 4                &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 5 vl_thickness_change</span></span>
-<span><span class="co">#&gt; 6   type2_fcsa_change</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">samples</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       sample   group subject vl_thickness_change type2_fcsa_change</span></span>
-<span><span class="co">#&gt; 1 OP_S06_Pre Old_Pre  OP_S06              -0.679                NA</span></span>
-<span><span class="co">#&gt; 2 OP_S11_Pre Old_Pre  OP_S11              -0.715                NA</span></span>
-<span><span class="co">#&gt; 3 OP_S12_Pre Old_Pre  OP_S12              -0.166                NA</span></span></code></pre></div>
-<p><code>vl_thickness_change</code> is each participant’s change in
-vastus lateralis thickness over training, as a z-score. With a trait,
-the expression’s arithmetic applies to the groups’ slopes on the trait
-instead of their means. <code>Training_x_VL</code> is therefore the Post
-slope minus the Pre slope, averaged over young and old: the training
-response per standard deviation of muscle growth.</p>
-<p>camera and fry fit <code>~ 0 + group + group:trait</code>, one model
-per trait, so the group contrasts are untouched. Samples without a trait
-value are left out of that trait’s contrasts, with a message;
-<code>type2_fcsa_change</code> is missing for nine participants. fgsea
-ranks on the trait contrast’s rows of <code>da_results</code>, so your
-DA tool has to fit the same contrast. The <code>yvo</code> trait rows
-were fitted with limma on the limpa matrix.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">camera</span>, contrast <span class="op">=</span> <span class="st">"Training_x_VL"</span>, title <span class="op">=</span> <span class="st">"Training response by muscle growth"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="enrichVolcano_files/figure-html/trait-ring-1.png" class="r-plt" alt="Volcano of the training response per unit of muscle growth, ringed by terms tested with camera" width="432"></p>
-<p>The three tests disagree here, and the disagreement is the
-result:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">res</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">@</span><span class="va">results</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">padj</span><span class="op">[</span><span class="va">r</span><span class="op">$</span><span class="va">contrast</span> <span class="op">==</span> <span class="st">"Training_x_VL"</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span></span>
-<span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  fgsea camera    fry </span></span>
-<span><span class="co">#&gt;     23     16      0</span></span></code></pre></div>
-<p>Two of 2,106 proteins pass FDR 0.05 for this contrast. fry, which
-asks whether a set’s proteins changed at all, finds nothing. fgsea and
-camera find sets whose proteins lean the same way without any one of
-them standing out. That is a coordinated but weak signal, and with 32
-people one or two can set a slope. Before reporting a trait result, plot
-the trait against the proteins or the set average and look for the
-points that carry it. camera and ROAST, which fry approximates, are
-valid for any contrast of a linear model (Wu and Smyth 2012; Wu et
-al. 2010); validity does not make a small sample large.</p>
-</div>
-<div class="section level2">
 <h2 id="change-the-look">Change the look<a class="anchor" aria-label="anchor" href="#change-the-look"></a>
 </h2>
 <p><code><a href="../reference/plot_theme.html">plot_theme()</a></code> holds the palette; the plot arguments hold
 the layout.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>,</span>
 <span>  contrast <span class="op">=</span> <span class="st">"Training_Young"</span>,</span>
 <span>  theme <span class="op">=</span> <span class="fu"><a href="../reference/plot_theme.html">plot_theme</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"okabe"</span><span class="op">)</span>,</span>
-<span>  label_genes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SDHA"</span>, <span class="st">"COX4I1"</span><span class="op">)</span></span>
+<span>  label_mode <span class="op">=</span> <span class="st">"top_per_direction"</span>, label_n <span class="op">=</span> <span class="fl">4</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The arguments you will reach for most:</p>
 <ul>
 <li>
-<code>volcano_radius</code>, <code>ring_radius</code>,
-<code>ring_thickness</code>: the size of the volcano and where the ring
-sits around it.</li>
+<code>magnitude</code>: what arc height encodes,
+<code>"neg_log_padj"</code> or <code>"size"</code>.</li>
 <li>
 <code>arc_height_range</code>: shortest and tallest arc.</li>
 <li>
-<code>arc_span</code>: <code>"auto"</code> spreads a one-way ring
-over the whole circle.</li>
+<code>arc_order</code>: order arcs by <code>"padj"</code> or by
+absolute score within each half.</li>
 <li>
-<code>label_genes</code>: the proteins that get text.</li>
+<code>x_scale</code>, <code>y_scale</code>: compress the volcano
+when points crowd the ring.</li>
 <li>
-<code>labels</code>, <code>label_size</code>: the label style or
-your own names (see below), and their size.</li>
+<code>label_mode</code>, <code>label_n</code>,
+<code>label_genes</code>: which proteins get text.</li>
+<li>
+<code>labels</code>: the label style, or your own names (see
+below).</li>
+<li>
+<code>show_counts</code>, <code>disc_colour</code>: count badges and
+a tinted central disc.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -682,7 +570,7 @@ including one from your own gene sets, loses its database prefix and
 underscores and is title-cased.</p>
 <p><code><a href="../reference/list_labels.html">list_labels()</a></code> picks terms the way the ring does and
 lists each once, with both styles:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/list_labels.html">list_labels</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">lbl</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"clean"</span>, <span class="st">"short"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -698,16 +586,6 @@ lists each once, with both styles:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">HALLMARK_OXIDATIVE_PHOSPHORYLATION</td>
-<td align="left">Oxidative Phosphorylation</td>
-<td align="left">OXPHOS</td>
-</tr>
-<tr class="even">
-<td align="left">GOSLIM_GENERATION_OF_PRECURSOR_METABOLITES_AND_ENERGY</td>
-<td align="left">Generation of Precursor Metabolites and Energy</td>
-<td align="left">Precursor Metabolites&amp; Energy</td>
-</tr>
-<tr class="odd">
 <td align="left">GOSLIM_CYTOPLASMIC_TRANSLATION</td>
 <td align="left">Cytoplasmic Translation</td>
 <td align="left">Cytoplasmic Translation</td>
@@ -718,26 +596,36 @@ lists each once, with both styles:</p>
 <td align="left">Muscle System Process</td>
 </tr>
 <tr class="odd">
-<td align="left">GOSLIM_MITOCHONDRION_ORGANIZATION</td>
-<td align="left">Mitochondrion Organization</td>
-<td align="left">Mitochondrion Organization</td>
+<td align="left">GOSLIM_GENERATION_OF_PRECURSOR_METABOLITES_AND_ENERGY</td>
+<td align="left">Generation of Precursor Metabolites and Energy</td>
+<td align="left">Precursor Metabolites&amp; Energy</td>
 </tr>
 <tr class="even">
-<td align="left">GOSLIM_TRANSMEMBRANE_TRANSPORT</td>
-<td align="left">Transmembrane Transport</td>
-<td align="left">Transmembrane Transport</td>
+<td align="left">GOSLIM_LIPID_METABOLIC_PROCESS</td>
+<td align="left">Lipid Metabolic Process</td>
+<td align="left">Lipid Metabolism</td>
+</tr>
+<tr class="odd">
+<td align="left">HALLMARK_OXIDATIVE_PHOSPHORYLATION</td>
+<td align="left">Oxidative Phosphorylation</td>
+<td align="left">OXPHOS</td>
+</tr>
+<tr class="even">
+<td align="left">GOSLIM_PROTEIN_FOLDING</td>
+<td align="left">Protein Folding</td>
+<td align="left">Protein Folding</td>
 </tr>
 </tbody>
 </table>
 <p>To rename terms, write the list to CSV, edit the <code>label</code>
 column and pass the table back. Write a line break as
 <code>\n</code>:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="fu"><a href="../reference/list_labels.html">list_labels</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span><span class="op">)</span>, <span class="st">"labels.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/list_labels.html">write_labels</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, <span class="st">"labels.csv"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, contrast <span class="op">=</span> <span class="st">"Aging"</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"labels.csv"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><code>labels = "clean"</code> switches style, a named vector renames
 a few terms, and a function names every term your own way:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_scatter.html">plot_scatter</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, <span class="st">"Training_Young"</span>, <span class="st">"Training_Old"</span>, labels <span class="op">=</span> <span class="st">"clean"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>,</span>
 <span>  contrast <span class="op">=</span> <span class="st">"Aging"</span>,</span>
@@ -755,60 +643,36 @@ a few terms, and a function names every term your own way:</p>
 takes a named list of them and writes one PDF. Page 1 is a composite
 lettered A, B, C in list order. Each later page holds one panel at full
 size, headed by its letter and name. Fonts are embedded.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">panels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Training, young"</span> <span class="op">=</span> <span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, contrast <span class="op">=</span> <span class="st">"Training_Young"</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Training, old"</span> <span class="op">=</span> <span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, contrast <span class="op">=</span> <span class="st">"Training_Old"</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Young against old"</span> <span class="op">=</span> <span class="fu"><a href="../reference/plot_scatter.html">plot_scatter</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, <span class="st">"Training_Young"</span>, <span class="st">"Training_Old"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/write_plot.html">write_plot</a></span><span class="op">(</span><span class="va">panels</span>, <span class="st">"training.pdf"</span>, design <span class="op">=</span> <span class="st">"AB\nCC"</span>, caption <span class="op">=</span> <span class="st">"fgsea, Hallmark and GO slim"</span><span class="op">)</span></span></code></pre></div>
-<p>A dot matrix with many rows needs a taller page than the 7 by 7.5
-inch default; set <code>height</code> in <code><a href="../reference/write_plot.html">write_plot()</a></code>.</p>
 <p>To see a composite on screen, pass the list to
 <code><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">patchwork::wrap_plots()</a></code>:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">patchwork</span><span class="fu">::</span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span><span class="va">panels</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="enrichVolcano_files/figure-html/composite-1.png" class="r-plt" alt="Two volcano rings side by side for trained young and trained old" width="720"></p>
-<p>The results of a test are a data frame in its <code>results</code>
-slot. Leading-edge genes are a list column, so join them before writing
-a CSV:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span><span class="op">@</span><span class="va">results</span></span>
-<span><span class="va">tbl</span><span class="op">$</span><span class="va">leading_edge</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">$</span><span class="va">leading_edge</span>, <span class="va">paste</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">";"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">tbl</span>, <span class="st">"yvo_fgsea.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/write_table.html">write_table()</a></code> writes one enrichment object, or the whole
+list from <code><a href="../reference/run_enrichment.html">run_enrichment()</a></code>, to one CSV with an
+<code>enrichment_test</code> column:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/write_table.html">write_table</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">"yvo_enrichment.csv"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Ashburner M, Ball CA, Blake JA, et al. (2000). Gene Ontology: tool
 for the unification of biology. <em>Nature Genetics</em> 25:25-29. <a href="https://doi.org/10.1038/75556" class="external-link uri">https://doi.org/10.1038/75556</a></p>
-<p>Cleveland WS, McGill R (1984). Graphical perception: theory,
-experimentation, and application to the development of graphical
-methods. <em>Journal of the American Statistical Association</em>
-79:531-554. <a href="https://doi.org/10.1080/01621459.1984.10478080" class="external-link uri">https://doi.org/10.1080/01621459.1984.10478080</a></p>
 <p>Fieller EC, Hartley HO, Pearson ES (1957). Tests for rank correlation
 coefficients. I. <em>Biometrika</em> 44:470-481. <a href="https://doi.org/10.1093/biomet/44.3-4.470" class="external-link uri">https://doi.org/10.1093/biomet/44.3-4.470</a></p>
-<p>Geistlinger L, Csaba G, Santarelli M, et al. (2021). Toward a gold
-standard for benchmarking gene set enrichment analysis. <em>Briefings in
-Bioinformatics</em> 22:545-556. <a href="https://doi.org/10.1093/bib/bbz158" class="external-link uri">https://doi.org/10.1093/bib/bbz158</a></p>
-<p>Goeman JJ, Bühlmann P (2007). Analyzing gene expression data in terms
-of gene sets: methodological issues. <em>Bioinformatics</em> 23:980-987.
-<a href="https://doi.org/10.1093/bioinformatics/btm051" class="external-link uri">https://doi.org/10.1093/bioinformatics/btm051</a></p>
 <p>Gene Ontology Consortium (2023). The Gene Ontology knowledgebase in
 2023. <em>Genetics</em> 224:iyad031. <a href="https://doi.org/10.1093/genetics/iyad031" class="external-link uri">https://doi.org/10.1093/genetics/iyad031</a></p>
-<p>Kohler D, Staniak M, Tsai TH, et al. (2023). MSstats version 4.0:
-statistical analyses of quantitative mass spectrometry-based proteomic
-experiments with chromatography-based quantification at scale.
-<em>Journal of Proteome Research</em> 22:1466-1482. <a href="https://doi.org/10.1021/acs.jproteome.2c00834" class="external-link uri">https://doi.org/10.1021/acs.jproteome.2c00834</a></p>
 <p>Korotkevich G, Sukhov V, Sergushichev A (2019). Fast gene set
 enrichment analysis. <em>bioRxiv</em>. <a href="https://doi.org/10.1101/060012" class="external-link uri">https://doi.org/10.1101/060012</a></p>
-<p>Li M, Smyth GK (2023). Neither random nor censored: estimating
-intensity-dependent probabilities for missing values in label-free
-proteomics. <em>Bioinformatics</em> 39:btad200. <a href="https://doi.org/10.1093/bioinformatics/btad200" class="external-link uri">https://doi.org/10.1093/bioinformatics/btad200</a></p>
-<p>Li M, Cobbold SA, Smyth GK (2025). Quantification and differential
-analysis of mass spectrometry proteomics data with probabilistic
-recovery of information from missing values. <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.04.28.651125" class="external-link uri">https://doi.org/10.1101/2025.04.28.651125</a></p>
 <p>Liberzon A, Subramanian A, Pinchback R, et al. (2011). Molecular
 signatures database (MSigDB) 3.0. <em>Bioinformatics</em> 27:1739-1740.
 <a href="https://doi.org/10.1093/bioinformatics/btr260" class="external-link uri">https://doi.org/10.1093/bioinformatics/btr260</a></p>
@@ -833,12 +697,6 @@ spots for assessing differential expression in microarray experiments.
 <p>Subramanian A, Tamayo P, Mootha VK, et al. (2005). Gene set
 enrichment analysis: a knowledge-based approach for interpreting
 genome-wide expression profiles. <em>PNAS</em> 102:15545-15550. <a href="https://doi.org/10.1073/pnas.0506580102" class="external-link uri">https://doi.org/10.1073/pnas.0506580102</a></p>
-<p>Thurman TJ, Washam CL, Alkam D, et al. (2023). proteoDA: a package
-for quantitative proteomics. <em>Journal of Open Source Software</em>
-8:5184. <a href="https://doi.org/10.21105/joss.05184" class="external-link uri">https://doi.org/10.21105/joss.05184</a></p>
-<p>Wijesooriya K, Jadaan SA, Perera KL, Kaur T, Ziemann M (2022). Urgent
-need for consistent standards in functional enrichment analysis.
-<em>PLOS Computational Biology</em> 18:e1009935. <a href="https://doi.org/10.1371/journal.pcbi.1009935" class="external-link uri">https://doi.org/10.1371/journal.pcbi.1009935</a></p>
 <p>Wu D, Lim E, Vaillant F, et al. (2010). ROAST: rotation gene set
 tests for complex microarray experiments. <em>Bioinformatics</em>
 26:2176-2182. <a href="https://doi.org/10.1093/bioinformatics/btq401" class="external-link uri">https://doi.org/10.1093/bioinformatics/btq401</a></p>

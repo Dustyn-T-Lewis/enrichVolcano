@@ -7,10 +7,7 @@ every other column is a sample.
 samples: sample and group, optionally subject for repeated
 measures, plus any covariate columns.
 contrasts: name and expression, arithmetic on group names such as
-Post - Pre or (B_Post - B_Pre) - (A_Post - A_Pre). An optional trait
-column names a numeric column of samples; that row then contrasts the
-groups' slopes on the trait instead of their means (see
-run_enrichment()). Leave it blank for a group contrast.
+Post - Pre or (B_Post - B_Pre) - (A_Post - A_Pre).
 weights (optional): precision weights shaped like matrix.
 
 "><meta property="og:description" content="A study is up to five tables, linked by name:
@@ -21,10 +18,7 @@ every other column is a sample.
 samples: sample and group, optionally subject for repeated
 measures, plus any covariate columns.
 contrasts: name and expression, arithmetic on group names such as
-Post - Pre or (B_Post - B_Pre) - (A_Post - A_Pre). An optional trait
-column names a numeric column of samples; that row then contrasts the
-groups' slopes on the trait instead of their means (see
-run_enrichment()). Leave it blank for a group contrast.
+Post - Pre or (B_Post - B_Pre) - (A_Post - A_Pre).
 weights (optional): precision weights shaped like matrix.
 
 "><meta property="og:image" content="https://Dustyn-T-Lewis.github.io/enrichVolcano/logo.png"></head><body>
@@ -35,7 +29,7 @@ weights (optional): precision weights shaped like matrix.
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +51,7 @@ weights (optional): precision weights shaped like matrix.
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Read a study from a workbook or a folder of CSV files</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/R/read_study.R" class="external-link"><code>R/read_study.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v2.3.0/R/read_study.R" class="external-link"><code>R/read_study.R</code></a></small>
       <div class="d-none name"><code>read_study.Rd</code></div>
     </div>
 
@@ -69,10 +63,7 @@ every other column is a sample.</p></li>
 <li><p><code>samples</code>: <code>sample</code> and <code>group</code>, optionally <code>subject</code> for repeated
 measures, plus any covariate columns.</p></li>
 <li><p><code>contrasts</code>: <code>name</code> and <code>expression</code>, arithmetic on group names such as
-<code>Post - Pre</code> or <code>(B_Post - B_Pre) - (A_Post - A_Pre)</code>. An optional <code>trait</code>
-column names a numeric column of <code>samples</code>; that row then contrasts the
-groups' slopes on the trait instead of their means (see
-<code><a href="run_enrichment.html">run_enrichment()</a></code>). Leave it blank for a group contrast.</p></li>
+<code>Post - Pre</code> or <code>(B_Post - B_Pre) - (A_Post - A_Pre)</code>.</p></li>
 <li><p><code>weights</code> (optional): precision weights shaped like <code>matrix</code>.</p></li>
 </ul></div>
 
