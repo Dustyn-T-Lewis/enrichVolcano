@@ -32,8 +32,14 @@ jobs:
 
       - name: Forbid banned words
         run: |
-          if grep -rniE 'leverag|robust|comprehensive|seamless|streamline|delve|utili[sz]e|harness|ensure|note that' \
-            R/ man/ vignettes/ README.Rmd README.md NEWS.md DESCRIPTION; then
+          words='leverag|robust|comprehensive|seamless|streamline|delve|utili[sz]e|harness|ensure|note that'
+          found=0
+          grep -rniE "$words" R/ man/ README.Rmd README.md NEWS.md DESCRIPTION && found=1
+          # Paper titles in a vignette's reference list are not ours to reword.
+          for f in vignettes/*.Rmd; do
+            sed '/^## References/,$d' "$f" | grep -niE "$words" | sed "s|^|$f:|" | grep . && found=1
+          done
+          if [ "$found" -eq 1 ]; then
             echo "::error::Banned words found. Reword the lines above."
             exit 1
           fi
