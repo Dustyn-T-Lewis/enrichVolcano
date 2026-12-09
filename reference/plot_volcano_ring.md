@@ -20,34 +20,13 @@ plot_volcano_ring(
   p_threshold = 0.05,
   logfc_threshold = 0,
   title = NULL,
-  subtitle = NULL,
-  tag = NULL,
+  label_genes = NULL,
   volcano_radius = 4,
-  x_scale = 1,
-  y_scale = 1,
   ring_radius = 4.8,
   ring_thickness = 0.55,
-  tick_width = 0.3,
-  label_headroom = 0.5,
-  disc_colour = NULL,
-  score_limits = NULL,
-  magnitude = NULL,
-  arc_order = c("padj", "score"),
-  arc_span = c("split", "auto"),
   arc_height_range = c(0.4, 1.6),
-  show_counts = TRUE,
-  point_size = 1.1,
-  point_alpha = 0.85,
+  arc_span = c("split", "auto"),
   label_size = 2.8,
-  label_gap = 0.6,
-  count_size = 2.4,
-  count_x_mult = 0.7,
-  count_y_mult = 0.7,
-  axis_size = 2.2,
-  label_mode = c("none", "top_per_direction", "by_significance", "by_genes"),
-  label_n = 5,
-  label_rank_by = c("significance", "logfc"),
-  label_genes = NULL,
   theme = plot_theme()
 )
 ```
@@ -101,10 +80,10 @@ plot_volcano_ring(
 
 - labels:
 
-  Term labels. `"short"` (default) or `"clean"` picks the style of
-  [`clean_label()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/clean_label.md).
-  Your own names replace it for the terms they name, as a character
-  vector named by term, such as
+  Term labels. `"short"` (default) or `"clean"` picks a style from the
+  label table shipped with the package: `"short"` fits two ring lines,
+  `"clean"` spells every word out. Your own names replace it for the
+  terms they name, as a character vector named by term, such as
   `c(HALLMARK_OXIDATIVE_PHOSPHORYLATION = "Mito respiration")`, or as a
   data frame with `term` and `label` columns. A function takes the term
   names and returns one label each. A label with a line break (`\n`,
@@ -119,25 +98,18 @@ plot_volcano_ring(
   Effect-size cutoff; a point is called up/down only when
   `abs(logFC) >= logfc_threshold` as well as significant.
 
-- title, subtitle, tag:
+- title:
 
-  Title, subtitle and panel tag.
+  Plot title.
+
+- label_genes:
+
+  Gene symbols or accessions to label on the volcano. `NULL` (default)
+  labels none.
 
 - volcano_radius:
 
   Radius of the volcano in plot units.
-
-- x_scale:
-
-  Horizontal compression of the point cloud (default 1). Values below 1
-  pull points toward the fold-change axis so the widest points clear the
-  enrichment ring; the up/down axis annotations are unaffected.
-
-- y_scale:
-
-  Vertical compression of the point cloud (default 1), anchored at the
-  fold-change axis. Values below 1 lower the tallest points so they
-  clear the `-log10 p` label at the top of the volcano.
 
 - ring_radius:
 
@@ -152,40 +124,10 @@ plot_volcano_ring(
   the coloured arcs (default 0.55). This is the length of the
   leading-edge ticks; widen it to make ticks easier to read.
 
-- tick_width:
+- arc_height_range:
 
-  Line width of the leading-edge ticks (default 0.3).
-
-- label_headroom:
-
-  Extra radial room (data units, default 0.5) reserved beyond the
-  outermost pathway label so its box stays enclosed within the square
-  panel rather than clipping or spilling into a neighbour. Raise it when
-  wide label boxes are clipped; lower it to pack the ring tighter.
-
-- disc_colour:
-
-  Optional fill for a tinted central disc.
-
-- score_limits:
-
-  Length-2 numeric or `NULL`; limits of the arc fill scale. `NULL` uses
-  `c(-3, 3)` for NES, and otherwise spans the largest absolute
-  significant score in the whole object, so every contrast shares a
-  scale.
-
-- magnitude:
-
-  What arc height encodes: `"neg_log_padj"` or `"size"`. `NULL` picks
-  `"neg_log_padj"` for NES and `"size"` otherwise, so fill and height
-  never repeat the same number for fry or camera results; without set
-  sizes it falls back to `"neg_log_padj"`.
-
-- arc_order:
-
-  Angular order of arcs within each up/down half: `"padj"` (default,
-  lowest FDR first) or `"score"` (strongest absolute score first). The
-  up/down split itself is always by direction.
+  Length-2 numeric `c(min, max)` for the shortest and tallest arc; widen
+  it to exaggerate the magnitude encoding.
 
 - arc_span:
 
@@ -194,61 +136,9 @@ plot_volcano_ring(
   `"auto"` spreads them over the whole circle, clockwise from the top. A
   ring with terms in both directions is split either way.
 
-- arc_height_range:
-
-  Length-2 numeric `c(min, max)` for the shortest and tallest arc; widen
-  it to exaggerate the magnitude encoding.
-
-- show_counts:
-
-  Draw the up/down significant-point count badges.
-
-- point_size, point_alpha:
-
-  Volcano point size (default 1.1) and opacity.
-
 - label_size:
 
   Text size of the term labels and the point labels.
-
-- label_gap:
-
-  Radial gap between each arc's outer top and its own label (default
-  0.6). Anchoring per-arc keeps every leader line the same short length
-  regardless of arc height; the label box grows outward from this point
-  so it never overlaps the arc. Widen it to lengthen all leaders.
-
-- count_size:
-
-  Text size of the up/down count badges (default 2.4).
-
-- count_x_mult, count_y_mult:
-
-  Badge position as a fraction of the volcano radius (default 0.7).
-
-- axis_size:
-
-  Text size of the `up`/`down`/`log2 FC`/`-log10 p` axis annotations
-  (default 2.2).
-
-- label_mode:
-
-  Which points get a gene label: `"none"`, `"top_per_direction"`
-  (`label_n` up and `label_n` down), `"by_significance"` (`label_n` in
-  total) or `"by_genes"` (the proteins in `label_genes`).
-
-- label_n:
-
-  How many points the two top modes label.
-
-- label_rank_by:
-
-  Rank points for the top modes by `"significance"` (smallest `p`) or
-  `"logfc"` (largest absolute fold change).
-
-- label_genes:
-
-  Gene symbols or accessions to label with `"by_genes"`.
 
 - theme:
 
@@ -268,6 +158,13 @@ and the `n_terms` terms with the smallest `padj` below `term_threshold`
 are drawn, whatever their direction, so the up and down halves need not
 match. A term found in two collections is drawn once. `terms` overrides
 all of this with a hand-picked set.
+
+## Fixed layout
+
+Arcs are ordered by `padj` within each half, and arc height shows
+`-log10(padj)` for NES and set size for other scores. Add a subtitle or
+a panel tag with `+ ggplot2::labs()`, and set the fill limits with
+`plot_theme(score_limits = )`.
 
 ## Examples
 

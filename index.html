@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Volcano-in-Ring and Concordance Plots from Enrichment Results • enrichVolcano</title>
+<title>Volcano Rings, Scatters and Dot Matrices from Enrichment Results • enrichVolcano</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -14,9 +14,9 @@
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Volcano-in-Ring and Concordance Plots from Enrichment Results">
-<meta name="description" content="Turns differential abundance results into gene-set enrichment figures. Reads results from common proteomics tools and study files with a sample sheet and contrasts, runs fgsea and limmas camera and fry tests, or converts enrichment results computed elsewhere, into one validated object. From it the package draws a differential abundance volcano inside a ring of enrichment terms, and a scatter comparing two contrasts term by term, and writes them to one PDF. Redundant terms can be flagged for display with the EnrichmentMap overlap rule or fgsea' conditional collapsing. No p-value changes. Seven example proteomics studies are included.">
-<meta property="og:description" content="Turns differential abundance results into gene-set enrichment figures. Reads results from common proteomics tools and study files with a sample sheet and contrasts, runs fgsea and limmas camera and fry tests, or converts enrichment results computed elsewhere, into one validated object. From it the package draws a differential abundance volcano inside a ring of enrichment terms, and a scatter comparing two contrasts term by term, and writes them to one PDF. Redundant terms can be flagged for display with the EnrichmentMap overlap rule or fgsea' conditional collapsing. No p-value changes. Seven example proteomics studies are included.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Volcano Rings, Scatters and Dot Matrices from Enrichment Results">
+<meta name="description" content="Turns differential abundance results into gene-set enrichment figures. Reads results from common proteomics tools and study files with a sample sheet and contrasts, runs fgsea and limmas camera and fry tests on group contrasts or on slopes against a phenotype, or converts enrichment results computed elsewhere, into one validated object. From it the package draws a differential abundance volcano inside a ring of enrichment terms, a scatter comparing two contrasts term by term, and a dot matrix of terms by contrasts, and writes them to one PDF. Redundant terms can be flagged for display with the EnrichmentMap overlap rule or fgsea' conditional collapsing. No p-value changes. Two example proteomics studies are included.">
+<meta property="og:description" content="Turns differential abundance results into gene-set enrichment figures. Reads results from common proteomics tools and study files with a sample sheet and contrasts, runs fgsea and limmas camera and fry tests on group contrasts or on slopes against a phenotype, or converts enrichment results computed elsewhere, into one validated object. From it the package draws a differential abundance volcano inside a ring of enrichment terms, a scatter comparing two contrasts term by term, and a dot matrix of terms by contrasts, and writes them to one PDF. Redundant terms can be flagged for display with the EnrichmentMap overlap rule or fgsea' conditional collapsing. No p-value changes. Two example proteomics studies are included.">
 <meta property="og:image" content="https://Dustyn-T-Lewis.github.io/enrichVolcano/logo.png">
 </head>
 <body>
@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,35 +58,101 @@
 <a class="anchor" aria-label="anchor" href="#enrichvolcano-"></a>
 </h1>
 </div>
-<p>enrichVolcano draws gene-set enrichment around a differential-abundance volcano.</p>
+<p>enrichVolcano turns differential-abundance results into gene-set enrichment figures: a volcano inside a ring of terms, a scatter comparing two contrasts, and a dot matrix of terms by contrasts.</p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Dustyn-T-Lewis/enrichVolcano"</span><span class="op">)</span></span></code></pre></div>
-<p>2.0.0 renamed the functions. Code written for 1.x runs on the last 1.x release:</p>
+<p>3.0.0 removed functions and arguments; <code>NEWS.md</code> lists them. Code written for 2.x runs on the last 2.x release:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Dustyn-T-Lewis/enrichVolcano@v1.1.0"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Dustyn-T-Lewis/enrichVolcano@v2.3.1"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="workflow">Workflow<a class="anchor" aria-label="anchor" href="#workflow"></a>
 </h2>
-<p><img src="reference/figures/workflow.png" width="100%" alt="Five steps from left to right: read, enrich, dedup, plot and write, each listing its functions"></p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Step</th>
+<th>Function</th>
+<th>What it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Read</td>
+<td>
+<code><a href="reference/read_study.html">read_study()</a></code>, <code><a href="reference/as_da.html">as_da()</a></code>
+</td>
+<td>Reads a study workbook or folder, or one DA table from limma, limpa, proteoDA or MSstats</td>
+</tr>
+<tr>
+<td>Gene sets</td>
+<td><code><a href="reference/load_gene_sets.html">load_gene_sets()</a></code></td>
+<td>Hallmark, GO slim, Reactome, KEGG or <a href="GO:BP" class="uri">GO:BP</a> for human, mouse or rat</td>
+</tr>
+<tr>
+<td>Enrich</td>
+<td>
+<code><a href="reference/run_enrichment.html">run_enrichment()</a></code>, <code><a href="reference/as_enrichment.html">as_enrichment()</a></code>
+</td>
+<td>Runs fgsea, camera and fry, or converts results you already have</td>
+</tr>
+<tr>
+<td>Dedup</td>
+<td><code><a href="reference/dedup_terms.html">dedup_terms()</a></code></td>
+<td>Flags redundant terms for display; no p-value changes</td>
+</tr>
+<tr>
+<td>Plot</td>
+<td>
+<code><a href="reference/plot_volcano_ring.html">plot_volcano_ring()</a></code>, <code><a href="reference/plot_scatter.html">plot_scatter()</a></code>, <code><a href="reference/plot_dot_matrix.html">plot_dot_matrix()</a></code>
+</td>
+<td>One contrast, two contrasts, all contrasts</td>
+</tr>
+<tr>
+<td>Write</td>
+<td><code><a href="reference/write_plot.html">write_plot()</a></code></td>
+<td>One PDF with embedded fonts</td>
+</tr>
+</tbody>
+</table>
+<p>enrichVolcano starts from a differential-abundance table. To get one from label-free proteomics we suggest limpa; MSstats, msqrob2, proteoDA and limma are alternatives. The vignette gives the reasons and the references.</p>
 </div>
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
+<p>The <code>yvo</code> example is human muscle from 32 people, young and old, before and after resistance training.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Dustyn-T-Lewis/enrichVolcano" class="external-link">enrichVolcano</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">yvo</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_example.html">read_example</a></span><span class="op">(</span><span class="st">"yvo"</span><span class="op">)</span></span>
 <span><span class="va">sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/load_gene_sets.html">load_gene_sets</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Hallmark"</span>, <span class="st">"GO Slim"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/run_enrichment.html">run_enrichment</a></span><span class="op">(</span><span class="va">yvo</span>, <span class="va">sets</span>, tests <span class="op">=</span> <span class="st">"fgsea"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, contrast <span class="op">=</span> <span class="st">"Training_Young"</span>, title <span class="op">=</span> <span class="st">"Training, young"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/run_enrichment.html">run_enrichment</a></span><span class="op">(</span><span class="va">yvo</span>, <span class="va">sets</span><span class="op">)</span></span></code></pre></div>
+<p>One contrast, with its volcano:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, contrast <span class="op">=</span> <span class="st">"Training_Young"</span>, title <span class="op">=</span> <span class="st">"Training, young"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-ring-1.png" alt="A volcano plot ringed by enrichment arcs coloured by normalised enrichment score"></p>
-<p>The documentation, a full walkthrough and the migration table from 1.x are on the site: <a href="https://Dustyn-T-Lewis.github.io/enrichVolcano/" class="uri">https://Dustyn-T-Lewis.github.io/enrichVolcano/</a>.</p>
+<p>Two contrasts, term by term:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_scatter.html">plot_scatter</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, <span class="st">"Training_Young"</span>, <span class="st">"Training_Old"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-scatter-1.png" alt="Scatter of enrichment scores in trained young against trained old muscle"></p>
+<p>Every contrast, including the two phenotype contrasts:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_dot_matrix.html">plot_dot_matrix</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, n_terms <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-matrix-1.png" alt="Dot matrix of enrichment terms in rows against six contrasts in columns"></p>
+</div>
+<div class="section level2">
+<h2 id="phenotype-contrasts">Phenotype contrasts<a class="anchor" aria-label="anchor" href="#phenotype-contrasts"></a>
+</h2>
+<p>A <code>trait</code> column in the contrast sheet turns a contrast of group means into a contrast of slopes on a numeric sample column, so the same three tests ask whether a pathway tracks a phenotype. <code>Training_x_VL</code> above is the training response per standard deviation of muscle growth.</p>
+<p>The documentation and a full walkthrough are on the site: <a href="https://Dustyn-T-Lewis.github.io/enrichVolcano/" class="uri">https://Dustyn-T-Lewis.github.io/enrichVolcano/</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

@@ -13,7 +13,11 @@ A study is up to five tables, linked by name:
   measures, plus any covariate columns.
 
 - `contrasts`: `name` and `expression`, arithmetic on group names such
-  as `Post - Pre` or `(B_Post - B_Pre) - (A_Post - A_Pre)`.
+  as `Post - Pre` or `(B_Post - B_Pre) - (A_Post - A_Pre)`. An optional
+  `trait` column names a numeric column of `samples`; that row then
+  contrasts the groups' slopes on the trait instead of their means (see
+  [`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md)).
+  Leave it blank for a group contrast.
 
 - `weights` (optional): precision weights shaped like `matrix`.
 
