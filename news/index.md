@@ -1,5 +1,94 @@
 # Changelog
 
+## enrichVolcano 3.0.0
+
+3.0.0 is a smaller package. The last release with everything listed
+below is 2.3.1.
+
+### Breaking changes
+
+- `plot_bias_ring()`, `write_table()` and `write_labels()` are gone, and
+  `clean_label()` is no longer exported. Write a results table with
+  `utils::write.csv(x@results)`, and labels with
+  `utils::write.csv(list_labels(x))`.
+- [`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md)
+  takes 20 arguments, down from 41. Dimensions stay: `volcano_radius`,
+  `ring_radius`, `ring_thickness`, `arc_height_range`, `arc_span` and
+  `label_size`. Fine positioning is fixed at the 2.3.1 defaults.
+  `label_genes` alone chooses the proteins to label. Set a subtitle or
+  tag with `+ ggplot2::labs()`, and fill limits with
+  `plot_theme(score_limits = )`.
+- [`as_da()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/as_da.md)
+  recognises limma, limpa, proteoDA and MSstats tables. Tables from
+  other tools are read by naming their columns.
+- Two example studies ship, `yvo` and `mito`. The other five are in
+  2.3.1.
+
+### Moving from 2.x
+
+| 2.x | 3.0 |
+|----|----|
+| `plot_bias_ring()` | Removed |
+| `write_table(x, file)` | [`utils::write.csv()`](https://rdrr.io/r/utils/write.table.html) on `x@results`, after pasting `leading_edge` |
+| `write_labels(x, file)` | `utils::write.csv(list_labels(x), file)` |
+| `clean_label()` | Internal; [`list_labels()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/list_labels.md) shows the labels |
+| `subtitle`, `tag` | `+ ggplot2::labs(subtitle = , tag = )` |
+| `score_limits` | `plot_theme(score_limits = )` |
+| `label_mode`, `label_n`, `label_rank_by` | `label_genes` |
+| `label_headroom` | Not needed; label room is measured |
+| `x_scale`, `y_scale`, `tick_width`, `disc_colour`, `magnitude`, `arc_order`, `show_counts`, `point_size`, `point_alpha`, `label_gap`, `count_size`, `count_x_mult`, `count_y_mult`, `axis_size` | Fixed at the 2.3.1 defaults |
+
+### New features
+
+- [`plot_dot_matrix()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_dot_matrix.md)
+  draws terms by contrasts: fill is the score, dot area is the adjusted
+  p-value and a black ring marks significance. Each contrast contributes
+  its top terms, grouped and boxed. `leading_edge = TRUE` and
+  `counts = TRUE` add a bar strip beside and under the grid.
+- Trait contrasts. A `trait` column in the contrast sheet names a
+  numeric column of the sample sheet; that row then contrasts the
+  groups’ slopes on the trait instead of their means. camera and fry fit
+  `~ 0 + group + group:trait`, one model per trait, so group contrasts
+  are unaffected.
+- The `yvo` example carries two traits, as z-scores, and two trait
+  contrasts, `Training_x_VL` and `Training_x_fCSA`.
+- [`dedup_terms()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/dedup_terms.md)
+  takes the list
+  [`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md)
+  returns and the collections
+  [`load_gene_sets()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/load_gene_sets.md)
+  returns.
+- [`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md)
+  reports each contrast’s share of proteins at FDR \< 0.05 when fry
+  runs. fry is self-contained and flags most sets where that share is
+  high.
+
+### Changes
+
+- Ring labels are measured at their drawn font and the panel is sized to
+  hold them on the 7 by 7.5 inch page
+  [`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
+  gives, and on larger pages. The ring draws about 8% larger as a
+  result. Labels too wide for that page give a warning. `label_headroom`
+  is gone.
+
+### Bug fixes
+
+- [`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md)
+  no longer warns when no term is significant.
+
+## enrichVolcano 2.3.1
+
+### Bug fixes
+
+- [`load_gene_sets()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/load_gene_sets.md)
+  needs msigdbr 26.1.1 or later. Earlier msigdbr kept the mouse or rat
+  orthologs of the first collection loaded in a session and reused them
+  for every later one, so
+  `load_gene_sets(c("Hallmark", "Reactome"), species = "Mus musculus")`
+  returned Reactome sets cut down to Hallmark genes (msigdbr issue
+  [\#62](https://github.com/Dustyn-T-Lewis/enrichVolcano/issues/62)).
+
 ## enrichVolcano 2.3.0
 
 ### New features
@@ -49,9 +138,8 @@
   ring lines, and `labels = "clean"` spells every word out.
 - [`list_labels()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/list_labels.md)
   lists the terms a figure will draw, with both labels, and
-  [`write_labels()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/list_labels.md)
-  saves the list to CSV. Edit its `label` column and pass the table back
-  through `labels`.
+  `write_labels()` saves the list to CSV. Edit its `label` column and
+  pass the table back through `labels`.
 - `labels` also takes a function that names every term.
 
 ### Changes
@@ -59,9 +147,8 @@
 - Terms outside the table lose their prefix and underscores and are
   title-cased, with common acronyms restored. The phrase shortening and
   hand-set line breaks of 2.1.0 are gone, so some Reactome, KEGG and
-  <GO:BP> labels are longer. Shorten them with
-  [`write_labels()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/list_labels.md)
-  or a function.
+  <GO:BP> labels are longer. Shorten them with `write_labels()` or a
+  function.
 - MitoCarta names keep only their last level.
 
 ## enrichVolcano 2.1.0
@@ -102,11 +189,11 @@
 - [`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md)
   draws contrasts with no significant terms instead of failing, and
   `clean_label(character(0))` returns `character(0)`.
-- [`clean_label()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/clean_label.md)
-  keeps every word of a MitoCarta name that has no hierarchy, and writes
-  complex numerals upper case: `Complex IV`, not `Complex Iv`.
-- [`plot_bias_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_bias_ring.md)
-  refuses an unnamed extra argument instead of ignoring it.
+- `clean_label()` keeps every word of a MitoCarta name that has no
+  hierarchy, and writes complex numerals upper case: `Complex IV`, not
+  `Complex Iv`.
+- `plot_bias_ring()` refuses an unnamed extra argument instead of
+  ignoring it.
 - [`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
   sizes its pages from the layout, about 7 by 7.5 inches per composite
   cell, so a composite of full-size panels stays readable. `width` and
@@ -161,17 +248,15 @@ aliases. To stay on the old API, install 1.1.0:
 
 ### New features
 
-- [`plot_bias_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_bias_ring.md)
-  draws every significant term of one contrast, without names, with fill
-  and arc height scaled to the strongest term. It shows at a glance
-  whether a contrast leans up or down.
+- `plot_bias_ring()` draws every significant term of one contrast,
+  without names, with fill and arc height scaled to the strongest term.
+  It shows at a glance whether a contrast leans up or down.
 - The ring draws the twelve most significant unique terms by default. A
   term found in two collections counts once.
 - [`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
   writes a named list of plots to one PDF: a lettered composite on page
   1, then one panel per page. Fonts are embedded.
-- [`write_table()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_table.md)
-  writes one enrichment object, or the list from
+- `write_table()` writes one enrichment object, or the list from
   [`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md),
   to one CSV that
   [`as_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/as_enrichment.md)

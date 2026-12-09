@@ -17,7 +17,7 @@ already covered every term."><meta property="og:image" content="https://Dustyn-T
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@ already covered every term."><meta property="og:image" content="https://Dustyn-T
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Flag redundant terms for display</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v2.3.0/R/dedup.R" class="external-link"><code>R/dedup.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.0.0/R/dedup.R" class="external-link"><code>R/dedup.R</code></a></small>
       <div class="d-none name"><code>dedup_terms.Rd</code></div>
     </div>
 
@@ -70,12 +70,14 @@ already covered every term.</p>
 
 
 <dl><dt id="arg-enrichment">enrichment<a class="anchor" aria-label="anchor" href="#arg-enrichment"></a></dt>
-<dd><p>An enrichment object from <code><a href="as_enrichment.html">as_enrichment()</a></code> or <code><a href="run_enrichment.html">run_enrichment()</a></code>.</p></dd>
+<dd><p>An enrichment object from <code><a href="as_enrichment.html">as_enrichment()</a></code>, or the list
+of them <code><a href="run_enrichment.html">run_enrichment()</a></code> returns.</p></dd>
 
 
 <dt id="arg-gene-sets">gene_sets<a class="anchor" aria-label="anchor" href="#arg-gene-sets"></a></dt>
-<dd><p>A named list of character vectors, one per term, holding
-the full gene sets that were tested. Terms without a set are kept.</p></dd>
+<dd><p>The gene sets that were tested: the collections
+<code><a href="load_gene_sets.html">load_gene_sets()</a></code> returns, or one named list of gene vectors, one per
+term. Terms without a set are kept.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -105,7 +107,7 @@ numeric vector of gene statistics) per contrast.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>enrichment</code>, with <code>dedup_status</code> (<code>"kept"</code>, <code>"redundant"</code> or <code>NA</code>),
+    <p><code>enrichment</code> (a list when a list was given), with <code>dedup_status</code> (<code>"kept"</code>, <code>"redundant"</code> or <code>NA</code>),
 <code>merged_into</code> and <code>similarity</code> columns in its results, and the settings
 stored in <code>metadata$dedup</code>.</p>
     </div>
