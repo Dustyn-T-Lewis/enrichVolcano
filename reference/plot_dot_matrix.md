@@ -62,6 +62,7 @@ plot_dot_matrix(
 
   As in
   [`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md).
+  Each label is drawn on one line and cut at 50 characters.
 
 - leading_edge, counts:
 
