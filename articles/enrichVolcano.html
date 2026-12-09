@@ -57,7 +57,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>enrichVolcano</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.0.0/vignettes/enrichVolcano.Rmd" class="external-link"><code>vignettes/enrichVolcano.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/vignettes/enrichVolcano.Rmd" class="external-link"><code>vignettes/enrichVolcano.Rmd</code></a></small>
       <div class="d-none name"><code>enrichVolcano.Rmd</code></div>
     </div>
 
@@ -137,11 +137,12 @@ returns a limma fit. The complete matrix and precision weights it
 produces are the inputs camera and fry need here. The limpa paper is a
 preprint and no independent benchmark has compared it with the
 alternatives, so this is our preference, not a settled ranking.</p>
-<p>MSstats (Kohler et al. 2023) and msqrob2 are peer-reviewed
-alternatives. proteoDA (Thurman et al. 2023) wraps limma for a standard
-analysis, and limma itself (Ritchie et al. 2015) works on any complete
-matrix. <code><a href="../reference/as_da.html">as_da()</a></code> reads limma, limpa, proteoDA and MSstats
-tables as they are, and any other table once you name its columns.</p>
+<p>MSstats (Kohler et al. 2023) and msqrob2 (Sticker et al. 2020) are
+peer-reviewed alternatives. proteoDA (Thurman et al. 2023) wraps limma
+for a standard analysis, and limma itself (Ritchie et al. 2015) works on
+any complete matrix. <code><a href="../reference/as_da.html">as_da()</a></code> reads limma, limpa, proteoDA
+and MSstats tables as they are, and any other table once you name its
+columns.</p>
 </div>
 <div class="section level2">
 <h2 id="your-data">Your data<a class="anchor" aria-label="anchor" href="#your-data"></a>
@@ -830,6 +831,9 @@ expression analyses for RNA-sequencing and microarray studies.
 <p>Smyth GK, Michaud J, Scott HS (2005). Use of within-array replicate
 spots for assessing differential expression in microarray experiments.
 <em>Bioinformatics</em> 21:2067-2075. <a href="https://doi.org/10.1093/bioinformatics/bti270" class="external-link uri">https://doi.org/10.1093/bioinformatics/bti270</a></p>
+<p>Sticker A, Goeminne L, Martens L, Clement L (2020). Robust
+summarization and inference in proteome-wide label-free quantification.
+<em>Molecular &amp; Cellular Proteomics</em> 19:1209-1219. <a href="https://doi.org/10.1074/mcp.RA119.001624" class="external-link uri">https://doi.org/10.1074/mcp.RA119.001624</a></p>
 <p>Subramanian A, Tamayo P, Mootha VK, et al. (2005). Gene set
 enrichment analysis: a knowledge-based approach for interpreting
 genome-wide expression profiles. <em>PNAS</em> 102:15545-15550. <a href="https://doi.org/10.1073/pnas.0506580102" class="external-link uri">https://doi.org/10.1073/pnas.0506580102</a></p>
