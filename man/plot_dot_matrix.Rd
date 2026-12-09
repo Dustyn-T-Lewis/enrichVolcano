@@ -35,7 +35,8 @@ plot_dot_matrix(
 
 \item{terms}{Terms to draw instead of the automatic selection.}
 
-\item{labels}{As in \code{\link[=plot_volcano_ring]{plot_volcano_ring()}}.}
+\item{labels}{As in \code{\link[=plot_volcano_ring]{plot_volcano_ring()}}. Each label is drawn on one line
+and cut at 50 characters.}
 
 \item{leading_edge, counts}{Add the strips described above.}
 

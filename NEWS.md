@@ -1,3 +1,10 @@
+# enrichVolcano 3.0.1
+
+## Bug fixes
+
+* `plot_dot_matrix()` cuts a row label at 50 characters. A long Reactome or
+  GO name used to take the whole width and leave no room for the grid.
+
 # enrichVolcano 3.0.0
 
 3.0.0 is a smaller package. The last release with everything listed below is
