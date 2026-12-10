@@ -79,11 +79,19 @@ are not chosen while \code{collapse = TRUE}.
 
 \code{leading_edge = TRUE} adds a bar per row: the share of the set's genes in
 the leading edge, in the contrast that chose the row. It needs results that
-carry leading edges (fgsea), and is coloured by direction. \code{counts = TRUE}
+carry leading edges (fgsea), and takes the group's colour. \code{counts = TRUE}
 adds bars under the grid: the number of significant terms per contrast, up
-above zero and down below, stacked by database, with the database key to
-their left; set its colours with \code{plot_theme(database_colours = )}. With
-both strips, the other keys sit in the corner under the leading-edge bars.
+above zero and down below, stacked by database. The score and FDR keys then
+sit to the left of the bars and the database key to their right; set its
+colours with \code{plot_theme(database_colours = )}.
+}
+
+\section{Groups and dot size}{
+
+Each group of rows sits on a tint of its own colour, named in a box on the
+left. Names run up the side when every group is tall enough for its name on
+the 7.5 in page \code{\link[=write_plot]{write_plot()}} gives, and across otherwise. Dots shrink as
+rows are added so that they never touch on that page.
 }
 
 \section{Many rows}{

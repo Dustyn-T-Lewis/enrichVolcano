@@ -7,15 +7,18 @@
 
 ## Changes to `plot_dot_matrix()`
 
-* Contrast names sit on the left of the rows they chose, written across so a
-  one-row group stays readable.
-* The count bars sit flush under the grid, their axis title beside their axis
-  and their database key in the space to their left. With both strips, the
-  other keys move into the corner under the leading-edge bars.
-* Leading-edge bars take the up and down colours instead of grey, and the
-  group labels lose their grey boxes.
-* The FDR key now shows which dot sizes are ringed, replacing the separate
-  ring key.
+* Each group of rows sits on a light tint of its own colour, and its
+  leading-edge bars take that colour. The group colours avoid the red and blue
+  of the score scale.
+* Group names sit in a box on the left, running up the side when every group
+  has room for its name and across when one does not.
+* Dots shrink as rows are added, so they never touch on the page
+  `write_plot()` gives.
+* The count bars sit flush under the grid with their axis title beside the
+  axis. The score and FDR keys move to the space left of the bars, and the
+  collection key to their right. Collections take earth tones.
+* The FDR key shows which dot sizes are ringed, replacing the separate ring
+  key.
 
 # enrichVolcano 3.0.2
 
