@@ -418,8 +418,8 @@ ring, and `label_n` and `label_min_size` set which terms are named.
 
 `plot_dot_matrix()` puts terms in rows and contrasts in columns. Fill is the
 score, as on the ring. Dot area is \(-\log_{10}\)(padj), capped at 4, and a
-black ring marks the cells below `term_threshold`. Read significance from the
-ring: area is judged less accurately than position (Cleveland and McGill
+black ring marks the cells below `term_threshold`; the FDR key rings the sizes
+that pass. Read significance from the ring: area is judged less accurately than position (Cleveland and McGill
 1984). The layout is the one clusterProfiler uses for `compareCluster()`
 results (Wu et al. 2021).
 
@@ -429,13 +429,16 @@ plot_dot_matrix(res$fgsea, n_terms = 4)
 
 Contrasts are taken left to right. Each contributes its `n_terms` most
 significant terms in each direction that an earlier contrast has not taken,
-so a term appears once. Rows are grouped by the contrast that chose them, and
-a box marks that contrast's column. `contrasts` picks and orders the columns;
+so a term appears once. Rows are grouped by the contrast that chose them, named
+on the left, and a box marks that contrast's column. `contrasts` picks and orders the columns;
 `terms` names the rows yourself.
 
 Two strips are optional. `leading_edge = TRUE` adds each row's share of the
-set in the leading edge, for fgsea results. `counts = TRUE` adds the number
-of significant terms per contrast, up above zero and down below.
+set in the leading edge, for fgsea results, coloured by direction. `counts =
+TRUE` adds the number of significant terms per contrast, up above zero and
+down below, coloured by collection with its key to the left. With both, the
+other keys move into the corner beneath the leading-edge bars. Choose the
+collection colours with `plot_theme(database_colours = c(Hallmark = "#1B9E77"))`.
 
 ```{r matrix-strips, fig.width = 9, fig.height = 10, fig.alt = "The same dot matrix with a leading-edge bar beside each row and counts of significant terms under each contrast"}
 plot_dot_matrix(res$fgsea, n_terms = 4, leading_edge = TRUE, counts = TRUE)

@@ -1,6 +1,6 @@
 Package: enrichVolcano
 Title: Volcano Rings, Scatters and Dot Matrices from Enrichment Results
-Version: 3.0.2
+Version: 3.1.0
 Date: 2026-12-10
 Authors@R:
     person("Dustyn", "Lewis", , "dtlts14@gmail.com", role = c("aut", "cre"))

@@ -1,3 +1,22 @@
+# enrichVolcano 3.1.0
+
+## New features
+
+* `plot_theme(database_colours = )` sets the colour of each collection in the
+  dot matrix's count bars. Collections you do not name keep the defaults.
+
+## Changes to `plot_dot_matrix()`
+
+* Contrast names sit on the left of the rows they chose, written across so a
+  one-row group stays readable.
+* The count bars sit flush under the grid, their axis title beside their axis
+  and their database key in the space to their left. With both strips, the
+  other keys move into the corner under the leading-edge bars.
+* Leading-edge bars take the up and down colours instead of grey, and the
+  group labels lose their grey boxes.
+* The FDR key now shows which dot sizes are ringed, replacing the separate
+  ring key.
+
 # enrichVolcano 3.0.2
 
 * `plot_volcano_ring()` says which term labels run past three lines. Long

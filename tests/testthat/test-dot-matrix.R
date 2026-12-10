@@ -85,6 +85,9 @@ test_that("with nothing significant the matrix says how to get one", {
   expect_error(plot_dot_matrix(x), "term_threshold", class = "enrichVolcano_input_error")
 })
 
+# The count bars sit inside a nested, freed layout so their key and axis title can move.
+bar_data <- function(part) part[[1]][[1]]$data
+
 toy_with_edges <- function() {
   x <- make_toy_scatter_enrichment()
   x@results$leading_edge <- lapply(seq_len(nrow(x@results)), function(i) paste0("G", seq_len(5)))
@@ -111,17 +114,46 @@ test_that("leading_edge is refused for results without leading edges", {
 test_that("counts adds significant terms per contrast, up above zero, by database", {
   p <- plot_dot_matrix(make_toy_scatter_enrichment(), counts = TRUE)
   expect_s3_class(p, "patchwork")
-  n <- p[[2]]$data
+  n <- bar_data(p[[2]])
   total <- function(contrast, sign) sum(n$n[n$contrast == contrast & sign(n$n) == sign])
   expect_identical(c(total("A", 1), total("A", -1)), c(4L, -3L))
   expect_identical(c(total("B", 1), total("B", -1)), c(4L, -3L))
   expect_identical(n$n[n$contrast == "A" & n$database == "GO Slim" & n$n > 0], 2L)
 })
 
-test_that("both strips sit beside and under the grid", {
+test_that("both strips sit beside and under the grid, with the keys in the corner", {
   p <- plot_dot_matrix(toy_with_edges(), leading_edge = TRUE, counts = TRUE, title = "Toy")
-  expect_identical(length(p$patches$plots) + 1L, 3L)
+  expect_identical(length(p$patches$plots) + 1L, 4L)
   expect_identical(p[[1]]$labels$title, "Toy")
+  expect_s3_class(p[[4]], "guide_area")
+  expect_identical(bar_data(p[[3]])$n, bar_data(plot_dot_matrix(toy_with_edges(), counts = TRUE)[[2]])$n)
+})
+
+test_that("contrast names sit on the left, written across", {
+  p <- plot_dot_matrix(make_toy_scatter_enrichment())
+  expect_identical(p$facet$params$switch, "y")
+  expect_identical(p$theme$strip.text.y.left$angle, 0)
+})
+
+test_that("leading-edge bars take the up and down colours", {
+  th <- plot_theme(up = "#111111", down = "#222222")
+  p <- plot_dot_matrix(toy_with_edges(), leading_edge = TRUE, theme = th)
+  fills <- unique(ggplot2::layer_data(p[[2]])$fill)
+  expect_setequal(fills, c("#111111", "#222222"))
+})
+
+test_that("database_colours sets the count bars; unnamed collections keep the defaults", {
+  th <- plot_theme(database_colours = c(Hallmark = "#123456"))
+  p <- plot_dot_matrix(make_toy_scatter_enrichment(), counts = TRUE, theme = th)
+  fill <- ggplot2::ggplot_build(p[[2]][[1]][[1]])$plot$scales$get_scales("fill")
+  expect_identical(unname(fill$map(c("Hallmark", "GO Slim"))), c("#123456", unname(grDevices::palette.colors(8)[2])))
+})
+
+test_that("the FDR key explains the rings", {
+  p <- plot_dot_matrix(make_toy_scatter_enrichment(), term_threshold = 0.01)
+  size <- p$scales$get_scales("size")
+  expect_match(size$name, "ringed < 0.01", fixed = TRUE)
+  expect_null(p$scales$get_scales("shape"))
 })
 
 test_that("the matrix and its strips draw without warnings", {

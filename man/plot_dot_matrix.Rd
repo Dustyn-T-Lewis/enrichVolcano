@@ -79,9 +79,11 @@ are not chosen while \code{collapse = TRUE}.
 
 \code{leading_edge = TRUE} adds a bar per row: the share of the set's genes in
 the leading edge, in the contrast that chose the row. It needs results that
-carry leading edges (fgsea). \code{counts = TRUE} adds bars under the grid: the
-number of significant terms per contrast, up above zero and down below,
-stacked by database.
+carry leading edges (fgsea), and is coloured by direction. \code{counts = TRUE}
+adds bars under the grid: the number of significant terms per contrast, up
+above zero and down below, stacked by database, with the database key to
+their left; set its colours with \code{plot_theme(database_colours = )}. With
+both strips, the other keys sit in the corner under the leading-edge bars.
 }
 
 \section{Many rows}{
