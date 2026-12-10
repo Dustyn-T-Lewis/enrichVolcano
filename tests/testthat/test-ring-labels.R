@@ -62,3 +62,29 @@ test_that("an empty ring keeps room beyond the tallest arc", {
   half <- ggplot2::ggplot_build(empty)$layout$panel_params[[1]]$x.range[2]
   expect_gt(half, 4.8 + 0.55 + 1.6 + 0.6)
 })
+
+toy_ring <- function(labels) {
+  plot_volcano_ring(
+    make_toy_da(), make_toy_ring_enrichment(),
+    databases = NULL, term_threshold = 1, n_terms = Inf, labels = labels
+  )
+}
+
+first_long <- function(terms) {
+  c("Mitochondrial\nelectron\ntransport\nNADH to ubiquinone", rep("one\ntwo\nthree", length(terms) - 1))
+}
+
+test_that("labels past three lines get a message that names the term and the fix", {
+  expect_message(toy_ring(first_long), class = "enrichVolcano_long_labels")
+  msg <- tryCatch(toy_ring(first_long), enrichVolcano_long_labels = function(m) cli::ansi_strip(conditionMessage(m)))
+  expect_match(msg, "1 term label", fixed = TRUE)
+  expect_match(msg, make_toy_ring_enrichment()@results$term[1], fixed = TRUE)
+  expect_match(msg, "labels", fixed = TRUE)
+  expect_match(msg, "list_labels", fixed = TRUE)
+})
+
+test_that("labels of three lines or fewer stay quiet", {
+  three <- function(terms) rep("one\ntwo\nthree", length(terms))
+  expect_no_message(toy_ring(three), class = "enrichVolcano_long_labels")
+  expect_no_message(toy_ring("short"), class = "enrichVolcano_long_labels")
+})

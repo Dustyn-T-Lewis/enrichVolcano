@@ -84,6 +84,13 @@ number of significant terms per contrast, up above zero and down below,
 stacked by database.
 }
 
+\section{Many rows}{
+
+Past about 30 rows the default page is crowded. Give \code{\link[=write_plot]{write_plot()}} a
+taller one, about 0.18 in per row plus 2 in; see "Make a figure fit" in
+\code{vignette("enrichVolcano")}.
+}
+
 \examples{
 ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.gz",
   package = "enrichVolcano"

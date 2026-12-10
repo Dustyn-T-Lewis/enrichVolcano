@@ -550,6 +550,39 @@ plot_volcano_ring(yvo$da, res$fgsea,
 )
 ```
 
+## Make a figure fit
+
+Two cases need a line of your own code.
+
+**Long term names in a ring.** A ring keeps every label on the page by drawing
+itself smaller, so a few long names shrink the whole figure. The labels shipped
+for Hallmark and GO Slim fit two lines. Names from other collections are drawn
+in full, and `plot_volcano_ring()` tells you which ones run past three lines.
+`list_labels()` shows what will be drawn; give the long ones a shorter name,
+with `\n` where you want the line to break:
+
+```{r fit-ring, eval = FALSE}
+list_labels(x, contrast = "Aging")
+plot_volcano_ring(da, x, contrast = "Aging", labels = c(
+  GOBP_MITOCHONDRIAL_ELECTRON_TRANSPORT_NADH_TO_UBIQUINONE = "Complex I\nelectron transport"
+))
+```
+
+Drawing fewer terms (`n_terms = 8`) also gives each label more room.
+
+**A dot matrix with many rows.** `write_plot()` gives each figure a 7.5 in tall
+page, which suits about 30 rows. Past that, allow 0.18 in per row plus 2 in for
+the axis and count bars:
+
+```{r fit-matrix, eval = FALSE}
+p <- plot_dot_matrix(res$fgsea, leading_edge = TRUE, counts = TRUE)
+rows <- length(unique(res$fgsea@results$term[res$fgsea@results$padj < 0.05]))
+write_plot(list(Matrix = p), "matrix.pdf", height = max(7.5, 2 + 0.18 * rows))
+```
+
+That count is an upper bound: the matrix draws at most `n_terms` terms each way
+per contrast. To draw less, pick columns with `contrasts =` or lower `n_terms`.
+
 ## Write figures and tables
 
 Every plot function returns one ggplot. `write_plot()` takes a named list of
