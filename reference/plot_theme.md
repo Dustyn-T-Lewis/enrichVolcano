@@ -21,7 +21,8 @@ plot_theme(
   both = NULL,
   score_colours = NULL,
   score_limits = NULL,
-  score_stops = NULL
+  score_stops = NULL,
+  database_colours = NULL
 )
 ```
 
@@ -65,6 +66,12 @@ plot_theme(
 - score_stops:
 
   Score values at which each ramp colour sits, one per colour.
+
+- database_colours:
+
+  Fill of each collection in the dot matrix's count bars, as a named
+  vector such as `c(Hallmark = "#1B9E77", "GO Slim" = "#7570B3")`.
+  Collections not named take the Okabe-Ito colours.
 
 ## Value
 

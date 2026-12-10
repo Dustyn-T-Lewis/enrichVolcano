@@ -11,7 +11,7 @@ significant."><meta property="og:image" content="https://Dustyn-T-Lewis.github.i
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@ significant."><meta property="og:image" content="https://Dustyn-T-Lewis.github.i
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Dot matrix of enrichment terms across contrasts</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.0.2/R/dot_matrix.R" class="external-link"><code>R/dot_matrix.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/R/dot_matrix.R" class="external-link"><code>R/dot_matrix.R</code></a></small>
       <div class="d-none name"><code>plot_dot_matrix.Rd</code></div>
     </div>
 
@@ -146,9 +146,20 @@ are not chosen while <code>collapse = TRUE</code>.</p>
 
 <p><code>leading_edge = TRUE</code> adds a bar per row: the share of the set's genes in
 the leading edge, in the contrast that chose the row. It needs results that
-carry leading edges (fgsea). <code>counts = TRUE</code> adds bars under the grid: the
-number of significant terms per contrast, up above zero and down below,
-stacked by database.</p>
+carry leading edges (fgsea), and takes the group's colour. <code>counts = TRUE</code>
+adds bars under the grid: the number of significant terms per contrast, up
+above zero and down below, stacked by database. The score and FDR keys then
+sit to the left of the bars and the database key to their right; set its
+colours with <code>plot_theme(database_colours = )</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="groups-and-dot-size">Groups and dot size<a class="anchor" aria-label="anchor" href="#groups-and-dot-size"></a></h2>
+
+
+<p>Each group of rows sits on a tint of its own colour, named in a box on the
+left. Names run up the side when every group is tall enough for its name on
+the 7.5 in page <code><a href="write_plot.html">write_plot()</a></code> gives, and across otherwise. Dots shrink as
+rows are added so that they never touch on that page.</p>
     </div>
     <div class="section level2">
     <h2 id="many-rows">Many rows<a class="anchor" aria-label="anchor" href="#many-rows"></a></h2>

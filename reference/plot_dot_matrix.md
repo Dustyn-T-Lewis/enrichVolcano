@@ -109,9 +109,21 @@ are not chosen while `collapse = TRUE`.
 
 `leading_edge = TRUE` adds a bar per row: the share of the set's genes
 in the leading edge, in the contrast that chose the row. It needs
-results that carry leading edges (fgsea). `counts = TRUE` adds bars
-under the grid: the number of significant terms per contrast, up above
-zero and down below, stacked by database.
+results that carry leading edges (fgsea), and takes the group's colour.
+`counts = TRUE` adds bars under the grid: the number of significant
+terms per contrast, up above zero and down below, stacked by database.
+The score and FDR keys then sit to the left of the bars and the database
+key to their right; set its colours with
+`plot_theme(database_colours = )`.
+
+## Groups and dot size
+
+Each group of rows sits on a tint of its own colour, named in a box on
+the left. Names run up the side when every group is tall enough for its
+name on the 7.5 in page
+[`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
+gives, and across otherwise. Dots shrink as rows are added so that they
+never touch on that page.
 
 ## Many rows
 

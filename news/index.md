@@ -1,5 +1,29 @@
 # Changelog
 
+## enrichVolcano 3.1.0
+
+### New features
+
+- `plot_theme(database_colours = )` sets the colour of each collection
+  in the dot matrix’s count bars. Collections you do not name keep the
+  defaults.
+
+### Changes to `plot_dot_matrix()`
+
+- Each group of rows sits on a light tint of its own colour, and its
+  leading-edge bars take that colour. The group colours avoid the red
+  and blue of the score scale.
+- Group names sit in a box on the left, running up the side when every
+  group has room for its name and across when one does not.
+- Dots shrink as rows are added, so they never touch on the page
+  [`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
+  gives.
+- The count bars sit flush under the grid with their axis title beside
+  the axis. The score and FDR keys move to the space left of the bars,
+  and the collection key to their right. Collections take earth tones.
+- The FDR key shows which dot sizes are ringed, replacing the separate
+  ring key.
+
 ## enrichVolcano 3.0.2
 
 - [`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md)

@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +57,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>enrichVolcano</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.0.2/vignettes/enrichVolcano.Rmd" class="external-link"><code>vignettes/enrichVolcano.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/vignettes/enrichVolcano.Rmd" class="external-link"><code>vignettes/enrichVolcano.Rmd</code></a></small>
       <div class="d-none name"><code>enrichVolcano.Rmd</code></div>
     </div>
 
@@ -563,23 +563,28 @@ terms are named.</p>
 columns. Fill is the score, as on the ring. Dot area is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub></mrow><annotation encoding="application/x-tex">-\log_{10}</annotation></semantics></math>(padj),
 capped at 4, and a black ring marks the cells below
-<code>term_threshold</code>. Read significance from the ring: area is
-judged less accurately than position (Cleveland and McGill 1984). The
-layout is the one clusterProfiler uses for <code>compareCluster()</code>
-results (Wu et al. 2021).</p>
+<code>term_threshold</code>; the FDR key rings the sizes that pass. Read
+significance from the ring: area is judged less accurately than position
+(Cleveland and McGill 1984). The layout is the one clusterProfiler uses
+for <code>compareCluster()</code> results (Wu et al. 2021).</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_dot_matrix.html">plot_dot_matrix</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, n_terms <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <p><img src="enrichVolcano_files/figure-html/matrix-1.png" class="r-plt" alt="Dot matrix of enrichment terms in rows against six contrasts in columns, grouped by the contrast that chose each term" width="504"></p>
 <p>Contrasts are taken left to right. Each contributes its
 <code>n_terms</code> most significant terms in each direction that an
 earlier contrast has not taken, so a term appears once. Rows are grouped
-by the contrast that chose them, and a box marks that contrast’s column.
+by the contrast that chose them, each group on a tint of its own colour
+and named on the left, and a box marks that contrast’s column. Dots
+shrink as rows are added so that they never touch.
 <code>contrasts</code> picks and orders the columns; <code>terms</code>
 names the rows yourself.</p>
 <p>Two strips are optional. <code>leading_edge = TRUE</code> adds each
-row’s share of the set in the leading edge, for fgsea results.
-<code>counts = TRUE</code> adds the number of significant terms per
-contrast, up above zero and down below.</p>
+row’s share of the set in the leading edge, for fgsea results, in the
+group’s colour. <code>counts = TRUE</code> adds the number of
+significant terms per contrast, up above zero and down below, by
+collection; the score and FDR keys move to its left and the collection
+key to its right. Choose the collection colours with
+<code>plot_theme(database_colours = c(Hallmark = "#1B9E77"))</code>.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_dot_matrix.html">plot_dot_matrix</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, n_terms <span class="op">=</span> <span class="fl">4</span>, leading_edge <span class="op">=</span> <span class="cn">TRUE</span>, counts <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="enrichVolcano_files/figure-html/matrix-strips-1.png" class="r-plt" alt="The same dot matrix with a leading-edge bar beside each row and counts of significant terms under each contrast" width="648"></p>

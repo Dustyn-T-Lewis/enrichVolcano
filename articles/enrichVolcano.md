@@ -543,10 +543,11 @@ the ring, and `label_n` and `label_min_size` set which terms are named.
 [`plot_dot_matrix()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_dot_matrix.md)
 puts terms in rows and contrasts in columns. Fill is the score, as on
 the ring. Dot area is $`-\log_{10}`$(padj), capped at 4, and a black
-ring marks the cells below `term_threshold`. Read significance from the
-ring: area is judged less accurately than position (Cleveland and McGill
-1984). The layout is the one clusterProfiler uses for `compareCluster()`
-results (Wu et al. 2021).
+ring marks the cells below `term_threshold`; the FDR key rings the sizes
+that pass. Read significance from the ring: area is judged less
+accurately than position (Cleveland and McGill 1984). The layout is the
+one clusterProfiler uses for `compareCluster()` results (Wu et
+al. 2021).
 
 ``` r
 
@@ -560,12 +561,17 @@ term](enrichVolcano_files/figure-html/matrix-1.png)
 Contrasts are taken left to right. Each contributes its `n_terms` most
 significant terms in each direction that an earlier contrast has not
 taken, so a term appears once. Rows are grouped by the contrast that
-chose them, and a box marks that contrast’s column. `contrasts` picks
-and orders the columns; `terms` names the rows yourself.
+chose them, each group on a tint of its own colour and named on the
+left, and a box marks that contrast’s column. Dots shrink as rows are
+added so that they never touch. `contrasts` picks and orders the
+columns; `terms` names the rows yourself.
 
 Two strips are optional. `leading_edge = TRUE` adds each row’s share of
-the set in the leading edge, for fgsea results. `counts = TRUE` adds the
-number of significant terms per contrast, up above zero and down below.
+the set in the leading edge, for fgsea results, in the group’s colour.
+`counts = TRUE` adds the number of significant terms per contrast, up
+above zero and down below, by collection; the score and FDR keys move to
+its left and the collection key to its right. Choose the collection
+colours with `plot_theme(database_colours = c(Hallmark = "#1B9E77"))`.
 
 ``` r
 
