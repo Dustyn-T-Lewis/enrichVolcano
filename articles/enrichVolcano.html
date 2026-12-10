@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +57,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>enrichVolcano</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.0.1/vignettes/enrichVolcano.Rmd" class="external-link"><code>vignettes/enrichVolcano.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/vignettes/enrichVolcano.Rmd" class="external-link"><code>vignettes/enrichVolcano.Rmd</code></a></small>
       <div class="d-none name"><code>enrichVolcano.Rmd</code></div>
     </div>
 
@@ -504,7 +504,11 @@ Reactome:</p>
 <span><span class="va">aging</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_enrichment.html">run_enrichment</a></span><span class="op">(</span><span class="va">yvo</span>, <span class="va">reactome</span>, tests <span class="op">=</span> <span class="st">"fgsea"</span><span class="op">)</span><span class="op">$</span><span class="va">fgsea</span></span>
 <span><span class="co">#&gt; Up to 10 of 2103 ranked genes tie; fgsea orders tied genes arbitrarily.</span></span>
 <span><span class="va">aging</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dedup_terms.html">dedup_terms</a></span><span class="op">(</span><span class="va">aging</span>, <span class="va">reactome</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">aging</span>, contrast <span class="op">=</span> <span class="st">"Aging"</span>, title <span class="op">=</span> <span class="st">"Aging, Reactome"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">aging</span>, contrast <span class="op">=</span> <span class="st">"Aging"</span>, title <span class="op">=</span> <span class="st">"Aging, Reactome"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; 1 term label runs past three lines, so the ring draws smaller to fit:</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">"REACTOME_ABC_FAMILY_PROTEINS_MEDIATED_TRANSPORT"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Shorter names go in `labels`, such as `labels = c(TERM = "Short name")`.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> `list_labels()` shows every term and the label it gets.</span></span></code></pre></div>
 <p><img src="enrichVolcano_files/figure-html/reactome-1.png" class="r-plt" alt="Volcano of the Aging contrast ringed by Reactome terms with redundant terms hidden" width="432"></p>
 </div>
 <div class="section level2">
@@ -750,31 +754,62 @@ a few terms, and a function names every term your own way:</p>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="make-a-figure-fit">Make a figure fit<a class="anchor" aria-label="anchor" href="#make-a-figure-fit"></a>
+</h2>
+<p>Two cases need a line of your own code.</p>
+<p><strong>Long term names in a ring.</strong> A ring keeps every label
+on the page by drawing itself smaller, so a few long names shrink the
+whole figure. The labels shipped for Hallmark and GO Slim fit two lines.
+Names from other collections are drawn in full, and
+<code><a href="../reference/plot_volcano_ring.html">plot_volcano_ring()</a></code> tells you which ones run past three
+lines. <code><a href="../reference/list_labels.html">list_labels()</a></code> shows what will be drawn; give the
+long ones a shorter name, with <code>\n</code> where you want the line
+to break:</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/list_labels.html">list_labels</a></span><span class="op">(</span><span class="va">x</span>, contrast <span class="op">=</span> <span class="st">"Aging"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">da</span>, <span class="va">x</span>, contrast <span class="op">=</span> <span class="st">"Aging"</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  GOBP_MITOCHONDRIAL_ELECTRON_TRANSPORT_NADH_TO_UBIQUINONE <span class="op">=</span> <span class="st">"Complex I\nelectron transport"</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Drawing fewer terms (<code>n_terms = 8</code>) also gives each label
+more room.</p>
+<p><strong>A dot matrix with many rows.</strong>
+<code><a href="../reference/write_plot.html">write_plot()</a></code> gives each figure a 7.5 in tall page, which
+suits about 30 rows. Past that, allow 0.18 in per row plus 2 in for the
+axis and count bars:</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_dot_matrix.html">plot_dot_matrix</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, leading_edge <span class="op">=</span> <span class="cn">TRUE</span>, counts <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span><span class="op">@</span><span class="va">results</span><span class="op">$</span><span class="va">term</span><span class="op">[</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span><span class="op">@</span><span class="va">results</span><span class="op">$</span><span class="va">padj</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/write_plot.html">write_plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Matrix <span class="op">=</span> <span class="va">p</span><span class="op">)</span>, <span class="st">"matrix.pdf"</span>, height <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">7.5</span>, <span class="fl">2</span> <span class="op">+</span> <span class="fl">0.18</span> <span class="op">*</span> <span class="va">rows</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>That count is an upper bound: the matrix draws at most
+<code>n_terms</code> terms each way per contrast. To draw less, pick
+columns with <code>contrasts =</code> or lower <code>n_terms</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="write-figures-and-tables">Write figures and tables<a class="anchor" aria-label="anchor" href="#write-figures-and-tables"></a>
 </h2>
 <p>Every plot function returns one ggplot. <code><a href="../reference/write_plot.html">write_plot()</a></code>
 takes a named list of them and writes one PDF. Page 1 is a composite
 lettered A, B, C in list order. Each later page holds one panel at full
 size, headed by its letter and name. Fonts are embedded.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">panels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Training, young"</span> <span class="op">=</span> <span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, contrast <span class="op">=</span> <span class="st">"Training_Young"</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Training, old"</span> <span class="op">=</span> <span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, contrast <span class="op">=</span> <span class="st">"Training_Old"</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Young against old"</span> <span class="op">=</span> <span class="fu"><a href="../reference/plot_scatter.html">plot_scatter</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, <span class="st">"Training_Young"</span>, <span class="st">"Training_Old"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/write_plot.html">write_plot</a></span><span class="op">(</span><span class="va">panels</span>, <span class="st">"training.pdf"</span>, design <span class="op">=</span> <span class="st">"AB\nCC"</span>, caption <span class="op">=</span> <span class="st">"fgsea, Hallmark and GO slim"</span><span class="op">)</span></span></code></pre></div>
 <p>A dot matrix with many rows needs a taller page than the 7 by 7.5
 inch default; set <code>height</code> in <code><a href="../reference/write_plot.html">write_plot()</a></code>.</p>
 <p>To see a composite on screen, pass the list to
 <code><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">patchwork::wrap_plots()</a></code>:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">patchwork</span><span class="fu">::</span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span><span class="va">panels</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="enrichVolcano_files/figure-html/composite-1.png" class="r-plt" alt="Two volcano rings side by side for trained young and trained old" width="720"></p>
 <p>The results of a test are a data frame in its <code>results</code>
 slot. Leading-edge genes are a list column, so join them before writing
 a CSV:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">fgsea</span><span class="op">@</span><span class="va">results</span></span>
 <span><span class="va">tbl</span><span class="op">$</span><span class="va">leading_edge</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">$</span><span class="va">leading_edge</span>, <span class="va">paste</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">";"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">tbl</span>, <span class="st">"yvo_fgsea.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>

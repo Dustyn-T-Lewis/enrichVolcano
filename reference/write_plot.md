@@ -74,6 +74,18 @@ panels <- list(
   "Young, trained" = plot_volcano_ring(da, ex, contrast = "Training_Young"),
   "Old, trained" = plot_volcano_ring(da, ex, contrast = "Training_Old")
 )
+#> 3 term labels run past three lines, so the ring draws smaller to fit:
+#> "KEGG_MEDICUS_REFERENCE_ELECTRON_TRANSFER_IN_COMPLEX_I",
+#> "GOBP_ATP_SYNTHESIS_COUPLED_ELECTRON_TRANSPORT", and
+#> "KEGG_MEDICUS_REFERENCE_MITOCHONDRIAL_COMPLEX_UCP1_IN_THERMOGENESIS".
+#> ℹ Shorter names go in `labels`, such as `labels = c(TERM = "Short name")`.
+#> ℹ `list_labels()` shows every term and the label it gets.
+#> 3 term labels run past three lines, so the ring draws smaller to fit:
+#> "REACTOME_ACTIVATION_OF_THE_MRNA_UPON_BINDING_OF_THE_CAP_BINDING_COMPLEX_AND_EIFS_AND_SUBSEQUENT_BINDING_TO_43S",
+#> "REACTOME_RIBOSOME_QUALITY_CONTROL_RQC_COMPLEX_EXTRACTS_AND_DEGRADES_NASCENT_PEPTIDE",
+#> and "GOBP_REGULATION_OF_SYNCYTIUM_FORMATION_BY_PLASMA_MEMBRANE_FUSION".
+#> ℹ Shorter names go in `labels`, such as `labels = c(TERM = "Short name")`.
+#> ℹ `list_labels()` shows every term and the label it gets.
 file <- tempfile(fileext = ".pdf")
 try(write_plot(panels, file, ncol = 2))
 ```

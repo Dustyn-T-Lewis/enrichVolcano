@@ -13,7 +13,7 @@ on any machine. On macOS, R's cairo needs XQuartz (https://www.xquartz.org)."><m
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,7 @@ on any machine. On macOS, R's cairo needs XQuartz (https://www.xquartz.org)."><m
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Write panels to one PDF</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.0.1/R/write_plot.R" class="external-link"><code>R/write_plot.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/R/write_plot.R" class="external-link"><code>R/write_plot.R</code></a></small>
       <div class="d-none name"><code>write_plot.Rd</code></div>
     </div>
 
@@ -111,6 +111,18 @@ at least landscape proportions. Every page has this size.</p></dd>
 <span class="r-in"><span>  <span class="st">"Young, trained"</span> <span class="op">=</span> <span class="fu"><a href="plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">da</span>, <span class="va">ex</span>, contrast <span class="op">=</span> <span class="st">"Training_Young"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  <span class="st">"Old, trained"</span> <span class="op">=</span> <span class="fu"><a href="plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">da</span>, <span class="va">ex</span>, contrast <span class="op">=</span> <span class="st">"Training_Old"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 3 term labels run past three lines, so the ring draws smaller to fit:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"KEGG_MEDICUS_REFERENCE_ELECTRON_TRANSFER_IN_COMPLEX_I"</span>,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"GOBP_ATP_SYNTHESIS_COUPLED_ELECTRON_TRANSPORT"</span>, and</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"KEGG_MEDICUS_REFERENCE_MITOCHONDRIAL_COMPLEX_UCP1_IN_THERMOGENESIS"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Shorter names go in `labels`, such as `labels = c(TERM = "Short name")`.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> `list_labels()` shows every term and the label it gets.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 3 term labels run past three lines, so the ring draws smaller to fit:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"REACTOME_ACTIVATION_OF_THE_MRNA_UPON_BINDING_OF_THE_CAP_BINDING_COMPLEX_AND_EIFS_AND_SUBSEQUENT_BINDING_TO_43S"</span>,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"REACTOME_RIBOSOME_QUALITY_CONTROL_RQC_COMPLEX_EXTRACTS_AND_DEGRADES_NASCENT_PEPTIDE"</span>,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> and <span style="color: #0000BB;">"GOBP_REGULATION_OF_SYNCYTIUM_FORMATION_BY_PLASMA_MEMBRANE_FUSION"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Shorter names go in `labels`, such as `labels = c(TERM = "Short name")`.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> `list_labels()` shows every term and the label it gets.</span>
 <span class="r-in"><span><span class="va">file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".pdf"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">write_plot</span><span class="op">(</span><span class="va">panels</span>, <span class="va">file</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 </code></pre></div>

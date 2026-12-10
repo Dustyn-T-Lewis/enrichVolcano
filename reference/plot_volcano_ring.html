@@ -11,7 +11,7 @@ arcs to each term's leading-edge genes inside the volcano."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@ arcs to each term's leading-edge genes inside the volcano."><meta property="og:i
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Volcano-in-ring composite for one contrast</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.0.1/R/volcano_ring.R" class="external-link"><code>R/volcano_ring.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/R/volcano_ring.R" class="external-link"><code>R/volcano_ring.R</code></a></small>
       <div class="d-none name"><code>plot_volcano_ring.Rd</code></div>
     </div>
 
@@ -201,6 +201,15 @@ set.</p>
 panel tag with <code>+ ggplot2::labs()</code>, and set the fill limits with
 <code>plot_theme(score_limits = )</code>.</p>
     </div>
+    <div class="section level2">
+    <h2 id="long-term-names">Long term names<a class="anchor" aria-label="anchor" href="#long-term-names"></a></h2>
+
+
+<p>The ring is drawn smaller until every label fits the page, so long names
+shrink the figure, and a message names any label past three lines. Give
+those terms shorter names with <code>labels</code>; see "Make a figure fit" in
+<code><a href="../articles/enrichVolcano.html">vignette("enrichVolcano")</a></code>.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -213,6 +222,12 @@ panel tag with <code>+ ggplot2::labs()</code>, and set the fill limits with
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Reading <span style="color: #0000BB;">"fgsea"</span> results.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">plot_volcano_ring</span><span class="op">(</span><span class="va">da</span>, <span class="va">ex</span>, contrast <span class="op">=</span> <span class="st">"Training_Young"</span>, title <span class="op">=</span> <span class="st">"Training_Young"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 3 term labels run past three lines, so the ring draws smaller to fit:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"KEGG_MEDICUS_REFERENCE_ELECTRON_TRANSFER_IN_COMPLEX_I"</span>,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"GOBP_ATP_SYNTHESIS_COUPLED_ELECTRON_TRANSPORT"</span>, and</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"KEGG_MEDICUS_REFERENCE_MITOCHONDRIAL_COMPLEX_UCP1_IN_THERMOGENESIS"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Shorter names go in `labels`, such as `labels = c(TERM = "Short name")`.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> `list_labels()` shows every term and the label it gets.</span>
 <span class="r-plt img"><img src="plot_volcano_ring-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>

@@ -166,6 +166,13 @@ Arcs are ordered by `padj` within each half, and arc height shows
 a panel tag with `+ ggplot2::labs()`, and set the fill limits with
 `plot_theme(score_limits = )`.
 
+## Long term names
+
+The ring is drawn smaller until every label fits the page, so long names
+shrink the figure, and a message names any label past three lines. Give
+those terms shorter names with `labels`; see "Make a figure fit" in
+[`vignette("enrichVolcano")`](https://Dustyn-T-Lewis.github.io/enrichVolcano/articles/enrichVolcano.md).
+
 ## Examples
 
 ``` r
@@ -178,4 +185,10 @@ ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.g
 #> Reading "fgsea" results.
 
 plot_volcano_ring(da, ex, contrast = "Training_Young", title = "Training_Young")
+#> 3 term labels run past three lines, so the ring draws smaller to fit:
+#> "KEGG_MEDICUS_REFERENCE_ELECTRON_TRANSFER_IN_COMPLEX_I",
+#> "GOBP_ATP_SYNTHESIS_COUPLED_ELECTRON_TRANSPORT", and
+#> "KEGG_MEDICUS_REFERENCE_MITOCHONDRIAL_COMPLEX_UCP1_IN_THERMOGENESIS".
+#> ℹ Shorter names go in `labels`, such as `labels = c(TERM = "Short name")`.
+#> ℹ `list_labels()` shows every term and the label it gets.
 ```

@@ -1,5 +1,14 @@
 # Changelog
 
+## enrichVolcano 3.0.2
+
+- [`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md)
+  says which term labels run past three lines. Long labels make the ring
+  draw smaller, and the message shows how to rename them. No figure
+  changes.
+- The vignette has a new section, “Make a figure fit”, with code to copy
+  for long ring labels and for dot matrices with many rows.
+
 ## enrichVolcano 3.0.1
 
 ### Bug fixes

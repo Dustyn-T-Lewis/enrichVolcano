@@ -113,6 +113,14 @@ results that carry leading edges (fgsea). `counts = TRUE` adds bars
 under the grid: the number of significant terms per contrast, up above
 zero and down below, stacked by database.
 
+## Many rows
+
+Past about 30 rows the default page is crowded. Give
+[`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
+a taller one, about 0.18 in per row plus 2 in; see "Make a figure fit"
+in
+[`vignette("enrichVolcano")`](https://Dustyn-T-Lewis.github.io/enrichVolcano/articles/enrichVolcano.md).
+
 ## References
 
 Cleveland WS, McGill R (1984). Graphical perception: theory,

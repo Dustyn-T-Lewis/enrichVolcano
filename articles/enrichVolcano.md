@@ -475,6 +475,10 @@ aging <- run_enrichment(yvo, reactome, tests = "fgsea")$fgsea
 #> Up to 10 of 2103 ranked genes tie; fgsea orders tied genes arbitrarily.
 aging <- dedup_terms(aging, reactome)
 plot_volcano_ring(yvo$da, aging, contrast = "Aging", title = "Aging, Reactome")
+#> 1 term label runs past three lines, so the ring draws smaller to fit:
+#> "REACTOME_ABC_FAMILY_PROTEINS_MEDIATED_TRANSPORT".
+#> ℹ Shorter names go in `labels`, such as `labels = c(TERM = "Short name")`.
+#> ℹ `list_labels()` shows every term and the label it gets.
 ```
 
 ![Volcano of the Aging contrast ringed by Reactome terms with redundant
@@ -721,6 +725,46 @@ plot_volcano_ring(yvo$da, res$fgsea,
   labels = function(term) gsub("_", " ", sub("^[A-Z]+_", "", term))
 )
 ```
+
+## Make a figure fit
+
+Two cases need a line of your own code.
+
+**Long term names in a ring.** A ring keeps every label on the page by
+drawing itself smaller, so a few long names shrink the whole figure. The
+labels shipped for Hallmark and GO Slim fit two lines. Names from other
+collections are drawn in full, and
+[`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md)
+tells you which ones run past three lines.
+[`list_labels()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/list_labels.md)
+shows what will be drawn; give the long ones a shorter name, with `\n`
+where you want the line to break:
+
+``` r
+
+list_labels(x, contrast = "Aging")
+plot_volcano_ring(da, x, contrast = "Aging", labels = c(
+  GOBP_MITOCHONDRIAL_ELECTRON_TRANSPORT_NADH_TO_UBIQUINONE = "Complex I\nelectron transport"
+))
+```
+
+Drawing fewer terms (`n_terms = 8`) also gives each label more room.
+
+**A dot matrix with many rows.**
+[`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
+gives each figure a 7.5 in tall page, which suits about 30 rows. Past
+that, allow 0.18 in per row plus 2 in for the axis and count bars:
+
+``` r
+
+p <- plot_dot_matrix(res$fgsea, leading_edge = TRUE, counts = TRUE)
+rows <- length(unique(res$fgsea@results$term[res$fgsea@results$padj < 0.05]))
+write_plot(list(Matrix = p), "matrix.pdf", height = max(7.5, 2 + 0.18 * rows))
+```
+
+That count is an upper bound: the matrix draws at most `n_terms` terms
+each way per contrast. To draw less, pick columns with `contrasts =` or
+lower `n_terms`.
 
 ## Write figures and tables
 
