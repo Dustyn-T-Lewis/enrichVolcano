@@ -29,6 +29,11 @@
 #' number of significant terms per contrast, up above zero and down below,
 #' stacked by database.
 #'
+#' @section Many rows:
+#' Past about 30 rows the default page is crowded. Give [write_plot()] a
+#' taller one, about 0.18 in per row plus 2 in; see "Make a figure fit" in
+#' `vignette("enrichVolcano")`.
+#'
 #' @param enrichment An enrichment object from [as_enrichment()] or
 #'   [run_enrichment()].
 #' @param contrasts Contrasts to draw, in column order. `NULL` draws all.

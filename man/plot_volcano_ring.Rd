@@ -118,6 +118,14 @@ panel tag with \code{+ ggplot2::labs()}, and set the fill limits with
 \code{plot_theme(score_limits = )}.
 }
 
+\section{Long term names}{
+
+The ring is drawn smaller until every label fits the page, so long names
+shrink the figure, and a message names any label past three lines. Give
+those terms shorter names with \code{labels}; see "Make a figure fit" in
+\code{vignette("enrichVolcano")}.
+}
+
 \examples{
 da <- read_example("yvo")$da
 ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.gz",

@@ -211,6 +211,12 @@ ev_tick_data <- function(ring_data, da, gene_col, logfc_col,
 #' panel tag with `+ ggplot2::labs()`, and set the fill limits with
 #' `plot_theme(score_limits = )`.
 #'
+#' @section Long term names:
+#' The ring is drawn smaller until every label fits the page, so long names
+#' shrink the figure, and a message names any label past three lines. Give
+#' those terms shorter names with `labels`; see "Make a figure fit" in
+#' `vignette("enrichVolcano")`.
+#'
 #' @param da DA results from [as_da()]; the rows for `contrast` are drawn.
 #'   Points are called significant on `padj`, or on `p` when `padj` is empty.
 #'   To colour by another statistic, such as a pi-value, pass it to [as_da()]
@@ -493,6 +499,17 @@ plot_volcano_ring <- function(da, enrichment,
       lbl$.ev_mid_rad, lbl$arc_r1_var + label_gap, lbl$.ev_hjust, lbl$.ev_vjust,
       label_inches(lbl$.ev_clean_label, label_size, theme$base_family), floor_r
     )
+    long <- lbl$term[lengths(strsplit(lbl$.ev_clean_label, "\n", fixed = TRUE)) > 3]
+    if (length(long) > 0) {
+      ev_inform(
+        c(
+          "{length(long)} term label{?s} run{?s/} past three lines, so the ring draws smaller to fit: {.val {long}}.",
+          i = "Shorter names go in {.arg labels}, such as {.code labels = c(TERM = \"Short name\")}.",
+          i = "{.fn list_labels} shows every term and the label it gets."
+        ),
+        class = "enrichVolcano_long_labels"
+      )
+    }
     if (!fit$fits) {
       cli::cli_warn(
         c(
