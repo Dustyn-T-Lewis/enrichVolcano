@@ -14,7 +14,8 @@ plot_theme(
   both = NULL,
   score_colours = NULL,
   score_limits = NULL,
-  score_stops = NULL
+  score_stops = NULL,
+  database_colours = NULL
 )
 }
 \arguments{
@@ -41,6 +42,9 @@ plot choose from its own scores.}
 
 \item{score_stops}{Score values at which each ramp colour sits, one per
 colour.}
+
+\item{database_colours}{Fill of each collection in the dot matrix's count
+bars, as a named vector such as \code{c(Hallmark = "#1B9E77", "GO Slim" = "#7570B3")}. Collections not named take the Okabe-Ito colours.}
 }
 \value{
 A list with \code{base_size}, \code{base_family}, \code{palette} and

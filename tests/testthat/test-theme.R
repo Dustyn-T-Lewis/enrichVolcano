@@ -51,3 +51,11 @@ test_that("white label text stays readable on every preset's up and down colours
     expect_gte(contrast(pal$down), 3, label = paste(palette, "down"))
   }
 })
+
+test_that("database_colours is kept, and must be valid colours named by collection", {
+  th <- plot_theme(database_colours = c(Hallmark = "#123456", "GO Slim" = "orange"))
+  expect_identical(th$database_colours, c(Hallmark = "#123456", "GO Slim" = "orange"))
+  expect_null(plot_theme()$database_colours)
+  expect_error(plot_theme(database_colours = "#123456"), class = "enrichVolcano_param_error")
+  expect_error(plot_theme(database_colours = c(Hallmark = "not a colour")), class = "enrichVolcano_param_error")
+})

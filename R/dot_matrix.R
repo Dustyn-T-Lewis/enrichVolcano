@@ -25,9 +25,17 @@
 #' @section Strips:
 #' `leading_edge = TRUE` adds a bar per row: the share of the set's genes in
 #' the leading edge, in the contrast that chose the row. It needs results that
-#' carry leading edges (fgsea). `counts = TRUE` adds bars under the grid: the
-#' number of significant terms per contrast, up above zero and down below,
-#' stacked by database.
+#' carry leading edges (fgsea), and takes the group's colour. `counts = TRUE`
+#' adds bars under the grid: the number of significant terms per contrast, up
+#' above zero and down below, stacked by database. The score and FDR keys then
+#' sit to the left of the bars and the database key to their right; set its
+#' colours with `plot_theme(database_colours = )`.
+#'
+#' @section Groups and dot size:
+#' Each group of rows sits on a tint of its own colour, named in a box on the
+#' left. Names run up the side when every group is tall enough for its name on
+#' the 7.5 in page [write_plot()] gives, and across otherwise. Dots shrink as
+#' rows are added so that they never touch on that page.
 #'
 #' @section Many rows:
 #' Past about 30 rows the default page is crowded. Give [write_plot()] a
@@ -90,7 +98,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
   cells$term <- factor(cells$term, rev(rows$term))
   cells$neg_log_fdr <- pmin(-log10(cells$padj), 4)
   cells$significant <- cells$padj < term_threshold
-  ring_name <- paste("FDR <", term_threshold)
+  fdr_keys <- c(0.1, 0.05, 0.01, 1e-4)
   boxes <- as.data.frame(table(block = rows$block), responseName = "n")
   boxes <- boxes[boxes$n > 0, , drop = FALSE]
   boxes$x <- match(boxes$block, contrasts)
@@ -101,29 +109,51 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
   one_line <- gsub("\n", " ", display_labels(rows$term, labels, 200), fixed = TRUE)
   one_line <- stringr::str_trunc(one_line, 50, ellipsis = "...")
   row_labels <- stats::setNames(one_line, rows$term)
-  blocks <- ggplot2::facet_grid(block ~ ., scales = "free_y", space = "free_y")
+  group_colours <- stats::setNames(rep_len(contrast_palette, length(contrasts)), contrasts)
+  # Rows fill about 5 in of the 7.5 in page write_plot() gives, 6 in without count bars.
+  rows_in <- if (counts) 5 else 6
+  group_names <- group_labels(rows, contrasts, rows_in, theme)
+  blocks <- ggplot2::facet_grid(block ~ .,
+    scales = "free_y", space = "free_y", switch = "y",
+    labeller = ggplot2::as_labeller(group_names$label)
+  )
   base <- ggplot2::theme_bw(base_size = theme$base_size, base_family = theme$base_family) +
     ggplot2::theme(
       panel.grid.minor = ggplot2::element_blank(),
-      panel.grid.major = ggplot2::element_line(colour = "grey93", linewidth = 0.25),
+      panel.grid.major = ggplot2::element_blank(),
       axis.ticks = ggplot2::element_blank(),
       axis.text = ggplot2::element_text(colour = "grey10"),
-      strip.background = ggplot2::element_rect(fill = "grey95", colour = "grey60", linewidth = 0.3),
-      strip.text.y = ggplot2::element_text(angle = 0, hjust = 0, face = "bold"),
+      strip.background = ggplot2::element_rect(fill = NA, colour = "grey20", linewidth = 0.4),
+      strip.placement = "outside",
+      strip.text.y.left = ggplot2::element_text(
+        angle = if (group_names$vertical) 90 else 0, hjust = if (group_names$vertical) 0.5 else 0, face = "bold"
+      ),
       panel.spacing = ggplot2::unit(2, "pt"),
       plot.title = ggplot2::element_text(face = "bold")
     )
   slanted <- ggplot2::element_text(angle = 45, hjust = 1, vjust = 1, face = "bold")
+  # Each group's rows sit on a tint of its colour, as bands across the grid.
+  bands <- lapply(levels(droplevels(rows$block)), function(b) {
+    ggplot2::geom_tile(
+      data = data.frame(block = factor(b, levels(rows$block)), term = rows$term[rows$block == b]),
+      ggplot2::aes(x = (length(contrasts) + 1) / 2, y = .data$term),
+      width = length(contrasts) - 0.1, height = 0.86, inherit.aes = FALSE,
+      fill = grDevices::adjustcolor(group_colours[[b]], alpha.f = 0.14)
+    )
+  })
+  # Dots shrink as rows are added, so they stay apart on that page.
+  max_dot <- min(4.5, 0.85 * rows_in * 25.4 / nrow(rows))
 
   grid <- ggplot2::ggplot(cells, ggplot2::aes(.data$contrast, .data$term)) +
+    bands +
     ggplot2::geom_point(
       ggplot2::aes(fill = .data$score, size = .data$neg_log_fdr),
       shape = 21, colour = "grey55", stroke = 0.2
     ) +
     ggplot2::geom_point(
       data = cells[cells$significant, , drop = FALSE],
-      ggplot2::aes(size = .data$neg_log_fdr, shape = ring_name),
-      fill = NA, colour = "black", stroke = 0.6, show.legend = c(size = FALSE, shape = TRUE)
+      ggplot2::aes(size = .data$neg_log_fdr),
+      shape = 21, fill = NA, colour = "black", stroke = 0.6, show.legend = FALSE
     ) +
     ggplot2::geom_rect(
       data = boxes,
@@ -138,14 +168,15 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
       limits = limits, oob = scales::squish, name = score_type
     ) +
     ggplot2::scale_size_area(
-      max_size = 4.5, limits = c(0, 4), breaks = c(1, -log10(0.05), 2, 4),
-      labels = c("0.1", "0.05", "0.01", "1e-4 or less"), name = "FDR"
+      max_size = max_dot, limits = c(0, 4), breaks = -log10(fdr_keys),
+      labels = c("0.1", "0.05", "0.01", "1e-4 or less"), name = paste0("FDR\n(ringed < ", term_threshold, ")")
     ) +
-    ggplot2::scale_shape_manual(values = 21, name = NULL) +
     ggplot2::guides(
       fill = ggplot2::guide_colourbar(order = 1),
-      size = ggplot2::guide_legend(order = 2, override.aes = list(fill = "grey65")),
-      shape = ggplot2::guide_legend(order = 3, override.aes = list(size = 3))
+      size = ggplot2::guide_legend(order = 2, override.aes = list(
+        fill = "grey65", colour = ifelse(fdr_keys < term_threshold, "black", "grey55"),
+        stroke = ifelse(fdr_keys < term_threshold, 0.6, 0.2)
+      ))
     ) +
     ggplot2::labs(x = NULL, y = NULL, title = title) +
     base +
@@ -154,24 +185,63 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
     return(grid)
   }
 
-  no_strips <- ggplot2::theme(strip.text.y = ggplot2::element_blank(), strip.background = ggplot2::element_blank())
   panels <- list(grid)
   if (leading_edge) {
-    panels[[1]] <- panels[[1]] + no_strips
-    panels$edge <- edge_strip(cells, rows, enrichment@metadata$enrichment_test) + blocks + base +
-      ggplot2::theme(axis.text.y = ggplot2::element_blank(), panel.grid.major.y = ggplot2::element_blank())
+    panels$edge <- edge_strip(cells, rows, enrichment@metadata$enrichment_test, group_colours) + blocks + base +
+      ggplot2::theme(axis.text.y = ggplot2::element_blank(), strip.text.y.left = ggplot2::element_blank())
   }
   if (counts) {
-    panels[[1]] <- panels[[1]] + ggplot2::theme(axis.text.x = ggplot2::element_blank())
-    panels$counts <- count_strip(view, contrasts, term_threshold) + base +
-      ggplot2::theme(axis.text.x = slanted, panel.grid.major.x = ggplot2::element_blank())
+    # The score and FDR keys move to the space left of the count bars, beside their axis.
+    keys <- legend_grob(grid + ggplot2::theme(legend.box = "horizontal", legend.key.size = ggplot2::unit(0.8, "lines")))
+    panels[[1]] <- panels[[1]] +
+      ggplot2::theme(axis.text.x = ggplot2::element_blank(), plot.margin = flush("b"), legend.position = "none")
+    bars <- count_strip(view, contrasts, term_threshold, theme$database_colours) + base +
+      ggplot2::theme(axis.text.x = slanted, plot.margin = flush("t"))
+    gap <- ggplot2::unit(0, "npc") - ggplot2::unit(0.9, "in")
+    panels$counts <- patchwork::free(
+      bars + patchwork::inset_element(keys,
+        left = gap - attr(keys, "width_in"), right = gap, bottom = 0, top = 1, align_to = "panel", clip = FALSE
+      ),
+      type = "label", side = "l"
+    )
+    if (leading_edge) panels$guides <- patchwork::guide_area()
   }
-  design <- if (leading_edge && counts) "AB\nC#" else if (leading_edge) "AB" else "A\nC"
+  design <- if (leading_edge && counts) "AB\nCD" else if (leading_edge) "AB" else "A\nC"
   patchwork::wrap_plots(panels, design = design, guides = "collect") +
     patchwork::plot_layout(
-      widths = if (leading_edge) c(4, 1) else 1,
+      widths = if (leading_edge) c(4, 1.2) else 1,
       heights = if (counts) c(5, 1) else 1
     )
+}
+
+# Muted group colours that stay clear of the red and blue of the score scale.
+contrast_palette <- c(
+  "#3E8E7E", "#8A63A8", "#C08A1E", "#6B8E23", "#B5577E", "#8C7355", "#4A9A9A", "#9A7AA0", "#5E7A3A"
+)
+
+# Earth tones for collections, apart from the group colours and the score scale.
+database_palette <- c("#A67C52", "#DCC49E", "#6E5644", "#C2A27A", "#EBDDC5", "#8B6E55", "#4F3D2E")
+
+# Group names run up the side, wrapped at underscores, when every group is tall
+# enough for its name; otherwise they read across.
+group_labels <- function(rows, contrasts, rows_in, theme) {
+  wrapped <- stats::setNames(stringr::str_wrap(gsub("_", " ", contrasts), 10), contrasts)
+  n <- table(rows$block)
+  n <- n[n > 0]
+  text_in <- label_inches(wrapped[names(n)], theme$base_size * 0.8 / ggplot2::.pt, theme$base_family)$w
+  vertical <- all(as.numeric(n) * rows_in / nrow(rows) >= text_in + 0.1)
+  list(label = if (vertical) wrapped else stats::setNames(contrasts, contrasts), vertical = vertical)
+}
+
+# A plot's legends as one grob, with its width in inches.
+legend_grob <- function(plot) {
+  if (grDevices::dev.cur() == 1) {
+    grDevices::pdf(NULL)
+    on.exit(grDevices::dev.off())
+  }
+  g <- ggplot2::ggplotGrob(plot)
+  box <- g$grobs[[which(g$layout$name == "guide-box-right")]]
+  structure(box, width_in = grid::convertWidth(sum(box$widths), "in"))
 }
 
 # The rows of the matrix: each contrast's top terms each way, in column order,
@@ -211,7 +281,13 @@ matrix_terms <- function(view, contrasts, term_threshold, n_terms, terms) {
   rows
 }
 
-edge_strip <- function(cells, rows, enrichment_test) {
+flush <- function(side) {
+  m <- ggplot2::margin(5.5, 5.5, 5.5, 5.5)
+  m[match(side, c("t", "r", "b", "l"))] <- ggplot2::unit(0, "pt")
+  m
+}
+
+edge_strip <- function(cells, rows, enrichment_test, group_colours) {
   own <- cells[as.character(cells$contrast) == as.character(cells$block), , drop = FALSE]
   own$share <- lengths(own$leading_edge) / own$size
   if (!any(lengths(own$leading_edge) > 0)) {
@@ -220,15 +296,16 @@ edge_strip <- function(cells, rows, enrichment_test) {
       class = "enrichVolcano_input_error"
     )
   }
-  ggplot2::ggplot(own, ggplot2::aes(.data$share, .data$term)) +
-    ggplot2::geom_col(fill = "grey45", width = 0.7) +
+  ggplot2::ggplot(own, ggplot2::aes(.data$share, .data$term, fill = .data$block)) +
+    ggplot2::geom_col(width = 0.7) +
+    ggplot2::scale_fill_manual(values = group_colours, guide = "none") +
     ggplot2::scale_x_continuous(
-      limits = c(0, 1), breaks = c(0, 0.5, 1), labels = c("0", "0.5", "1"), expand = c(0, 0)
+      limits = c(0, 1), breaks = c(0, 0.5, 1), labels = c("0", "0.5", "1"), expand = c(0, 0), position = "top"
     ) +
     ggplot2::labs(x = "Leading edge\n(share of set)", y = NULL)
 }
 
-count_strip <- function(view, contrasts, term_threshold) {
+count_strip <- function(view, contrasts, term_threshold, database_colours = NULL) {
   sig <- view[view$padj < term_threshold, , drop = FALSE]
   sig$database[is.na(sig$database)] <- "Terms"
   sig$contrast <- factor(sig$contrast, contrasts)
@@ -239,9 +316,9 @@ count_strip <- function(view, contrasts, term_threshold) {
   n$n <- ifelse(n$direction == "down", -n$n, n$n)
   n <- n[n$n != 0, , drop = FALSE]
   databases <- unique(n$database)
-  fills <- stats::setNames(
-    rep_len(unname(grDevices::palette.colors(8, palette = "Okabe-Ito")[-1]), length(databases)), databases
-  )
+  fills <- stats::setNames(rep_len(database_palette, length(databases)), databases)
+  chosen <- intersect(names(database_colours), databases)
+  fills[chosen] <- database_colours[chosen]
   ggplot2::ggplot(n, ggplot2::aes(.data$contrast, .data$n, fill = .data$database)) +
     ggplot2::geom_col(width = 0.7) +
     ggplot2::geom_hline(yintercept = 0, linewidth = 0.3) +

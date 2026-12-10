@@ -21,6 +21,9 @@
 #'   plot choose from its own scores.
 #' @param score_stops Score values at which each ramp colour sits, one per
 #'   colour.
+#' @param database_colours Fill of each collection in the dot matrix's count
+#'   bars, as a named vector such as `c(Hallmark = "#1B9E77", "GO Slim" =
+#'   "#7570B3")`. Collections not named take the Okabe-Ito colours.
 #' @return A list with `base_size`, `base_family`, `palette` and
 #'   `score_limits`, passed to the plots as `theme`.
 #' @export
@@ -38,9 +41,17 @@ plot_theme <- function(base_size = 11,
                        both = NULL,
                        score_colours = NULL,
                        score_limits = NULL,
-                       score_stops = NULL) {
+                       score_stops = NULL,
+                       database_colours = NULL) {
   palette <- match.arg(palette)
   for (col in list(up, down, ns, both)) ev_assert_colour(col, "colour override")
+  if (!is.null(database_colours)) {
+    named <- is.character(database_colours) && !is.null(names(database_colours)) && all(nzchar(names(database_colours)))
+    if (!named) {
+      ev_abort("{.arg database_colours} must be colours named by collection.", class = "enrichVolcano_param_error")
+    }
+    for (col in database_colours) ev_assert_colour(col, "database_colours")
+  }
   palettes <- list(
     default = list(
       up = "#D6604D", down = "#4393C3", ns = "grey70", both = "#2E7D32",
@@ -83,6 +94,7 @@ plot_theme <- function(base_size = 11,
     base_size = base_size,
     base_family = base_family,
     palette = pal,
-    score_limits = score_limits
+    score_limits = score_limits,
+    database_colours = database_colours
   )
 }
