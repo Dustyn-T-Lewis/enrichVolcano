@@ -1,9 +1,10 @@
 #' Fonts and colours for the plots
 #'
-#' Sets the font and the colours that [plot_volcano_ring()] and
-#' [plot_scatter()] use: the up, down and non-significant point colours, the
-#' colour of terms significant in both scatter contrasts, and the diverging
-#' ramp that fills arcs by score.
+#' Sets the font and the colours that [plot_volcano_ring()], [plot_scatter()]
+#' and [plot_dot_matrix()] use: the up, down and non-significant point colours,
+#' the colour of terms significant in both scatter contrasts, the diverging
+#' ramp that fills arcs and dots by score, and the dot matrix's collection
+#' colours.
 #'
 #' @param base_size Base font size.
 #' @param base_family Base font family. `""` uses the ggplot2 default.
@@ -23,9 +24,9 @@
 #'   colour.
 #' @param database_colours Fill of each collection in the dot matrix's count
 #'   bars, as a named vector such as `c(Hallmark = "#1B9E77", "GO Slim" =
-#'   "#7570B3")`. Collections not named take the Okabe-Ito colours.
-#' @return A list with `base_size`, `base_family`, `palette` and
-#'   `score_limits`, passed to the plots as `theme`.
+#'   "#7570B3")`. Collections not named keep the package's earth tones.
+#' @return A list with `base_size`, `base_family`, `palette`, `score_limits`
+#'   and `database_colours`, passed to the plots as `theme`.
 #' @export
 #' @examples
 #' th <- plot_theme(base_size = 11)
@@ -43,8 +44,9 @@ plot_theme <- function(base_size = 11,
                        score_limits = NULL,
                        score_stops = NULL,
                        database_colours = NULL) {
-  palette <- match.arg(palette)
-  for (col in list(up, down, ns, both)) ev_assert_colour(col, "colour override")
+  palette <- rlang::arg_match(palette)
+  overrides <- Filter(Negate(is.null), list(up = up, down = down, ns = ns, both = both))
+  for (arg in names(overrides)) ev_assert_colour(overrides[[arg]], arg)
   if (!is.null(database_colours)) {
     named <- is.character(database_colours) && !is.null(names(database_colours)) && all(nzchar(names(database_colours)))
     if (!named) {
@@ -55,40 +57,36 @@ plot_theme <- function(base_size = 11,
   palettes <- list(
     default = list(
       up = "#D6604D", down = "#4393C3", ns = "grey70", both = "#2E7D32",
-      nes_scale = c("#08306B", "#4393C3", "white", "#D6604D", "#67000D"),
-      nes_values = c(-3, -1.5, 0, 1.5, 3)
+      score_colours = c("#08306B", "#4393C3", "white", "#D6604D", "#67000D"),
+      score_stops = c(-3, -1.5, 0, 1.5, 3)
     ),
     viridis = list(
       up = "#21908C", down = "#440154", ns = "grey70", both = "#5DC863",
-      nes_scale = c("#440154", "#3B528B", "#21908C", "#5DC863", "#FDE725"),
-      nes_values = c(-3, -1.5, 0, 1.5, 3)
+      score_colours = c("#440154", "#3B528B", "#21908C", "#5DC863", "#FDE725"),
+      score_stops = c(-3, -1.5, 0, 1.5, 3)
     ),
     okabe = list(
       up = "#D55E00", down = "#0072B2", ns = "grey70", both = "#009E73",
-      nes_scale = c("#0072B2", "#56B4E9", "white", "#E69F00", "#D55E00"),
-      nes_values = c(-3, -1.5, 0, 1.5, 3)
+      score_colours = c("#0072B2", "#56B4E9", "white", "#E69F00", "#D55E00"),
+      score_stops = c(-3, -1.5, 0, 1.5, 3)
     )
   )
-  pal <- palettes[[palette]]
-  if (!is.null(up)) pal$up <- up
-  if (!is.null(down)) pal$down <- down
-  if (!is.null(ns)) pal$ns <- ns
-  if (!is.null(both)) pal$both <- both
+  pal <- utils::modifyList(palettes[[palette]], overrides)
   if (!is.null(score_colours)) {
-    pal$nes_scale <- score_colours
+    pal$score_colours <- score_colours
     span <- score_limits %||% c(-3, 3)
-    pal$nes_values <- seq(span[1], span[2], length.out = length(score_colours))
+    pal$score_stops <- seq(span[1], span[2], length.out = length(score_colours))
   }
   if (!is.null(score_stops)) {
-    if (length(score_stops) != length(pal$nes_scale)) {
+    if (length(score_stops) != length(pal$score_colours)) {
       ev_abort(
         c("`score_stops` length must match the palette ramp.",
-          "i" = "Expected {length(pal$nes_scale)} stops, got {length(score_stops)}."
+          "i" = "Expected {length(pal$score_colours)} stops, got {length(score_stops)}."
         ),
         class = "enrichVolcano_param_error"
       )
     }
-    pal$nes_values <- score_stops
+    pal$score_stops <- score_stops
   }
   list(
     base_size = base_size,

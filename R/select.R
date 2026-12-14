@@ -77,8 +77,9 @@ ring_terms <- function(results, term_threshold, n_terms, terms) {
   utils::head(sig[!duplicated(sig$term), , drop = FALSE], n_terms)
 }
 
-default_magnitude <- function(score_type, size = 1) {
-  if (identical(score_type, "NES") || anyNA(size)) "neg_log_padj" else "size"
+# Arc height: -log10(padj) for NES, set size for other scores when every term has one.
+arc_magnitude <- function(score_type, padj, size) {
+  if (identical(score_type, "NES") || anyNA(size)) -log10(pmax(padj, .Machine$double.xmin)) else size
 }
 
 default_score_limits <- function(score_type, results, term_threshold) {

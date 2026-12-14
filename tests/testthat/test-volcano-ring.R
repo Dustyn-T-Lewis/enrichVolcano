@@ -91,10 +91,7 @@ test_that("a ring with no terms left keeps the volcano's scale and says why", {
 test_that("arc_height_range sets the shortest and tallest arc extent", {
   e <- make_toy_ring_enrichment()@results
   mag <- -log10(pmax(e$padj, 1e-300))
-  wide <- ev_ring_geometry(e, "term", "padj", "score", mag, e$leading_edge,
-    min_height = 0.1, max_height = 3
-  )
-  heights <- wide$arc_r1_var - ev_ring_r_outer
+  heights <- ring_geometry(e, mag, arc_r0 = 0, min_height = 0.1, max_height = 3)$arc_r1_var
   expect_lte(max(heights), 3)
   expect_gte(min(heights), 0.1 - 1e-8)
 })
@@ -143,10 +140,10 @@ test_that("the panel widens to fit long labels at the sides", {
 
 test_that("a ring whose terms all go one way keeps them in that half", {
   e <- data.frame(term = paste0("T", 1:4), padj = c(0.01, 0.02, 0.03, 0.04), score = c(-2, -1.5, -1.2, -1))
-  down <- ev_ring_geometry(e, "term", "padj", "score", rep(1, 4), rep(list(character(0)), 4))
+  down <- ring_geometry(e, rep(1, 4), arc_r0 = 4.8, min_height = 0.4, max_height = 1.6)
   expect_true(all(down$start_deg > 180 & down$end_deg < 360))
   e$score <- -e$score
-  up <- ev_ring_geometry(e, "term", "padj", "score", rep(1, 4), rep(list(character(0)), 4))
+  up <- ring_geometry(e, rep(1, 4), arc_r0 = 4.8, min_height = 0.4, max_height = 1.6)
   expect_true(all(up$start_deg > 0 & up$end_deg < 180))
   expect_identical(up$term[order(up$start_deg)], paste0("T", 1:4))
 })
@@ -154,7 +151,7 @@ test_that("a ring whose terms all go one way keeps them in that half", {
 test_that("arc_span = \"auto\" spreads a one-way ring over the whole circle", {
   e <- data.frame(term = paste0("T", 1:12), padj = seq(0.01, 0.12, 0.01), score = -seq(2, 0.9, length.out = 12))
   geometry <- function(span) {
-    ev_ring_geometry(e, "term", "padj", "score", rep(1, 12), rep(list(character(0)), 12), arc_span = span)
+    ring_geometry(e, rep(1, 12), arc_r0 = 4.8, min_height = 0.4, max_height = 1.6, arc_span = span)
   }
   split <- geometry("split")
   full <- geometry("auto")
@@ -167,7 +164,7 @@ test_that("arc_span = \"auto\" spreads a one-way ring over the whole circle", {
 test_that("arc_span = \"auto\" leaves a ring with both directions as it was", {
   e <- data.frame(term = paste0("T", 1:4), padj = 1:4 / 100, score = c(2, -1.5, 1.2, -1))
   geometry <- function(span) {
-    ev_ring_geometry(e, "term", "padj", "score", rep(1, 4), rep(list(character(0)), 4), arc_span = span)
+    ring_geometry(e, rep(1, 4), arc_r0 = 4.8, min_height = 0.4, max_height = 1.6, arc_span = span)
   }
   expect_identical(geometry("auto"), geometry("split"))
 })
@@ -207,7 +204,7 @@ test_that("labels on a crowded one-sided ring do not overlap", {
 test_that("no arc is wider than in a full ring of 12", {
   width <- function(score) {
     e <- data.frame(term = paste0("T", seq_along(score)), padj = 0.01, score = score)
-    g <- ev_ring_geometry(e, "term", "padj", "score", rep(1, nrow(e)), rep(list(character(0)), nrow(e)))
+    g <- ring_geometry(e, rep(1, nrow(e)), arc_r0 = 4.8, min_height = 0.4, max_height = 1.6)
     g$end_deg - g$start_deg
   }
   full <- width(rep(c(2, -2), 6))
@@ -300,9 +297,9 @@ test_that("a volcano with no fold changes and no signal still draws inside the r
 
 test_that("ticks on an arc narrower than their padding still fan out inside it", {
   ring <- data.frame(.ev_start_rad = 1, .ev_end_rad = 1.001)
-  ring$.ev_genes <- list(c("G1", "G2"))
+  ring$leading_edge <- list(c("G1", "G2"))
   da <- data.frame(gene = c("G1", "G2"), logFC = c(1, -1))
-  ticks <- ev_tick_data(ring, da, gene_col = "gene", logfc_col = "logFC", tick_r0 = 1, tick_r1 = 2)
+  ticks <- tick_data(ring, da, tick_r0 = 1, tick_r1 = 2)
   expect_identical(ticks$gene, c("G1", "G2"))
   expect_true(all(is.finite(c(ticks$x0, ticks$y0, ticks$x1, ticks$y1))))
   expect_gt(ticks$x0[2], ticks$x0[1])

@@ -63,9 +63,9 @@ test_that("ring_terms takes a hand-picked set as given", {
 })
 
 test_that("arc height shows padj for NES and set size for other scores", {
-  expect_identical(default_magnitude("NES"), "neg_log_padj")
-  expect_identical(default_magnitude("signed -log10(FDR)"), "size")
-  expect_identical(default_magnitude("signed -log10(FDR)", c(10, NA)), "neg_log_padj")
+  expect_equal(arc_magnitude("NES", c(0.01, 0.1), c(10, 20)), c(2, 1))
+  expect_identical(arc_magnitude("signed -log10(FDR)", c(0.01, 0.1), c(10, 20)), c(10, 20))
+  expect_equal(arc_magnitude("signed -log10(FDR)", c(0.01, 0.1), c(10, NA)), c(2, 1))
 })
 
 test_that("NES keeps fixed fill limits; other scores scale to the object", {

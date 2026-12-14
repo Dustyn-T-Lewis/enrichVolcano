@@ -5,23 +5,12 @@ gene_labels <- function(df, genes) {
   df[df$gene %in% genes | df$protein %in% genes, , drop = FALSE]
 }
 
-#' Clean a pathway name for display
-#'
-#' Hallmark and GO slim terms take their label from a table written by hand
-#' and shipped with the package (`inst/extdata/term_labels.csv`): `"short"`
-#' fits two ring lines, `"clean"` spells every word out. The package's earlier
-#' cleaning rules informed the short names. Any other name is cleaned plainly:
-#' the database prefix and any `>` or `__` levels above the last are dropped,
-#' underscores become spaces, words are title-cased and common acronyms such
-#' as DNA and mRNA restored.
-#'
-#' @param name Character vector of term names.
-#' @param width Wrap width in characters. A label that already holds a line
-#'   break is not wrapped again.
-#' @param style `"short"` or `"clean"`. Only table terms differ between the two.
-#' @return Character vector of labels.
-#' @keywords internal
-#' @noRd
+# Display label for each term name, wrapped at `width` characters unless it
+# already holds a line break. Hallmark and GO Slim terms take their label from
+# the hand-written table inst/extdata/term_labels.csv: "short" fits two ring
+# lines, "clean" spells every word out. Other names lose their database prefix
+# and any `>` or `__` levels above the last, and are title-cased with common
+# acronyms restored.
 clean_label <- function(name, width = 15, style = c("short", "clean")) {
   style <- rlang::arg_match(style)
   out <- plain_label(name)
@@ -43,12 +32,10 @@ term_labels <- function() {
 plain_label <- function(name) {
   prefix <- "^(HALLMARK|REACTOME|GOSLIM|KEGG_MEDICUS|KEGG_LEGACY|KEGG|GOBP|GOCC|GOMF|WP|CORUM|MITOCARTA)_"
   out <- sub(".*(>|__)", "", sub(prefix, "", name))
-  ev_expand_acronyms(stringr::str_to_title(tolower(gsub("_", " ", out))))
+  expand_acronyms(stringr::str_to_title(tolower(gsub("_", " ", out))))
 }
 
-#' @keywords internal
-#' @noRd
-ev_expand_acronyms <- function(x) {
+expand_acronyms <- function(x) {
   reps <- c(
     "\\bTca\\b" = "TCA", "\\bMapk(\\d?)\\b" = "MAPK\\1",
     "\\bPtk(\\d?)\\b" = "PTK\\1", "\\bRhoa\\b" = "RhoA",

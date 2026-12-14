@@ -164,7 +164,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
     ggplot2::scale_x_discrete(drop = FALSE) +
     ggplot2::scale_y_discrete(labels = row_labels) +
     ggplot2::scale_fill_gradientn(
-      colours = pal$nes_scale, values = scales::rescale(pal$nes_values),
+      colours = pal$score_colours, values = scales::rescale(pal$score_stops),
       limits = limits, oob = scales::squish, name = score_type
     ) +
     ggplot2::scale_size_area(

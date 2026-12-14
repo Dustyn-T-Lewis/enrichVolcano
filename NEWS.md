@@ -1,5 +1,9 @@
 # enrichVolcano (development version)
 
+* The score ramp in `plot_theme()$palette` is now `score_colours` and
+  `score_stops`, the names of the arguments that set it (formerly `nes_scale`
+  and `nes_values`).
+
 # enrichVolcano 3.1.0
 
 ## New features
