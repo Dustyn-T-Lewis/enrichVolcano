@@ -78,7 +78,14 @@ map_symbols <- function(ids, species, call = rlang::caller_env()) {
 #' @return A named list of collections, each a named list of gene symbols, with
 #'   a `versions` attribute (msigdbr, GO slim release, annotation package,
 #'   species).
+#' @family enrichment
 #' @export
+#' @examplesIf rlang::is_installed(c("fgsea", "org.Hs.eg.db"))
+#' \donttest{
+#' sets <- load_gene_sets("GO Slim")
+#' lengths(sets)
+#' attr(sets, "versions")
+#' }
 load_gene_sets <- function(databases = c("Hallmark", "GO Slim"), species = "Homo sapiens") {
   known <- c(names(msigdb_collections), "GO Slim")
   unknown <- setdiff(databases, known)

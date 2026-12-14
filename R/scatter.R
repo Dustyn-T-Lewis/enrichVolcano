@@ -56,13 +56,14 @@
 #' @param label_n Most term labels drawn.
 #' @param labels Term labels: a style, your own names or a function, as in
 #'   [plot_volcano_ring()].
-#' @param theme Output of [plot_theme()]; supplies the font and colours.
+#' @inheritParams plot_volcano_ring
 #'
 #' @return A ggplot.
 #' @references
 #' Fieller EC, Hartley HO, Pearson ES (1957). Tests for rank correlation
 #' coefficients. I. Biometrika 44(3-4):470-481. \doi{10.1093/biomet/44.3-4.470}
 
+#' @family plots
 #' @export
 #' @examples
 #' ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.gz",

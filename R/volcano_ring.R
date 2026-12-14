@@ -245,6 +245,7 @@ tick_data <- function(ring, da, tick_r0, tick_r1) {
 #' @param label_size Text size of the term labels and the point labels.
 #' @param theme Output of [plot_theme()].
 #' @return A ggplot.
+#' @family plots
 #' @export
 #' @examples
 #' da <- read_example("yvo")$da

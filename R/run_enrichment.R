@@ -92,7 +92,16 @@
 #' Ritchie ME, Phipson B, Wu D, et al. (2015). limma powers differential
 #' expression analyses for RNA-sequencing and microarray studies. Nucleic
 #' Acids Research 43(7):e47. \doi{10.1093/nar/gkv007}
+#' @family enrichment
 #' @export
+#' @examplesIf rlang::is_installed(c("fgsea", "org.Hs.eg.db"))
+#' \donttest{
+#' yvo <- read_example("yvo")
+#' sets <- load_gene_sets("GO Slim")
+#' set.seed(1)
+#' res <- run_enrichment(yvo, sets, tests = "fgsea")
+#' res$fgsea
+#' }
 run_enrichment <- function(study, gene_sets, tests = c("fgsea", "camera", "fry"),
                            subject_effect = c("block", "fixed"), covariates = NULL,
                            inter_gene_cor = 0.01, min_size = 15, max_size = 500) {

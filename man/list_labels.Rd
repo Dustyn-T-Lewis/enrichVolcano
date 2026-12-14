@@ -47,3 +47,12 @@ ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.g
 )))
 head(list_labels(ex))
 }
+\seealso{
+Other plots:
+\code{\link[=plot_dot_matrix]{plot_dot_matrix()}},
+\code{\link[=plot_scatter]{plot_scatter()}},
+\code{\link[=plot_theme]{plot_theme()}},
+\code{\link[=plot_volcano_ring]{plot_volcano_ring()}},
+\code{\link[=write_plot]{write_plot()}}
+}
+\concept{plots}

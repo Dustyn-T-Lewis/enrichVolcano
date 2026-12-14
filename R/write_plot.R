@@ -17,6 +17,7 @@
 #'   7 by 7.5 inches, the size the panels are drawn for, and widens the page to
 #'   at least landscape proportions. Every page has this size.
 #' @return `file`, invisibly.
+#' @family plots
 #' @export
 #' @examples
 #' da <- read_example("yvo")$da

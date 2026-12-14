@@ -2,29 +2,18 @@ url: https://Dustyn-T-Lewis.github.io/enrichVolcano/
 template:
   bootstrap: 5
 reference:
-  - title: "Build"
+  - title: "Read results"
+    desc: "Bring DA and enrichment results into the package."
     contents:
-      - read_study
-      - read_example
-      - as_da
-      - as_enrichment
-      - load_gene_sets
-      - run_enrichment
-      - dedup_terms
+      - has_concept("inputs")
+  - title: "Run enrichment"
+    desc: "Test gene-set collections on a study and flag redundant terms."
+    contents:
+      - has_concept("enrichment")
   - title: "Plot"
+    desc: "Draw, label, style and write the figures."
     contents:
-      - plot_volcano_ring
-      - plot_scatter
-      - plot_dot_matrix
-  - title: "Write"
-    contents:
-      - write_plot
-  - title: "Labels"
-    contents:
-      - list_labels
-  - title: "Style"
-    contents:
-      - plot_theme
+      - has_concept("plots")
   - title: internal
     contents:
       - enrichVolcano-package

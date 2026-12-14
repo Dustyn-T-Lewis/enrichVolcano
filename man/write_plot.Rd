@@ -54,3 +54,12 @@ panels <- list(
 file <- tempfile(fileext = ".pdf")
 try(write_plot(panels, file, ncol = 2))
 }
+\seealso{
+Other plots:
+\code{\link[=list_labels]{list_labels()}},
+\code{\link[=plot_dot_matrix]{plot_dot_matrix()}},
+\code{\link[=plot_scatter]{plot_scatter()}},
+\code{\link[=plot_theme]{plot_theme()}},
+\code{\link[=plot_volcano_ring]{plot_volcano_ring()}}
+}
+\concept{plots}

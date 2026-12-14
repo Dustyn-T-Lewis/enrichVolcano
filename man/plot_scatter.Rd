@@ -52,7 +52,7 @@ the \code{x} contrast.}
 \item{labels}{Term labels: a style, your own names or a function, as in
 \code{\link[=plot_volcano_ring]{plot_volcano_ring()}}.}
 
-\item{theme}{Output of \code{\link[=plot_theme]{plot_theme()}}; supplies the font and colours.}
+\item{theme}{Output of \code{\link[=plot_theme]{plot_theme()}}.}
 }
 \value{
 A ggplot.
@@ -112,3 +112,12 @@ plot_scatter(ex, "Aging", "Training_Old", comparison = "reversal")
 Fieller EC, Hartley HO, Pearson ES (1957). Tests for rank correlation
 coefficients. I. Biometrika 44(3-4):470-481. \doi{10.1093/biomet/44.3-4.470}
 }
+\seealso{
+Other plots:
+\code{\link[=list_labels]{list_labels()}},
+\code{\link[=plot_dot_matrix]{plot_dot_matrix()}},
+\code{\link[=plot_theme]{plot_theme()}},
+\code{\link[=plot_volcano_ring]{plot_volcano_ring()}},
+\code{\link[=write_plot]{write_plot()}}
+}
+\concept{plots}

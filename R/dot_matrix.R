@@ -42,8 +42,6 @@
 #' taller one, about 0.18 in per row plus 2 in; see "Make a figure fit" in
 #' `vignette("enrichVolcano")`.
 #'
-#' @param enrichment An enrichment object from [as_enrichment()] or
-#'   [run_enrichment()].
 #' @param contrasts Contrasts to draw, in column order. `NULL` draws all.
 #' @param databases Databases to draw. `NULL` draws all.
 #' @param collapse Leave out terms [dedup_terms()] flagged redundant.
@@ -53,8 +51,7 @@
 #' @param labels As in [plot_volcano_ring()]. Each label is drawn on one line
 #'   and cut at 50 characters.
 #' @param leading_edge,counts Add the strips described above.
-#' @param title Plot title.
-#' @param theme Output of [plot_theme()].
+#' @inheritParams plot_volcano_ring
 #'
 #' @return A ggplot, or a patchwork when a strip is added. A long matrix needs
 #'   a taller page: set `height` in [write_plot()].
@@ -67,6 +64,7 @@
 #' Wu T, Hu E, Xu S, et al. (2021). clusterProfiler 4.0: a universal
 #' enrichment tool for interpreting omics data. The Innovation 2(3):100141.
 #' \doi{10.1016/j.xinn.2021.100141}
+#' @family plots
 #' @export
 #' @examples
 #' ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.gz",

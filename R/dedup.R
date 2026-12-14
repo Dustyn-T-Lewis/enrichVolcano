@@ -56,7 +56,16 @@
 #' Reimand J, Isserlin R, Voisin V, et al. (2019). Pathway enrichment analysis
 #' and visualization of omics data using g:Profiler, GSEA, Cytoscape and
 #' EnrichmentMap. Nature Protocols 14:482-517. \doi{10.1038/s41596-018-0103-9}
+#' @family enrichment
 #' @export
+#' @examplesIf rlang::is_installed(c("fgsea", "org.Hs.eg.db"))
+#' \donttest{
+#' sets <- load_gene_sets("GO Slim")
+#' set.seed(1)
+#' res <- run_enrichment(read_example("yvo"), sets, tests = "fgsea")
+#' flagged <- dedup_terms(res$fgsea, sets)
+#' table(flagged@results$dedup_status, useNA = "ifany")
+#' }
 dedup_terms <- function(enrichment, gene_sets, method = c("enrichmentmap", "collapse_pathways"),
                         similarity = c("combined", "jaccard"), cutoff = NULL,
                         term_threshold = 0.05, stats = NULL) {

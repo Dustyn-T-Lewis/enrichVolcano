@@ -13,6 +13,7 @@
 #' @return A data frame with one row per term: `database`, `term`,
 #'   `contrasts` (the contrasts that draw it, joined by `;`), `clean`, `short`
 #'   and `label`, a copy of `short` to edit.
+#' @family plots
 #' @export
 #' @examples
 #' ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.gz",

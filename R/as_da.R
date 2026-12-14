@@ -52,6 +52,7 @@ da_candidates <- list(
 #' Reimand J, Isserlin R, Voisin V, et al. (2019). Pathway enrichment analysis
 #' and visualization of omics data using g:Profiler, GSEA, Cytoscape and
 #' EnrichmentMap. Nature Protocols 14:482-517. \doi{10.1038/s41596-018-0103-9}
+#' @family inputs
 #' @export
 #' @examples
 #' tbl <- data.frame(

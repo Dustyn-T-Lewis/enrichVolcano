@@ -35,3 +35,10 @@ limpa results.
 \examples{
 read_example()
 }
+\seealso{
+Other inputs:
+\code{\link[=as_da]{as_da()}},
+\code{\link[=as_enrichment]{as_enrichment()}},
+\code{\link[=read_study]{read_study()}}
+}
+\concept{inputs}

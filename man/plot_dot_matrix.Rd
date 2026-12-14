@@ -20,8 +20,7 @@ plot_dot_matrix(
 )
 }
 \arguments{
-\item{enrichment}{An enrichment object from \code{\link[=as_enrichment]{as_enrichment()}} or
-\code{\link[=run_enrichment]{run_enrichment()}}.}
+\item{enrichment}{An enrichment object from \code{\link[=as_enrichment]{as_enrichment()}} or \code{\link[=run_enrichment]{run_enrichment()}}.}
 
 \item{contrasts}{Contrasts to draw, in column order. \code{NULL} draws all.}
 
@@ -117,3 +116,12 @@ Wu T, Hu E, Xu S, et al. (2021). clusterProfiler 4.0: a universal
 enrichment tool for interpreting omics data. The Innovation 2(3):100141.
 \doi{10.1016/j.xinn.2021.100141}
 }
+\seealso{
+Other plots:
+\code{\link[=list_labels]{list_labels()}},
+\code{\link[=plot_scatter]{plot_scatter()}},
+\code{\link[=plot_theme]{plot_theme()}},
+\code{\link[=plot_volcano_ring]{plot_volcano_ring()}},
+\code{\link[=write_plot]{write_plot()}}
+}
+\concept{plots}

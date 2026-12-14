@@ -63,3 +63,12 @@ th$palette$up
 
 th <- plot_theme(up = "#B2182B", down = "#2166AC", ns = "grey80")
 }
+\seealso{
+Other plots:
+\code{\link[=list_labels]{list_labels()}},
+\code{\link[=plot_dot_matrix]{plot_dot_matrix()}},
+\code{\link[=plot_scatter]{plot_scatter()}},
+\code{\link[=plot_volcano_ring]{plot_volcano_ring()}},
+\code{\link[=write_plot]{write_plot()}}
+}
+\concept{plots}

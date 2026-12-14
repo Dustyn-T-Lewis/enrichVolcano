@@ -27,6 +27,7 @@
 #'   "#7570B3")`. Collections not named keep the package's earth tones.
 #' @return A list with `base_size`, `base_family`, `palette`, `score_limits`
 #'   and `database_colours`, passed to the plots as `theme`.
+#' @family plots
 #' @export
 #' @examples
 #' th <- plot_theme(base_size = 11)

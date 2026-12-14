@@ -28,7 +28,13 @@ study_sheets <- c("matrix", "samples", "contrasts", "da_results", "weights")
 #' @param species Passed to [as_da()] for the gene-symbol lookup.
 #' @return A list of class `enrichVolcano_study` with `da`, `matrix`,
 #'   `samples`, `contrasts` and `weights` (absent parts are `NULL`).
+#' @family inputs
 #' @export
+#' @examplesIf rlang::is_installed(c("AnnotationDbi", "org.Rn.eg.db"))
+#' mito <- read_study(system.file("extdata", "studies", "mito", package = "enrichVolcano"),
+#'   species = "Rattus norvegicus"
+#' )
+#' head(mito$da)
 read_study <- function(path, species = "Homo sapiens") {
   sheets <- read_sheets(path)
   if (is.null(sheets$da_results)) {
@@ -209,6 +215,7 @@ matched_weights <- function(tbl, matrix, call = rlang::caller_env()) {
 #' @param name A study name, or `NULL` to list them.
 #' @return The study, as [read_study()] returns it, with its index row in
 #'   `info`; or the index as a data frame.
+#' @family inputs
 #' @export
 #' @examples
 #' read_example()

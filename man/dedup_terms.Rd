@@ -77,6 +77,17 @@ so call \code{\link[=set.seed]{set.seed()}} first for reproducible flags. The p-
 decide redundancy only; the reported \code{padj} stay those of the original run.
 }
 
+\examples{
+\dontshow{if (rlang::is_installed(c("fgsea", "org.Hs.eg.db"))) withAutoprint(\{ # examplesIf}
+\donttest{
+sets <- load_gene_sets("GO Slim")
+set.seed(1)
+res <- run_enrichment(read_example("yvo"), sets, tests = "fgsea")
+flagged <- dedup_terms(res$fgsea, sets)
+table(flagged@results$dedup_status, useNA = "ifany")
+}
+\dontshow{\}) # examplesIf}
+}
 \references{
 Merico D, Isserlin R, Stueker O, Emili A, Bader GD (2010). Enrichment Map: a
 network-based method for gene-set enrichment visualization and
@@ -86,3 +97,9 @@ Reimand J, Isserlin R, Voisin V, et al. (2019). Pathway enrichment analysis
 and visualization of omics data using g:Profiler, GSEA, Cytoscape and
 EnrichmentMap. Nature Protocols 14:482-517. \doi{10.1038/s41596-018-0103-9}
 }
+\seealso{
+Other enrichment:
+\code{\link[=load_gene_sets]{load_gene_sets()}},
+\code{\link[=run_enrichment]{run_enrichment()}}
+}
+\concept{enrichment}
