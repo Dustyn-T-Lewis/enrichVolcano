@@ -406,9 +406,9 @@ with p, such as the \(\pi\)-value (Xiao et al. 2014), are defined for single
 proteins, not gene sets.
 
 The corner counts and the share in the subtitle use significant terms only.
-Spearman's \(\rho\) uses every plotted term, with a 95% Fieller interval
-(Fieller et al. 1957) when the correlation package (Makowski et al. 2020) is
-installed. The caption gives the number of plotted and significant terms.
+Spearman's \(\rho\) uses every plotted term, with a 95% interval on Fisher's
+z using the Fieller variance (Fieller et al. 1957). The caption gives the
+number of plotted and significant terms.
 
 `colour_by` and `shape_by` take any per-term column, for example
 `colour_by = "database"`. `databases` and `collapse` work as they do for the
@@ -676,10 +676,6 @@ database (MSigDB) 3.0. *Bioinformatics* 27:1739-1740.
 Liberzon A, Birger C, Thorvaldsdottir H, et al. (2015). The Molecular
 Signatures Database hallmark gene set collection. *Cell Systems* 1:417-425.
 <https://doi.org/10.1016/j.cels.2015.12.004>
-
-Makowski D, Ben-Shachar MS, Patil I, Lüdecke D (2020). Methods and algorithms
-for correlation analysis in R. *Journal of Open Source Software* 5:2306.
-<https://doi.org/10.21105/joss.02306>
 
 Merico D, Isserlin R, Stueker O, Emili A, Bader GD (2010). Enrichment Map: a
 network-based method for gene-set enrichment visualization and

@@ -1,5 +1,8 @@
 # enrichVolcano (development version)
 
+* `plot_scatter()` always shows the 95% interval for Spearman's rho. It is
+  computed in the package with the same Fieller formula, so the correlation
+  package is no longer needed and the reminder to install it is gone.
 * The score ramp in `plot_theme()$palette` is now `score_colours` and
   `score_stops`, the names of the arguments that set it (formerly `nes_scale`
   and `nes_values`).

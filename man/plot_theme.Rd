@@ -44,17 +44,18 @@ plot choose from its own scores.}
 colour.}
 
 \item{database_colours}{Fill of each collection in the dot matrix's count
-bars, as a named vector such as \code{c(Hallmark = "#1B9E77", "GO Slim" = "#7570B3")}. Collections not named take the Okabe-Ito colours.}
+bars, as a named vector such as \code{c(Hallmark = "#1B9E77", "GO Slim" = "#7570B3")}. Collections not named keep the package's earth tones.}
 }
 \value{
-A list with \code{base_size}, \code{base_family}, \code{palette} and
-\code{score_limits}, passed to the plots as \code{theme}.
+A list with \code{base_size}, \code{base_family}, \code{palette}, \code{score_limits}
+and \code{database_colours}, passed to the plots as \code{theme}.
 }
 \description{
-Sets the font and the colours that \code{\link[=plot_volcano_ring]{plot_volcano_ring()}} and
-\code{\link[=plot_scatter]{plot_scatter()}} use: the up, down and non-significant point colours, the
-colour of terms significant in both scatter contrasts, and the diverging
-ramp that fills arcs by score.
+Sets the font and the colours that \code{\link[=plot_volcano_ring]{plot_volcano_ring()}}, \code{\link[=plot_scatter]{plot_scatter()}}
+and \code{\link[=plot_dot_matrix]{plot_dot_matrix()}} use: the up, down and non-significant point colours,
+the colour of terms significant in both scatter contrasts, the diverging
+ramp that fills arcs and dots by score, and the dot matrix's collection
+colours.
 }
 \examples{
 th <- plot_theme(base_size = 11)

@@ -50,25 +50,12 @@ test_that("a scatter with no significant terms draws without a warning", {
   expect_no_warning(print(scatter(x)))
 })
 
-test_that("the correlation carries a CI when the correlation package is there", {
-  skip_if_not_installed("correlation")
-  x <- c(1, 2, 3, 4, 5, 6, 7, 8)
-  y <- c(2, 1, 4, 3, 6, 5, 8, 7)
-  out <- score_correlation(x, y)
-  ref <- correlation::cor_test(data.frame(x, y), "x", "y", method = "spearman")
-  expect_equal(out$rho, ref$rho)
-  expect_equal(out$ci, c(ref$CI_low, ref$CI_high))
-  expect_equal(out$p, ref$p)
-})
-
-test_that("without the correlation package it reports rho and p only", {
-  x <- c(1, 2, 3, 4, 5, 6, 7, 8)
-  y <- c(2, 1, 4, 3, 6, 5, 8, 7)
-  expect_message(out <- score_correlation(x, y, with_ci = FALSE), class = "enrichVolcano_no_ci")
-  ref <- suppressWarnings(stats::cor.test(x, y, method = "spearman", exact = FALSE))
-  expect_equal(out$rho, unname(ref$estimate))
-  expect_equal(out$p, ref$p.value)
-  expect_null(out$ci)
+test_that("rho, its interval and p match the correlation package", {
+  # Reference values from correlation 0.8.8, cor_test(method = "spearman").
+  out <- score_correlation(1:8, c(2, 1, 4, 3, 6, 5, 8, 7))
+  expect_equal(out$rho, 0.904761904761905)
+  expect_equal(out$ci, c(0.533790356386143, 0.983684612861427))
+  expect_equal(out$p, 0.00200827550542945)
 })
 
 test_that("fewer than three points give no correlation and a shorter subtitle", {
@@ -206,7 +193,6 @@ test_that("significance falls back to nominal p when padj is absent", {
 test_that("the toy scatter looks the same", {
   skip_on_ci()
   skip_if_not_installed("vdiffr")
-  skip_if_not_installed("correlation")
   vdiffr::expect_doppelganger("toy-scatter", scatter())
   vdiffr::expect_doppelganger("toy-scatter-reversal", scatter(comparison = "reversal"))
   vdiffr::expect_doppelganger("toy-scatter-database", scatter(colour_by = "database"))

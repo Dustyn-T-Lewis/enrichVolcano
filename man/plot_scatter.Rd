@@ -91,8 +91,8 @@ in the colour of its tint.
 The ten most significant are bold, and leader lines take the colour of
 their point.
 \item Subtitle: Spearman's \eqn{\rho} across all plotted terms, with a 95\%
-Fieller interval when the correlation package is installed, its p-value,
-and the share of significant terms that are concordant (or reversed).
+interval on Fisher's z using the Fieller variance, its p-value, and the
+share of significant terms that are concordant (or reversed).
 \item Caption: the number of plotted terms and how many are significant.
 }
 
@@ -111,8 +111,4 @@ plot_scatter(ex, "Aging", "Training_Old", comparison = "reversal")
 \references{
 Fieller EC, Hartley HO, Pearson ES (1957). Tests for rank correlation
 coefficients. I. Biometrika 44(3-4):470-481. \doi{10.1093/biomet/44.3-4.470}
-
-Makowski D, Ben-Shachar MS, Patil I, Luedecke D (2020). Methods and
-algorithms for correlation analysis in R. Journal of Open Source Software
-5(51):2306. \doi{10.21105/joss.02306}
 }
