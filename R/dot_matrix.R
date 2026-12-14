@@ -214,14 +214,6 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
     )
 }
 
-# Muted group colours that stay clear of the red and blue of the score scale.
-contrast_palette <- c(
-  "#3E8E7E", "#8A63A8", "#C08A1E", "#6B8E23", "#B5577E", "#8C7355", "#4A9A9A", "#9A7AA0", "#5E7A3A"
-)
-
-# Earth tones for collections, apart from the group colours and the score scale.
-database_palette <- c("#A67C52", "#DCC49E", "#6E5644", "#C2A27A", "#EBDDC5", "#8B6E55", "#4F3D2E")
-
 # Group names run up the side, wrapped at underscores, when every group is tall
 # enough for its name; otherwise they read across.
 group_labels <- function(rows, contrasts, rows_in, theme) {

@@ -98,3 +98,11 @@ plot_theme <- function(base_size = 11,
     database_colours = database_colours
   )
 }
+
+# Dot-matrix group colours, muted to stay clear of the red and blue score scale.
+contrast_palette <- c(
+  "#3E8E7E", "#8A63A8", "#C08A1E", "#6B8E23", "#B5577E", "#8C7355", "#4A9A9A", "#9A7AA0", "#5E7A3A"
+)
+
+# Earth tones for the dot matrix's collections, apart from the group colours.
+database_palette <- c("#A67C52", "#DCC49E", "#6E5644", "#C2A27A", "#EBDDC5", "#8B6E55", "#4F3D2E")

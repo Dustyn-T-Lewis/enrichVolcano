@@ -1,11 +1,3 @@
-#' Package-level imports
-#'
-#' @importFrom rlang .data
-#' @importFrom rlang %||%
-#' @keywords internal
-#' @name enrichVolcano-imports
-NULL
-
 #' Abort with a classed cli error
 #'
 #' Forwards `.envir = rlang::caller_env()` so glue interpolation sees the
