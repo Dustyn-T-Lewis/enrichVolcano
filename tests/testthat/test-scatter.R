@@ -190,6 +190,13 @@ test_that("significance falls back to nominal p when padj is absent", {
   expect_true(any(grepl("n = 4", layer_labels(p))))
 })
 
+test_that("one column for fill and shape draws one legend", {
+  merged <- ggplot2::get_guide_data(scatter(colour_by = "database", shape_by = "database"), "fill")
+  expect_true(all(c("fill", "shape") %in% names(merged)))
+  apart <- ggplot2::get_guide_data(scatter(colour_by = "significance", shape_by = "database"), "fill")
+  expect_false("shape" %in% names(apart))
+})
+
 test_that("the toy scatter looks the same", {
   skip_on_ci()
   skip_if_not_installed("vdiffr")
