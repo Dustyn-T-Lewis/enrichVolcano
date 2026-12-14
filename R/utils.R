@@ -1,72 +1,46 @@
-#' Abort with a classed cli error
-#'
-#' Forwards `.envir = rlang::caller_env()` so glue interpolation sees the
-#' caller's locals (otherwise `{var}` resolves in `ev_abort`'s frame).
-#' @keywords internal
-#' @noRd
-ev_abort <- function(message, ..., class = NULL,
-                     call = rlang::caller_env(),
-                     .envir = rlang::caller_env()) {
-  cli::cli_abort(
-    message,
-    ...,
-    class = c(class, "enrichVolcano_error"),
-    call = call,
-    .envir = .envir
-  )
+# cli conditions with an enrichVolcano class, so callers can catch or silence
+# them. `.envir` lets cli's glue see the caller's variables.
+ev_abort <- function(message, ..., class = NULL, call = rlang::caller_env(), .envir = rlang::caller_env()) {
+  cli::cli_abort(message, ..., class = c(class, "enrichVolcano_error"), call = call, .envir = .envir)
 }
 
-#' Inform with a classed cli message
-#' @keywords internal
-#' @noRd
-ev_inform <- function(message, ..., class = NULL,
-                      .envir = rlang::caller_env()) {
-  cli::cli_inform(
-    message,
-    ...,
-    class = c(class, "enrichVolcano_message"),
-    .envir = .envir
-  )
+ev_warn <- function(message, ..., class = NULL, .envir = rlang::caller_env()) {
+  cli::cli_warn(message, ..., class = c(class, "enrichVolcano_warning"), .envir = .envir)
 }
 
-#' Standard abort for a missing column on a user data.frame
-#'
-#' @keywords internal
-#' @noRd
-ev_abort_missing_column <- function(df, col_name, col_arg, df_name) {
+ev_inform <- function(message, ..., class = NULL, .envir = rlang::caller_env()) {
+  cli::cli_inform(message, ..., class = c(class, "enrichVolcano_message"), .envir = .envir)
+}
+
+# Names the missing column of `df` and lists the ones it has. `col_arg` is the
+# argument that names the column, when there is one.
+ev_abort_missing_column <- function(df, col_name, df_name, col_arg = NULL, call = rlang::caller_env()) {
   numeric_cols <- names(df)[vapply(df, is.numeric, logical(1))]
   hints <- c(
     "i" = "Available columns: {.val {names(df)}}.",
-    if (length(numeric_cols)) {
-      c("i" = "Numeric columns: {.val {numeric_cols}}.")
-    },
-    "i" = "Pass {.code {col_arg} = \"<name>\"} or rename your column."
+    if (length(numeric_cols)) c("i" = "Numeric columns: {.val {numeric_cols}}."),
+    if (!is.null(col_arg)) c("i" = "Pass {.code {col_arg} = \"<name>\"} or rename your column.")
   )
   ev_abort(
-    c(paste0("Column {.val {col_name}} not found in {.arg {df_name}}."), hints),
-    class = "enrichVolcano_column_error"
+    c("Column {.val {col_name}} not found in {.arg {df_name}}.", hints),
+    class = "enrichVolcano_column_error",
+    call = call
   )
 }
 
-#' Assert that a value is a single recognisable colour
-#'
-#' `grDevices::col2rgb()` accepts names ("red"), hex ("#1B9E77"), and the
-#' integer palette; anything else throws deep inside grid when the plot draws.
-#' Catch it at the boundary instead.
-#' @keywords internal
-#' @noRd
-ev_assert_colour <- function(x, arg) {
+require_columns <- function(tbl, cols, df_name = "x", call = rlang::caller_env()) {
+  missing <- setdiff(cols, names(tbl))
+  if (length(missing) > 0) ev_abort_missing_column(tbl, missing[1], df_name, call = call)
+}
+
+# A colour grid cannot read fails only when the plot draws, so check it here.
+ev_assert_colour <- function(x, arg, call = rlang::caller_env()) {
   ok <- is.character(x) && length(x) == 1L && !is.na(x) &&
-    tryCatch(
-      {
-        grDevices::col2rgb(x)
-        TRUE
-      },
-      error = function(e) FALSE
-    )
+    tryCatch(is.matrix(grDevices::col2rgb(x)), error = function(e) FALSE)
   if (!ok) {
     ev_abort("{.arg {arg}} must be a single colour name or hex code; got {.val {x}}.",
-      class = "enrichVolcano_param_error"
+      class = "enrichVolcano_param_error",
+      call = call
     )
   }
   invisible(x)

@@ -5,7 +5,7 @@
 # heights scaled to `magnitude` between `min_height` and `max_height` above
 # `arc_r0`.
 ring_geometry <- function(terms, magnitude, arc_r0, min_height, max_height,
-                          labels = NULL, arc_span = "split", gap_intra = 3, gap_split = 8) {
+                          labels = NULL, arc_span = "split", gap_intra = 3, gap_split = 8, call = rlang::caller_env()) {
   if (nrow(terms) == 0) {
     return(terms)
   }
@@ -13,7 +13,7 @@ ring_geometry <- function(terms, magnitude, arc_r0, min_height, max_height,
   ring <- terms
   ring$padj[is.na(ring$padj)] <- 1
   ring$score[is.na(ring$score)] <- 0
-  ring$.ev_clean_label <- display_labels(ring$term, labels, 15)
+  ring$.ev_clean_label <- display_labels(ring$term, labels, 15, call = call)
   ring$.ev_is_up <- ring$score > 0
   ring$.ev_magnitude <- magnitude
 
@@ -290,9 +290,9 @@ plot_volcano_ring <- function(da, enrichment,
   }
   check_enrichment(enrichment)
   check_labels(labels)
-  require_columns(da, c("gene", "logFC", "p", "padj"))
+  require_columns(da, c("gene", "logFC", "p", "padj"), "da")
   validate_da(da)
-  da <- contrast_rows(da, contrast)
+  da <- contrast_rows(da, contrast, "da")
   if (all(is.na(da$p)) && all(is.na(da$padj))) {
     ev_abort("The DA results have no p-values to draw a volcano from.", class = "enrichVolcano_data_error")
   }
@@ -479,12 +479,12 @@ plot_volcano_ring <- function(da, enrichment,
       )
     }
     if (!fit$fits) {
-      cli::cli_warn(
+      ev_warn(
         c(
           "The term labels are too wide to fit a 7 in page at {.code label_size = {label_size}}.",
           i = "Shorten them or add line breaks with {.arg labels}, or lower {.arg label_size}."
         ),
-        class = c("enrichVolcano_label_warning", "enrichVolcano_warning")
+        class = "enrichVolcano_label_warning"
       )
     }
     lbl$.ev_label_r <- fit$r
@@ -562,19 +562,21 @@ plot_volcano_ring <- function(da, enrichment,
 
 # Catches a mistuned ring_radius or arc_height_range before it draws an
 # inverted or collapsed ring.
-validate_ring_geometry <- function(ring_radius, volcano_radius, arc_height_range) {
+validate_ring_geometry <- function(ring_radius, volcano_radius, arc_height_range, call = rlang::caller_env()) {
   if (!is.numeric(ring_radius) || length(ring_radius) != 1L ||
     !is.finite(ring_radius) || ring_radius <= 0) {
     ev_abort(
       "{.arg ring_radius} must be a single positive number; got {.val {ring_radius}}.",
-      class = "enrichVolcano_param_error"
+      class = "enrichVolcano_param_error",
+      call = call
     )
   }
   if (!is.numeric(arc_height_range) || length(arc_height_range) != 2L ||
     any(!is.finite(arc_height_range))) {
     ev_abort(
       "{.arg arc_height_range} must be a length-2 numeric {.code c(min, max)}.",
-      class = "enrichVolcano_param_error"
+      class = "enrichVolcano_param_error",
+      call = call
     )
   }
   if (arc_height_range[1] < 0 || arc_height_range[2] < arc_height_range[1]) {
@@ -582,11 +584,12 @@ validate_ring_geometry <- function(ring_radius, volcano_radius, arc_height_range
       c("{.arg arc_height_range} must be {.code c(min, max)} with `0 <= min <= max`.",
         "i" = "Got {.val {arc_height_range}}."
       ),
-      class = "enrichVolcano_param_error"
+      class = "enrichVolcano_param_error",
+      call = call
     )
   }
   if (ring_radius < volcano_radius) {
-    cli::cli_warn(
+    ev_warn(
       c(
         paste(
           "{.arg ring_radius} ({ring_radius}) is below {.arg volcano_radius}",
@@ -594,7 +597,7 @@ validate_ring_geometry <- function(ring_radius, volcano_radius, arc_height_range
         ),
         "i" = "Raise {.arg ring_radius} or lower {.arg volcano_radius}."
       ),
-      class = c("enrichVolcano_param_warning", "enrichVolcano_warning")
+      class = "enrichVolcano_param_warning"
     )
   }
   invisible(TRUE)

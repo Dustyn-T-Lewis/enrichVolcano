@@ -1,5 +1,9 @@
 # enrichVolcano (development version)
 
+* Errors name the function you called, such as `plot_dot_matrix()`, instead of
+  the internal check that caught the problem, and say which input is at fault
+  (`da` or `enrichment`). `plot_theme(up = "nope")` names `up`, and a missing
+  fold-change column in `as_da()` points to the `logfc` argument.
 * `plot_scatter()` always shows the 95% interval for Spearman's rho. It is
   computed in the package with the same Fieller formula, so the correlation
   package is no longer needed and the reminder to install it is gone.

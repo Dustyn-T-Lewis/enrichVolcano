@@ -24,9 +24,10 @@ list_labels <- function(enrichment, contrast = NULL, databases = NULL, collapse 
   check_enrichment(enrichment)
   res <- enrichment@results
   contrasts <- contrast %||% unique(res$contrast)
+  call <- rlang::current_env()
   picked <- do.call(rbind, lapply(contrasts, function(ct) {
-    rows <- filter_view(contrast_rows(res, ct), databases, collapse)
-    ring_terms(rows, term_threshold, n_terms, NULL)[, c("contrast", "database", "term", "padj")]
+    rows <- filter_view(contrast_rows(res, ct, call = call), databases, collapse, call = call)
+    ring_terms(rows, term_threshold, n_terms, NULL, call = call)[, c("contrast", "database", "term", "padj")]
   }))
   picked <- picked[order(picked$padj), , drop = FALSE]
   terms <- unique(picked$term)

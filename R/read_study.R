@@ -65,7 +65,7 @@ read_study <- function(path, species = "Homo sapiens") {
   structure(study, class = c("enrichVolcano_study", "list"))
 }
 
-read_sheets <- function(path) {
+read_sheets <- function(path, call = rlang::caller_env()) {
   if (dir.exists(path)) {
     files <- lapply(study_sheets, function(sheet) {
       found <- file.path(path, paste0(sheet, c(".csv", ".csv.gz")))
@@ -76,36 +76,39 @@ read_sheets <- function(path) {
     return(lapply(files, utils::read.csv, check.names = FALSE))
   }
   if (!file.exists(path) || !grepl("\\.xlsx?$", path)) {
-    ev_abort("{.path {path}} is not a study workbook or folder.", class = "enrichVolcano_input_error")
+    ev_abort("{.path {path}} is not a study workbook or folder.", class = "enrichVolcano_input_error", call = call)
   }
   rlang::check_installed("readxl", reason = "to read study workbooks.")
   sheets <- intersect(study_sheets, readxl::excel_sheets(path))
   stats::setNames(lapply(sheets, function(s) as.data.frame(readxl::read_excel(path, s))), sheets)
 }
 
-check_samples <- function(samples) {
-  require_columns(samples, c("sample", "group"))
+check_samples <- function(samples, call = rlang::caller_env()) {
+  require_columns(samples, c("sample", "group"), "samples", call = call)
   samples$sample <- as.character(samples$sample)
   twice <- unique(samples$sample[duplicated(samples$sample)])
   if (length(twice) > 0) {
-    ev_abort("{.field samples} lists {.val {twice}} twice.", class = "enrichVolcano_input_error")
+    ev_abort("{.field samples} lists {.val {twice}} twice.", class = "enrichVolcano_input_error", call = call)
   }
   bad <- unique(samples$group[make.names(samples$group) != samples$group])
   if (length(bad) > 0) {
     ev_abort(
       "Group names must be syntactic to use in contrasts: {.val {bad}}.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   samples
 }
 
-check_contrasts <- function(contrasts, samples, da_contrasts) {
-  require_columns(contrasts, c("name", "expression"))
+check_contrasts <- function(contrasts, samples, da_contrasts, call = rlang::caller_env()) {
+  require_columns(contrasts, c("name", "expression"), "contrasts", call = call)
   used <- unique(unlist(lapply(contrasts$expression, function(e) all.vars(str2lang(e)))))
   unknown <- setdiff(used, samples$group)
   if (length(unknown) > 0) {
-    ev_abort("Contrasts use groups not in {.field samples}: {.val {unknown}}.", class = "enrichVolcano_input_error")
+    ev_abort("Contrasts use groups not in {.field samples}: {.val {unknown}}.",
+      class = "enrichVolcano_input_error", call = call
+    )
   }
   only_da <- setdiff(unique(da_contrasts), contrasts$name)
   only_sheet <- setdiff(contrasts$name, unique(da_contrasts))
@@ -116,43 +119,47 @@ check_contrasts <- function(contrasts, samples, da_contrasts) {
         i = "Only in da_results: {.val {only_da}}",
         i = "Only in contrasts: {.val {only_sheet}}"
       ),
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
-  if (!is.null(contrasts$trait)) contrasts$trait <- check_traits(contrasts$trait, samples)
+  if (!is.null(contrasts$trait)) contrasts$trait <- check_traits(contrasts$trait, samples, call = call)
   contrasts
 }
 
-check_traits <- function(trait, samples) {
+check_traits <- function(trait, samples, call = rlang::caller_env()) {
   trait <- trimws(as.character(trait))
   trait[!nzchar(trait)] <- NA
   named <- unique(trait[!is.na(trait)])
   unknown <- setdiff(named, names(samples))
   if (length(unknown) > 0) {
-    ev_abort("Contrasts name traits not in {.field samples}: {.val {unknown}}.", class = "enrichVolcano_input_error")
+    ev_abort("Contrasts name traits not in {.field samples}: {.val {unknown}}.",
+      class = "enrichVolcano_input_error", call = call
+    )
   }
   not_numeric <- named[!vapply(samples[named], is.numeric, logical(1))]
   if (length(not_numeric) > 0) {
     ev_abort("A trait must be a numeric {.field samples} column: {.val {not_numeric}}.",
-      class = "enrichVolcano_data_error"
+      class = "enrichVolcano_data_error",
+      call = call
     )
   }
   trait
 }
 
-numeric_matrix <- function(tbl, name) {
+numeric_matrix <- function(tbl, name, call = rlang::caller_env()) {
   ids <- as.character(tbl[[1]])
   values <- tbl[-1]
   if (!all(vapply(values, is.numeric, logical(1)))) {
-    ev_abort("Every sample column of {.field {name}} must be numeric.", class = "enrichVolcano_data_error")
+    ev_abort("Every sample column of {.field {name}} must be numeric.", class = "enrichVolcano_data_error", call = call)
   }
   if (anyDuplicated(ids) > 0) {
-    ev_abort("{.field {name}} has duplicate protein IDs.", class = "enrichVolcano_data_error")
+    ev_abort("{.field {name}} has duplicate protein IDs.", class = "enrichVolcano_data_error", call = call)
   }
   matrix(as.matrix(values), nrow(values), dimnames = list(ids, names(values)))
 }
 
-check_sample_links <- function(matrix, samples) {
+check_sample_links <- function(matrix, samples, call = rlang::caller_env()) {
   only_matrix <- setdiff(colnames(matrix), samples$sample)
   only_samples <- setdiff(samples$sample, colnames(matrix))
   if (length(only_matrix) + length(only_samples) > 0) {
@@ -162,18 +169,20 @@ check_sample_links <- function(matrix, samples) {
         i = "Only in matrix: {.val {only_matrix}}",
         i = "Only in samples: {.val {only_samples}}"
       ),
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
 }
 
-matched_weights <- function(tbl, matrix) {
-  weights <- numeric_matrix(tbl, "weights")
+matched_weights <- function(tbl, matrix, call = rlang::caller_env()) {
+  weights <- numeric_matrix(tbl, "weights", call = call)
   same <- setequal(rownames(weights), rownames(matrix)) && setequal(colnames(weights), colnames(matrix)) &&
     identical(dim(weights), dim(matrix))
   if (!same) {
     ev_abort("{.field weights} must have the same proteins and samples as {.field matrix}.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   weights[rownames(matrix), colnames(matrix), drop = FALSE]

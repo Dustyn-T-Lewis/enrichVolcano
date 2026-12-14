@@ -13,11 +13,12 @@ msigdb_collections <- list(
 
 uniprot_pattern <- "^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})(-[0-9]+)?$"
 
-org_package <- function(species) {
+org_package <- function(species, call = rlang::caller_env()) {
   if (!isTRUE(species %in% names(species_org))) {
     ev_abort(
       "{.arg species} must be one of {.val {names(species_org)}}.",
-      class = "enrichVolcano_param_error"
+      class = "enrichVolcano_param_error",
+      call = call
     )
   }
   pkg <- species_org[[species]]
@@ -27,8 +28,8 @@ org_package <- function(species) {
   pkg
 }
 
-map_symbols <- function(ids, species) {
-  pkg <- org_package(species)
+map_symbols <- function(ids, species, call = rlang::caller_env()) {
+  pkg <- org_package(species, call = call)
   db <- getExportedValue(pkg, pkg)
   keys <- sub("-[0-9]+$", "", ids)
   valid <- intersect(unique(keys), AnnotationDbi::keys(db, "UNIPROT"))

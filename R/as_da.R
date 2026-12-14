@@ -84,9 +84,10 @@ as_da <- function(x, contrast = NULL, species = "Homo sapiens", protein = NULL, 
     }
   }
   tables <- split_contrasts(x)
+  call <- rlang::current_env()
   out <- bind_rows_fill(Map(function(tbl, label) {
     tbl$contrast <- NULL
-    res <- standardise_da(tbl, cols)
+    res <- standardise_da(tbl, cols, call = call)
     res$contrast <- label
     res
   }, tables, names(tables)))
@@ -96,27 +97,27 @@ as_da <- function(x, contrast = NULL, species = "Homo sapiens", protein = NULL, 
   structure(out[c(core, setdiff(names(out), core))], class = c("enrichVolcano_da", "data.frame"))
 }
 
-standardise_da <- function(tbl, cols) {
+standardise_da <- function(tbl, cols, call = rlang::caller_env()) {
   field <- function(name) {
     col <- cols[[name]]
     if (!is.null(col)) {
-      require_columns(tbl, col)
+      require_columns(tbl, col, call = call)
       return(col)
     }
     intersect(da_candidates[[name]], names(tbl))[1]
   }
   logfc_col <- field("logFC")
   if (is.na(logfc_col)) {
-    refuse_shape(tbl)
-    ev_abort_missing_column(tbl, "logFC", "logFC", "x")
+    refuse_shape(tbl, call = call)
+    ev_abort_missing_column(tbl, "logFC", "x", "logfc", call = call)
   }
   stat <- vapply(c("t", "p", "padj", "abundance", "gene", "protein"), field, character(1))
   if (all(is.na(stat[c("t", "p", "padj")]))) {
-    ev_abort("Results need one of t, p or padj to rank proteins.", class = "enrichVolcano_column_error")
+    ev_abort("Results need one of t, p or padj to rank proteins.", class = "enrichVolcano_column_error", call = call)
   }
   column <- function(name) if (is.na(stat[[name]])) NA_real_ else as.numeric(tbl[[stat[[name]]]])
 
-  ids <- protein_ids(tbl, stat[["protein"]], stat[["gene"]])
+  ids <- protein_ids(tbl, stat[["protein"]], stat[["gene"]], call = call)
   res <- data.frame(
     protein = ids$ids,
     logFC = as.numeric(tbl[[logfc_col]]),
@@ -137,7 +138,7 @@ standardise_da <- function(tbl, cols) {
   cbind(res, extras)
 }
 
-protein_ids <- function(tbl, col, gene_col) {
+protein_ids <- function(tbl, col, gene_col, call = rlang::caller_env()) {
   if (!is.na(col)) {
     return(list(ids = as.character(tbl[[col]]), col = col))
   }
@@ -151,14 +152,14 @@ protein_ids <- function(tbl, col, gene_col) {
   if (!is.na(gene_col)) {
     return(list(ids = unwrap_excel(tbl[[gene_col]]), col = gene_col))
   }
-  ev_abort_missing_column(tbl, "protein", "protein", "x")
+  ev_abort_missing_column(tbl, "protein", "x", "protein", call = call)
 }
 
-lookup_genes <- function(d, species) {
+lookup_genes <- function(d, species, call = rlang::caller_env()) {
   lead <- sub(";.*", "", d$protein)
   accession <- grepl(uniprot_pattern, lead)
   if (!is.null(species) && any(accession)) {
-    symbols <- map_symbols(lead[accession], species)
+    symbols <- map_symbols(lead[accession], species, call = call)
     n_ids <- length(unique(d$protein[accession]))
     n_mapped <- length(unique(d$protein[accession][!is.na(symbols)]))
     d$gene[accession] <- ifelse(is.na(symbols), d$gene[accession], symbols)
@@ -172,28 +173,30 @@ lookup_genes <- function(d, species) {
 }
 
 # F-test and wide tables have no single fold change per protein and contrast.
-refuse_shape <- function(tbl) {
+refuse_shape <- function(tbl, call = rlang::caller_env()) {
   if ("F" %in% names(tbl)) {
     ev_abort("This looks like an F-test table, which has no per-contrast fold change.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   if (any(grepl("^logFC_", names(tbl)))) {
     ev_abort(
       "This looks like a wide table with one column per contrast; reshape it to one row per protein and contrast.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
 }
 
 unwrap_excel <- function(x) sub('^="(.*)"$', "\\1", as.character(x))
 
-validate_da <- function(d) {
+validate_da <- function(d, call = rlang::caller_env()) {
   if (any(!in_unit_interval(d$p)) || any(!in_unit_interval(d$padj))) {
-    ev_abort("`p` and `padj` must lie in [0, 1].", class = "enrichVolcano_data_error")
+    ev_abort("`p` and `padj` must lie in [0, 1].", class = "enrichVolcano_data_error", call = call)
   }
   n_dup <- sum(duplicated(d[c("contrast", "protein")]))
   if (n_dup > 0) {
-    ev_abort("{n_dup} duplicate contrast / protein row{?s}.", class = "enrichVolcano_data_error")
+    ev_abort("{n_dup} duplicate contrast / protein row{?s}.", class = "enrichVolcano_data_error", call = call)
   }
 }

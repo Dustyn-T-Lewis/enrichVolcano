@@ -104,26 +104,29 @@ dedup_terms <- function(enrichment, gene_sets, method = c("enrichmentmap", "coll
   enrichment
 }
 
-check_collapse_inputs <- function(x, stats) {
+check_collapse_inputs <- function(x, stats, call = rlang::caller_env()) {
   if (!x@metadata$enrichment_test %in% c("fgsea", "gseaResult")) {
     ev_abort(
       c(
         "{.val collapse_pathways} needs ranked GSEA results, not {.val {x@metadata$enrichment_test}}.",
         i = "Use {.code method = \"enrichmentmap\"} for these."
       ),
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   if (is.null(stats)) {
     ev_abort(
       "{.val collapse_pathways} needs {.arg stats}: the ranking each contrast was tested on.",
-      class = "enrichVolcano_param_error"
+      class = "enrichVolcano_param_error",
+      call = call
     )
   }
   missing <- setdiff(unique(x@results$contrast), names(stats))
   if (length(missing) > 0) {
     ev_abort("{.arg stats} has no ranking for contrast{?s} {.val {missing}}.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   rlang::check_installed(c("fgsea", "data.table"), reason = "for `method = \"collapse_pathways\"`.")

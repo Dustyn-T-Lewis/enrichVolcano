@@ -84,7 +84,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
   contrasts <- contrasts %||% available
   if (!all(contrasts %in% available)) {
     ev_abort(
-      "No contrast {.val {setdiff(contrasts, available)}} in this object; it holds {.val {available}}.",
+      "No contrast {.val {setdiff(contrasts, available)}} in {.arg enrichment}; it holds {.val {available}}.",
       class = "enrichVolcano_input_error"
     )
   }
@@ -239,12 +239,14 @@ legend_grob <- function(plot) {
 # The rows of the matrix: each contrast's top terms each way, in column order,
 # skipping terms an earlier contrast took. `block` is the contrast that chose
 # the row.
-matrix_terms <- function(view, contrasts, term_threshold, n_terms, terms) {
+matrix_terms <- function(view, contrasts, term_threshold, n_terms, terms, call = rlang::caller_env()) {
   view <- view[order(view$padj), , drop = FALSE]
   if (!is.null(terms)) {
     missing <- setdiff(terms, view$term)
     if (length(missing) > 0) {
-      ev_abort("{.arg terms} not found in these contrasts: {.val {missing}}.", class = "enrichVolcano_input_error")
+      ev_abort("{.arg terms} not found in these contrasts: {.val {missing}}.",
+        class = "enrichVolcano_input_error", call = call
+      )
     }
     best <- view[view$term %in% terms, , drop = FALSE]
     best <- best[!duplicated(best$term), , drop = FALSE]
@@ -266,7 +268,8 @@ matrix_terms <- function(view, contrasts, term_threshold, n_terms, terms) {
         "No term is below {.arg term_threshold} = {term_threshold} in these contrasts.",
         i = "Raise {.arg term_threshold}, or name the rows with {.arg terms}."
       ),
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   rows$block <- factor(rows$block, contrasts)
@@ -279,13 +282,14 @@ flush <- function(side) {
   m
 }
 
-edge_strip <- function(cells, rows, enrichment_test, group_colours) {
+edge_strip <- function(cells, rows, enrichment_test, group_colours, call = rlang::caller_env()) {
   own <- cells[as.character(cells$contrast) == as.character(cells$block), , drop = FALSE]
   own$share <- lengths(own$leading_edge) / own$size
   if (!any(lengths(own$leading_edge) > 0)) {
     ev_abort(
       "{.arg leading_edge} needs leading-edge genes, which these {.val {enrichment_test}} results do not carry.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   ggplot2::ggplot(own, ggplot2::aes(.data$share, .data$term, fill = .data$block)) +

@@ -64,7 +64,7 @@ expand_acronyms <- function(x) {
 
 # Display names for terms: a shipped style, the user's own table or vector over
 # the short style, or the user's function for every term.
-display_labels <- function(terms, labels, width) {
+display_labels <- function(terms, labels, width, call = rlang::caller_env()) {
   wrap <- function(x) {
     x <- gsub("\\n", "\n", x, fixed = TRUE)
     ifelse(is.na(x) | grepl("\n", x, fixed = TRUE), x, stringr::str_wrap(x, width))
@@ -73,7 +73,8 @@ display_labels <- function(terms, labels, width) {
     out <- labels(terms)
     if (!is.character(out) || length(out) != length(terms)) {
       ev_abort("A {.arg labels} function must return one character label per term.",
-        class = "enrichVolcano_param_error"
+        class = "enrichVolcano_param_error",
+        call = call
       )
     }
     return(wrap(out))
@@ -87,7 +88,7 @@ display_labels <- function(terms, labels, width) {
   out
 }
 
-check_labels <- function(labels) {
+check_labels <- function(labels, call = rlang::caller_env()) {
   ok <- is.null(labels) || is.function(labels) ||
     (is.character(labels) && is.null(names(labels)) && length(labels) == 1 && labels %in% c("short", "clean")) ||
     (is.character(labels) && !is.null(names(labels)) && all(nzchar(names(labels)))) ||
@@ -98,7 +99,8 @@ check_labels <- function(labels) {
         "{.arg labels} must be {.val short}, {.val clean}, a character vector named by term,",
         " " = "a data frame with {.field term} and {.field label} columns, or a function."
       ),
-      class = "enrichVolcano_param_error"
+      class = "enrichVolcano_param_error",
+      call = call
     )
   }
 }

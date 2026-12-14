@@ -151,7 +151,7 @@ inform_da_share <- function(da) {
   )
 }
 
-as_study <- function(x) {
+as_study <- function(x, call = rlang::caller_env()) {
   if (inherits(x, "enrichVolcano_study")) {
     return(x)
   }
@@ -160,11 +160,12 @@ as_study <- function(x) {
   }
   ev_abort(
     "{.arg study} must come from {.fn read_study} or {.fn as_da}, not {.cls {class(x)[1]}}.",
-    class = "enrichVolcano_input_error"
+    class = "enrichVolcano_input_error",
+    call = call
   )
 }
 
-as_collections <- function(gene_sets) {
+as_collections <- function(gene_sets, call = rlang::caller_env()) {
   is_set_list <- function(x) {
     is.list(x) && length(x) > 0 && !is.null(names(x)) && all(vapply(x, is.character, logical(1)))
   }
@@ -176,11 +177,12 @@ as_collections <- function(gene_sets) {
   }
   ev_abort(
     "{.arg gene_sets} must be a named list of gene-symbol vectors, or a named list of such collections.",
-    class = "enrichVolcano_input_error"
+    class = "enrichVolcano_input_error",
+    call = call
   )
 }
 
-run_fgsea <- function(study, collections, min_size, max_size) {
+run_fgsea <- function(study, collections, min_size, max_size, call = rlang::caller_env()) {
   rlang::check_installed("fgsea", reason = "to run fgsea.")
   da <- fill_abundance(study$da, study$matrix)
   da <- da[!is.na(da$gene) & !is.na(da$rank), , drop = FALSE]
@@ -206,7 +208,8 @@ run_fgsea <- function(study, collections, min_size, max_size) {
   if (sum(vapply(per_contrast, nrow, integer(1))) == 0) {
     ev_abort(
       "There is no gene set with {min_size} to {max_size} genes present in the data.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   if (ties > 0) {
@@ -243,7 +246,7 @@ fill_abundance <- function(da, matrix) {
   da
 }
 
-limma_models <- function(study, subject_effect, covariates) {
+limma_models <- function(study, subject_effect, covariates, call = rlang::caller_env()) {
   rlang::check_installed("limma", reason = "to run camera and fry.")
   n_missing <- sum(is.na(study$matrix))
   if (n_missing > 0) {
@@ -252,7 +255,8 @@ limma_models <- function(study, subject_effect, covariates) {
         "The matrix has {n_missing} missing value{?s}.",
         i = "camera and fry need a complete matrix: use an imputed or limpa-quantified one."
       ),
-      class = "enrichVolcano_data_error"
+      class = "enrichVolcano_data_error",
+      call = call
     )
   }
   genes <- fill_abundance(study$da, study$matrix)
@@ -272,13 +276,15 @@ limma_models <- function(study, subject_effect, covariates) {
   }
   trait <- study$contrasts$trait %||% rep(NA_character_, nrow(study$contrasts))
   models <- lapply(unique(trait), function(one) {
-    limma_model(m, w, study$samples, study$contrasts[trait %in% one, , drop = FALSE], one, subject_effect, covariates)
+    limma_model(m, w, study$samples, study$contrasts[trait %in% one, , drop = FALSE], one, subject_effect, covariates,
+      call = call
+    )
   })
   structure(models, contrasts = study$contrasts$name)
 }
 
 # One fitted design: the group contrasts, or the contrasts on one trait.
-limma_model <- function(m, w, samples, contrasts, trait, subject_effect, covariates) {
+limma_model <- function(m, w, samples, contrasts, trait, subject_effect, covariates, call = rlang::caller_env()) {
   if (!is.na(trait)) {
     keep <- !is.na(samples[[trait]])
     if (!all(keep)) {
@@ -295,11 +301,12 @@ limma_model <- function(m, w, samples, contrasts, trait, subject_effect, covaria
     if (length(empty) > 0) {
       ev_abort(
         "No sample with {.field {trait}} in {.val {empty}}, which {.val {contrasts$name}} needs.",
-        class = "enrichVolcano_data_error"
+        class = "enrichVolcano_data_error",
+        call = call
       )
     }
   }
-  design <- design_matrix(samples, subject_effect, covariates, trait)
+  design <- design_matrix(samples, subject_effect, covariates, trait, call = call)
   cm <- contrast_matrix(contrasts, design, samples$group, trait)
 
   model <- list(m = m, w = w, design = design, cm = cm, block = NULL, correlation = NULL)
@@ -313,9 +320,9 @@ limma_model <- function(m, w, samples, contrasts, trait, subject_effect, covaria
   model
 }
 
-design_matrix <- function(samples, subject_effect, covariates, trait = NA_character_) {
-  require_columns(samples, covariates)
-  if (subject_effect == "fixed") require_columns(samples, "subject")
+design_matrix <- function(samples, subject_effect, covariates, trait = NA_character_, call = rlang::caller_env()) {
+  require_columns(samples, covariates, "samples", call = call)
+  if (subject_effect == "fixed") require_columns(samples, "subject", "samples", call = call)
   group <- factor(samples$group)
   data <- data.frame(group = group, samples[covariates], check.names = FALSE)
   terms <- c("0", "group", covariates)
@@ -336,7 +343,8 @@ design_matrix <- function(samples, subject_effect, covariates, trait = NA_charac
         i = "A trait that is constant within a subject needs {.code subject_effect = \"block\"}.",
         i = "Each group also needs at least two different trait values."
       ),
-      class = "enrichVolcano_data_error"
+      class = "enrichVolcano_data_error",
+      call = call
     )
   }
   design
@@ -356,7 +364,7 @@ contrast_matrix <- function(contrasts, design, group, trait) {
   cm
 }
 
-run_limma_test <- function(test, models, collections, inter_gene_cor, min_size, max_size) {
+run_limma_test <- function(test, models, collections, inter_gene_cor, min_size, max_size, call = rlang::caller_env()) {
   blocked_camera <- test == "camera" && !is.null(models[[1]]$block)
   one_contrast <- function(model, contrast) {
     do.call(rbind, lapply(names(collections), function(db) {
@@ -390,7 +398,8 @@ run_limma_test <- function(test, models, collections, inter_gene_cor, min_size, 
   if (all(vapply(per_contrast, is.null, logical(1)))) {
     ev_abort(
       "There is no gene set with {min_size} to {max_size} genes present in the data.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   name <- if (blocked_camera) "cameraPR" else test

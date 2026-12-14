@@ -91,7 +91,7 @@ plot_scatter <- function(enrichment, x, y,
   missing <- setdiff(c(x, y), res$contrast)
   if (length(missing) > 0) {
     ev_abort(
-      "No contrast {.val {missing}} in this object; it holds {.val {unique(res$contrast)}}.",
+      "No contrast {.val {missing}} in {.arg enrichment}; it holds {.val {unique(res$contrast)}}.",
       class = "enrichVolcano_input_error"
     )
   }
@@ -108,7 +108,7 @@ plot_scatter <- function(enrichment, x, y,
   wide$significance <- scatter_significance(wide$sig_x, wide$sig_y, term_threshold, x, y)
   for (arg in c("colour_by", "shape_by")) {
     col <- get(arg)
-    if (!is.null(col) && !col %in% names(wide)) ev_abort_missing_column(wide, col, arg, "enrichment")
+    if (!is.null(col) && !col %in% names(wide)) ev_abort_missing_column(wide, col, "enrichment", arg)
   }
 
   sig <- wide$significance != "NS"
@@ -130,14 +130,15 @@ plot_scatter <- function(enrichment, x, y,
     )
 }
 
-pair_contrasts <- function(res, x, y) {
+pair_contrasts <- function(res, x, y, call = rlang::caller_env()) {
   a <- res[res$contrast == x, , drop = FALSE]
   b <- res[res$contrast == y, , drop = FALSE]
   key <- function(d) paste(d$database, d$term, sep = "\r")
   shared <- intersect(key(a), key(b))
   if (length(shared) == 0) {
     ev_abort("Contrasts {.val {x}} and {.val {y}} share no terms to compare.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   n_single <- length(union(key(a), key(b))) - length(shared)
@@ -216,7 +217,7 @@ quadrant_names <- list(
 )
 
 draw_scatter <- function(wide, sig, counts, comparison, colour_by, shape_by,
-                         label_min_size, label_n, labels, theme) {
+                         label_min_size, label_n, labels, theme, call = rlang::caller_env()) {
   pal <- theme$palette
   lim <- max(abs(c(wide$score_x, wide$score_y)), 1, na.rm = TRUE) * 1.5
   # Quadrants run top-right, top-left, bottom-left, bottom-right; the first and
@@ -241,7 +242,7 @@ draw_scatter <- function(wide, sig, counts, comparison, colour_by, shape_by,
   eligible <- rank[is.na(points$size[rank]) | points$size[rank] >= label_min_size]
   shown <- utils::head(eligible, label_n)
   points$label <- character(nrow(points))
-  points$label[shown] <- display_labels(points$term[shown], labels, 18)
+  points$label[shown] <- display_labels(points$term[shown], labels, 18, call = call)
   points$face <- rep("plain", nrow(points))
   points$face[utils::head(shown, 10)] <- "bold"
   points$point_size <- if (sized && nrow(points) > 0) {
@@ -303,7 +304,8 @@ draw_scatter <- function(wide, sig, counts, comparison, colour_by, shape_by,
     n_shapes <- length(unique(stats::na.omit(wide[[shape_by]])))
     if (n_shapes > 5) {
       ev_abort("{.arg shape_by} has {n_shapes} values; point shapes support up to 5.",
-        class = "enrichVolcano_param_error"
+        class = "enrichVolcano_param_error",
+        call = call
       )
     }
     p <- p + ggplot2::scale_shape_manual(
