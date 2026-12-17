@@ -87,8 +87,9 @@ colours with \code{plot_theme(database_colours = )}.
 
 \section{Groups and dot size}{
 
-Each group of rows sits on a tint of its own colour, named in a box on the
-left. Names run up the side when every group is tall enough for its name on
+Each contrast has a colour: its name under the grid, the box naming its
+group on the left, the tint behind its rows and its leading-edge bars. Set
+them with \code{plot_theme(contrast_colours = )}. Names run up the side when every group is tall enough for its name on
 the 7.5 in page \code{\link[=write_plot]{write_plot()}} gives, and across otherwise. Dots shrink as
 rows are added so that they never touch on that page.
 }

@@ -167,6 +167,42 @@ test_that("each group's rows sit on a tint of its colour, which its leading-edge
   expect_setequal(unique(ggplot2::layer_data(p[[2]])$fill), contrast_palette[1:2])
 })
 
+# Fill of each group's box, top to bottom.
+strip_fills <- function(p) {
+  pdf(NULL)
+  on.exit(dev.off())
+  g <- ggplot2::ggplotGrob(p)
+  rect_fill <- function(x) {
+    if (inherits(x, "rect")) x$gp$fill else unlist(lapply(c(x$grobs, x$children), rect_fill))
+  }
+  unname(vapply(g$grobs[grep("^strip-l", g$layout$name)], rect_fill, character(1)))
+}
+
+test_that("each contrast's name and group box take its colour", {
+  p <- plot_dot_matrix(make_toy_scatter_enrichment(), n_terms = 2)
+  expect_identical(strip_fills(p), contrast_palette[1:2])
+  expect_identical(
+    unname(p$scales$get_scales("x")$labels),
+    sprintf("<span style='color:%s'>%s</span>", contrast_palette[1:2], c("A", "B"))
+  )
+})
+
+test_that("contrast_colours recolours the contrasts it names and leaves the rest", {
+  th <- plot_theme(contrast_colours = c(B = "black"))
+  p <- plot_dot_matrix(make_toy_scatter_enrichment(), n_terms = 2, theme = th)
+  expect_identical(strip_fills(p), c(contrast_palette[1], "black"))
+  expect_match(p$scales$get_scales("x")$labels[["B"]], "color:black", fixed = TRUE)
+})
+
+test_that("an underscore in a contrast name is not read as markdown", {
+  expect_identical(coloured_names(c(Acute_HR = "red")), c(Acute_HR = "<span style='color:red'>Acute&#95;HR</span>"))
+})
+
+test_that("the default group colours are far enough apart to tell apart", {
+  lab <- grDevices::convertColor(t(grDevices::col2rgb(contrast_palette)) / 255, "sRGB", "Lab")
+  expect_gt(min(stats::dist(lab)), 19)
+})
+
 test_that("dots shrink as rows are added so they stay apart", {
   x <- make_toy_scatter_enrichment()
   few <- plot_dot_matrix(x, n_terms = 2)
@@ -196,6 +232,7 @@ test_that("the FDR key explains the rings", {
   p <- plot_dot_matrix(make_toy_scatter_enrichment(), term_threshold = 0.01)
   size <- p$scales$get_scales("size")
   expect_match(size$name, "ringed < 0.01", fixed = TRUE)
+  expect_identical(size$get_labels(), c("0.25", "0.01", "1e-4 or less"))
   expect_null(p$scales$get_scales("shape"))
 })
 

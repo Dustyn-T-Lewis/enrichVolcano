@@ -1,5 +1,12 @@
 # enrichVolcano (development version)
 
+* The dot matrix colours each contrast's name and its group's box to match the
+  rows it chose, and `plot_theme(contrast_colours = )` sets those colours. One
+  of the two teals is now slate, so no two groups share a hue.
+* The dot matrix's FDR key shows 0.25, 0.01 and 1e-4, which differ visibly in
+  size on a long matrix; 0.1 and 0.05 did not.
+* `ggh4x` and `ggtext` are new imports, for the coloured group boxes and contrast
+  names.
 * Errors name the function you called, such as `plot_dot_matrix()`, instead of
   the internal check that caught the problem, and say which input is at fault
   (`da` or `enrichment`). `plot_theme(up = "nope")` names `up`, and a missing

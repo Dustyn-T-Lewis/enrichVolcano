@@ -431,9 +431,11 @@ plot_dot_matrix(res$fgsea, n_terms = 4)
 Contrasts are taken left to right. Each contributes its `n_terms` most
 significant terms in each direction that an earlier contrast has not taken,
 so a term appears once. Rows are grouped by the contrast that chose them, each
-group on a tint of its own colour and named on the left, and a box marks that
-contrast's column. Dots shrink as rows are added so that they never touch.
-`contrasts` picks and orders the columns; `terms` names the rows yourself.
+group on a tint of its contrast's colour and named on the left in that colour,
+and a box marks that contrast's column. Dots shrink as rows are added so that
+they never touch. `contrasts` picks and orders the columns; `terms` names the
+rows yourself; `plot_theme(contrast_colours = c(Acute_HR = "#1B9E77"))`
+recolours a contrast.
 
 Two strips are optional. `leading_edge = TRUE` adds each row's share of the
 set in the leading edge, for fgsea results, in the group's colour. `counts =
