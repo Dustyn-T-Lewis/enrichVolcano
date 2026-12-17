@@ -1,12 +1,14 @@
 # Fonts and colours for the plots
 
 Sets the font and the colours that
-[`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md)
-and
+[`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md),
 [`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md)
+and
+[`plot_dot_matrix()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_dot_matrix.md)
 use: the up, down and non-significant point colours, the colour of terms
-significant in both scatter contrasts, and the diverging ramp that fills
-arcs by score.
+significant in both scatter contrasts, the diverging ramp that fills
+arcs and dots by score, and the dot matrix's contrast and collection
+colours.
 
 ## Usage
 
@@ -22,6 +24,7 @@ plot_theme(
   score_colours = NULL,
   score_limits = NULL,
   score_stops = NULL,
+  contrast_colours = NULL,
   database_colours = NULL
 )
 ```
@@ -67,16 +70,33 @@ plot_theme(
 
   Score values at which each ramp colour sits, one per colour.
 
+- contrast_colours:
+
+  Colour of each contrast in the dot matrix: its name on the axis, its
+  group's box, row tint and leading-edge bars. A named vector such as
+  `c(Acute_HR = "#1B9E77")`; contrasts not named keep the package's
+  colours.
+
 - database_colours:
 
   Fill of each collection in the dot matrix's count bars, as a named
   vector such as `c(Hallmark = "#1B9E77", "GO Slim" = "#7570B3")`.
-  Collections not named take the Okabe-Ito colours.
+  Collections not named keep the package's earth tones.
 
 ## Value
 
-A list with `base_size`, `base_family`, `palette` and `score_limits`,
-passed to the plots as `theme`.
+A list with `base_size`, `base_family`, `palette`, `score_limits`,
+`contrast_colours` and `database_colours`, passed to the plots as
+`theme`.
+
+## See also
+
+Other plots:
+[`list_labels()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/list_labels.md),
+[`plot_dot_matrix()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_dot_matrix.md),
+[`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md),
+[`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md),
+[`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
 
 ## Examples
 

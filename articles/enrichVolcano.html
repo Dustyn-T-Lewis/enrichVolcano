@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +57,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>enrichVolcano</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.1.0/vignettes/enrichVolcano.Rmd" class="external-link"><code>vignettes/enrichVolcano.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/vignettes/enrichVolcano.Rmd" class="external-link"><code>vignettes/enrichVolcano.Rmd</code></a></small>
       <div class="d-none name"><code>enrichVolcano.Rmd</code></div>
     </div>
 
@@ -254,7 +254,7 @@ to each term or any of its descendants:</p>
 <span><span class="co">#&gt; [1] "org.Hs.eg.db 3.23.1"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $msigdbr</span></span>
-<span><span class="co">#&gt; [1] "26.1.1"</span></span>
+<span><span class="co">#&gt; [1] "26.2.0"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $go_slim</span></span>
 <span><span class="co">#&gt; [1] "go/releases/2026-07-26/subsets/goslim_generic.owl"</span></span></code></pre></div>
@@ -505,8 +505,9 @@ Reactome:</p>
 <span><span class="co">#&gt; Up to 10 of 2103 ranked genes tie; fgsea orders tied genes arbitrarily.</span></span>
 <span><span class="va">aging</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dedup_terms.html">dedup_terms</a></span><span class="op">(</span><span class="va">aging</span>, <span class="va">reactome</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_volcano_ring.html">plot_volcano_ring</a></span><span class="op">(</span><span class="va">yvo</span><span class="op">$</span><span class="va">da</span>, <span class="va">aging</span>, contrast <span class="op">=</span> <span class="st">"Aging"</span>, title <span class="op">=</span> <span class="st">"Aging, Reactome"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 1 term label runs past three lines, so the ring draws smaller to fit:</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">"REACTOME_ABC_FAMILY_PROTEINS_MEDIATED_TRANSPORT"</span>.</span></span>
+<span><span class="co">#&gt; 2 term labels run past three lines, so the ring draws smaller to fit:</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">"REACTOME_ANTIMICROBIAL_MECHANISM_OF_IFN_STIMULATED_GENES"</span> and</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">"REACTOME_ABC_FAMILY_PROTEIN_MEDIATED_TRANSPORT"</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Shorter names go in `labels`, such as `labels = c(TERM = "Short name")`.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> `list_labels()` shows every term and the label it gets.</span></span></code></pre></div>
 <p><img src="enrichVolcano_files/figure-html/reactome-1.png" class="r-plt" alt="Volcano of the Aging contrast ringed by Reactome terms with redundant terms hidden" width="432"></p>
@@ -546,10 +547,9 @@ size with p, such as the
 <p>The corner counts and the share in the subtitle use significant terms
 only. Spearman’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
-uses every plotted term, with a 95% Fieller interval (Fieller et
-al. 1957) when the correlation package (Makowski et al. 2020) is
-installed. The caption gives the number of plotted and significant
-terms.</p>
+uses every plotted term, with a 95% interval on Fisher’s z using the
+Fieller variance (Fieller et al. 1957). The caption gives the number of
+plotted and significant terms.</p>
 <p><code>colour_by</code> and <code>shape_by</code> take any per-term
 column, for example <code>colour_by = "database"</code>.
 <code>databases</code> and <code>collapse</code> work as they do for the
@@ -564,20 +564,23 @@ columns. Fill is the score, as on the ring. Dot area is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub></mrow><annotation encoding="application/x-tex">-\log_{10}</annotation></semantics></math>(padj),
 capped at 4, and a black ring marks the cells below
 <code>term_threshold</code>; the FDR key rings the sizes that pass. Read
-significance from the ring: area is judged less accurately than position
-(Cleveland and McGill 1984). The layout is the one clusterProfiler uses
-for <code>compareCluster()</code> results (Wu et al. 2021).</p>
+significance from the black rings rather than from dot size, because
+area is judged less accurately than position (Cleveland and McGill
+1984). The layout is the one clusterProfiler uses for
+<code>compareCluster()</code> results (Wu et al. 2021).</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_dot_matrix.html">plot_dot_matrix</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">fgsea</span>, n_terms <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <p><img src="enrichVolcano_files/figure-html/matrix-1.png" class="r-plt" alt="Dot matrix of enrichment terms in rows against six contrasts in columns, grouped by the contrast that chose each term" width="504"></p>
 <p>Contrasts are taken left to right. Each contributes its
 <code>n_terms</code> most significant terms in each direction that an
 earlier contrast has not taken, so a term appears once. Rows are grouped
-by the contrast that chose them, each group on a tint of its own colour
-and named on the left, and a box marks that contrast’s column. Dots
-shrink as rows are added so that they never touch.
-<code>contrasts</code> picks and orders the columns; <code>terms</code>
-names the rows yourself.</p>
+by the contrast that chose them, each group on a tint of its contrast’s
+colour and named on the left in that colour, and a box marks that
+contrast’s column. Dots shrink as rows are added so that they never
+touch. <code>contrasts</code> picks and orders the columns;
+<code>terms</code> names the rows yourself;
+<code>plot_theme(contrast_colours = c(Acute_HR = "#1B9E77"))</code>
+recolours a contrast.</p>
 <p>Two strips are optional. <code>leading_edge = TRUE</code> adds each
 row’s share of the set in the leading edge, for fgsea results, in the
 group’s colour. <code>counts = TRUE</code> adds the number of
@@ -856,9 +859,6 @@ signatures database (MSigDB) 3.0. <em>Bioinformatics</em> 27:1739-1740.
 <p>Liberzon A, Birger C, Thorvaldsdottir H, et al. (2015). The Molecular
 Signatures Database hallmark gene set collection. <em>Cell Systems</em>
 1:417-425. <a href="https://doi.org/10.1016/j.cels.2015.12.004" class="external-link uri">https://doi.org/10.1016/j.cels.2015.12.004</a></p>
-<p>Makowski D, Ben-Shachar MS, Patil I, Lüdecke D (2020). Methods and
-algorithms for correlation analysis in R. <em>Journal of Open Source
-Software</em> 5:2306. <a href="https://doi.org/10.21105/joss.02306" class="external-link uri">https://doi.org/10.21105/joss.02306</a></p>
 <p>Merico D, Isserlin R, Stueker O, Emili A, Bader GD (2010). Enrichment
 Map: a network-based method for gene-set enrichment visualization and
 interpretation. <em>PLoS ONE</em> 5:e13984. <a href="https://doi.org/10.1371/journal.pone.0013984" class="external-link uri">https://doi.org/10.1371/journal.pone.0013984</a></p>

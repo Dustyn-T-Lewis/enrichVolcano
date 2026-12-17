@@ -62,6 +62,15 @@ A data frame with one row per term: `database`, `term`, `contrasts` (the
 contrasts that draw it, joined by `;`), `clean`, `short` and `label`, a
 copy of `short` to edit.
 
+## See also
+
+Other plots:
+[`plot_dot_matrix()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_dot_matrix.md),
+[`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md),
+[`plot_theme()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_theme.md),
+[`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md),
+[`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
+
 ## Examples
 
 ``` r

@@ -35,7 +35,7 @@ weights (optional): precision weights shaped like matrix.
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +57,7 @@ weights (optional): precision weights shaped like matrix.
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Read a study from a workbook or a folder of CSV files</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.1.0/R/read_study.R" class="external-link"><code>R/read_study.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/R/read_study.R" class="external-link"><code>R/read_study.R</code></a></small>
       <div class="d-none name"><code>read_study.Rd</code></div>
     </div>
 
@@ -108,7 +108,37 @@ matrix columns against <code>samples$sample</code>, contrast expressions against
 <code>weights</code> against <code>matrix</code>. Group names must be syntactic (letters, digits,
 <code>.</code> and <code>_</code>), because <code>-</code> inside a name would read as subtraction.</p>
     </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other inputs:
+<code><a href="as_da.html">as_da()</a></code>,
+<code><a href="as_enrichment.html">as_enrichment()</a></code>,
+<code><a href="read_example.html">read_example()</a></code></p></div>
+    </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">mito</span> <span class="op">&lt;-</span> <span class="fu">read_study</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"studies"</span>, <span class="st">"mito"</span>, package <span class="op">=</span> <span class="st">"enrichVolcano"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  species <span class="op">=</span> <span class="st">"Rattus norvegicus"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 4355 of 4806 accessions mapped to Rattus norvegicus symbols.</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mito</span><span class="op">$</span><span class="va">da</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      protein      gene contrast      logFC         t        p     padj</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 A0A096MIV5     Abcf2  CTLvPHE -0.0200902 -0.472788 0.641002 0.933687</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 A0A096MJA9      Asph  CTLvPHE -0.0396614 -1.031220 0.313598 0.840983</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 A0A096MJE3     Gspt2  CTLvPHE  0.3072990  1.430070 0.166691 0.765742</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 A0A096MJL4      Tlk1  CTLvPHE         NA        NA       NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 A0A096MJM8     Las1l  CTLvPHE  0.1155680  0.376833 0.710936 0.942120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 A0A096MJX5 C3h9orf78  CTLvPHE -0.0595778 -0.416114 0.684069 0.938393</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   abundance      rank rank_stat pi_score</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   23.9249 -0.472788         t 0.991105</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   23.0641 -1.031220         t 0.955049</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   22.9291  1.430070         t 0.576626</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   14.5856        NA         t       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   17.4351  0.376833         t 0.961339</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   18.5978 -0.416114         t 0.977632</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

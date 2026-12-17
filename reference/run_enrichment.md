@@ -156,3 +156,29 @@ Ritchie ME, Phipson B, Wu D, et al. (2015). limma powers differential
 expression analyses for RNA-sequencing and microarray studies. Nucleic
 Acids Research 43(7):e47.
 [doi:10.1093/nar/gkv007](https://doi.org/10.1093/nar/gkv007)
+
+## See also
+
+Other enrichment:
+[`dedup_terms()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/dedup_terms.md),
+[`load_gene_sets()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/load_gene_sets.md)
+
+## Examples
+
+``` r
+# \donttest{
+yvo <- read_example("yvo")
+#> 2103 of 2106 accessions mapped to Homo sapiens symbols.
+#> 2106 of 2106 matrix proteins have DA results.
+sets <- load_gene_sets("GO Slim")
+set.seed(1)
+res <- run_enrichment(yvo, sets, tests = "fgsea")
+#> Up to 10 of 2103 ranked genes tie; fgsea orders tied genes arbitrarily.
+res$fgsea
+#> <enrichment> fgsea, score: NES
+#> 6 contrasts: Training_Young, Training_Old, Aging, Interaction, Training_x_VL,
+#> and Training_x_fCSA
+#> 348 rows: GO Slim (348)
+#> Dedup: not deduplicated
+# }
+```

@@ -60,3 +60,30 @@ the unification of biology. Nature Genetics 25(1):25-29.
 Gene Ontology Consortium (2023). The Gene Ontology knowledgebase in
 2023. Genetics 224(1):iyad031.
 [doi:10.1093/genetics/iyad031](https://doi.org/10.1093/genetics/iyad031)
+
+## See also
+
+Other enrichment:
+[`dedup_terms()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/dedup_terms.md),
+[`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md)
+
+## Examples
+
+``` r
+# \donttest{
+sets <- load_gene_sets("GO Slim")
+lengths(sets)
+#> GO Slim 
+#>      69 
+attr(sets, "versions")
+#> $species
+#> [1] "Homo sapiens"
+#> 
+#> $annotation
+#> [1] "org.Hs.eg.db 3.23.1"
+#> 
+#> $go_slim
+#> [1] "go/releases/2026-07-26/subsets/goslim_generic.owl"
+#> 
+# }
+```

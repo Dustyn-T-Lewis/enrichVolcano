@@ -82,6 +82,13 @@ analysis and visualization of omics data using g:Profiler, GSEA,
 Cytoscape and EnrichmentMap. Nature Protocols 14:482-517.
 [doi:10.1038/s41596-018-0103-9](https://doi.org/10.1038/s41596-018-0103-9)
 
+## See also
+
+Other inputs:
+[`as_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/as_enrichment.md),
+[`read_example()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/read_example.md),
+[`read_study()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/read_study.md)
+
 ## Examples
 
 ``` r

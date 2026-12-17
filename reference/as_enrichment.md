@@ -118,6 +118,13 @@ Wu T, Hu E, Xu S, et al. (2021). clusterProfiler 4.0: A universal
 enrichment tool for interpreting omics data. The Innovation 2(3):100141.
 [doi:10.1016/j.xinn.2021.100141](https://doi.org/10.1016/j.xinn.2021.100141)
 
+## See also
+
+Other inputs:
+[`as_da()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/as_da.md),
+[`read_example()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/read_example.md),
+[`read_study()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/read_study.md)
+
 ## Examples
 
 ``` r

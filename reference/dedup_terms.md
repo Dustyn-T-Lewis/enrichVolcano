@@ -110,3 +110,27 @@ Reimand J, Isserlin R, Voisin V, et al. (2019). Pathway enrichment
 analysis and visualization of omics data using g:Profiler, GSEA,
 Cytoscape and EnrichmentMap. Nature Protocols 14:482-517.
 [doi:10.1038/s41596-018-0103-9](https://doi.org/10.1038/s41596-018-0103-9)
+
+## See also
+
+Other enrichment:
+[`load_gene_sets()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/load_gene_sets.md),
+[`run_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/run_enrichment.md)
+
+## Examples
+
+``` r
+# \donttest{
+sets <- load_gene_sets("GO Slim")
+set.seed(1)
+res <- run_enrichment(read_example("yvo"), sets, tests = "fgsea")
+#> 2103 of 2106 accessions mapped to Homo sapiens symbols.
+#> 2106 of 2106 matrix proteins have DA results.
+#> Up to 10 of 2103 ranked genes tie; fgsea orders tied genes arbitrarily.
+flagged <- dedup_terms(res$fgsea, sets)
+table(flagged@results$dedup_status, useNA = "ifany")
+#> 
+#>      kept redundant      <NA> 
+#>        77        13       258 
+# }
+```

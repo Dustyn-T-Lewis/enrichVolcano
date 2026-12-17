@@ -11,7 +11,7 @@ significant."><meta property="og:image" content="https://Dustyn-T-Lewis.github.i
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@ significant."><meta property="og:image" content="https://Dustyn-T-Lewis.github.i
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Dot matrix of enrichment terms across contrasts</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.1.0/R/dot_matrix.R" class="external-link"><code>R/dot_matrix.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/R/dot_matrix.R" class="external-link"><code>R/dot_matrix.R</code></a></small>
       <div class="d-none name"><code>plot_dot_matrix.Rd</code></div>
     </div>
 
@@ -66,8 +66,7 @@ significant.</p>
 
 
 <dl><dt id="arg-enrichment">enrichment<a class="anchor" aria-label="anchor" href="#arg-enrichment"></a></dt>
-<dd><p>An enrichment object from <code><a href="as_enrichment.html">as_enrichment()</a></code> or
-<code><a href="run_enrichment.html">run_enrichment()</a></code>.</p></dd>
+<dd><p>An enrichment object from <code><a href="as_enrichment.html">as_enrichment()</a></code> or <code><a href="run_enrichment.html">run_enrichment()</a></code>.</p></dd>
 
 
 <dt id="arg-contrasts">contrasts<a class="anchor" aria-label="anchor" href="#arg-contrasts"></a></dt>
@@ -156,8 +155,9 @@ colours with <code>plot_theme(database_colours = )</code>.</p>
     <h2 id="groups-and-dot-size">Groups and dot size<a class="anchor" aria-label="anchor" href="#groups-and-dot-size"></a></h2>
 
 
-<p>Each group of rows sits on a tint of its own colour, named in a box on the
-left. Names run up the side when every group is tall enough for its name on
+<p>Each contrast has a colour: its name under the grid, the box naming its
+group on the left, the tint behind its rows and its leading-edge bars. Set
+them with <code>plot_theme(contrast_colours = )</code>. Names run up the side when every group is tall enough for its name on
 the 7.5 in page <code><a href="write_plot.html">write_plot()</a></code> gives, and across otherwise. Dots shrink as
 rows are added so that they never touch on that page.</p>
     </div>
@@ -178,6 +178,15 @@ Journal of the American Statistical Association 79(387):531-554.
 <p>Wu T, Hu E, Xu S, et al. (2021). clusterProfiler 4.0: a universal
 enrichment tool for interpreting omics data. The Innovation 2(3):100141.
 <a href="https://doi.org/10.1016/j.xinn.2021.100141" class="external-link">doi:10.1016/j.xinn.2021.100141</a></p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other plots:
+<code><a href="list_labels.html">list_labels()</a></code>,
+<code><a href="plot_scatter.html">plot_scatter()</a></code>,
+<code><a href="plot_theme.html">plot_theme()</a></code>,
+<code><a href="plot_volcano_ring.html">plot_volcano_ring()</a></code>,
+<code><a href="write_plot.html">write_plot()</a></code></p></div>
     </div>
 
     <div class="section level2">

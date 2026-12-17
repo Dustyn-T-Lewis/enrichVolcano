@@ -9,7 +9,7 @@ those versions, so an analysis can state exactly what it tested."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">enrichVolcano</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,7 +31,7 @@ those versions, so an analysis can state exactly what it tested."><meta property
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Load gene-set collections for enrichment</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/v3.1.0/R/gene_sets.R" class="external-link"><code>R/gene_sets.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Dustyn-T-Lewis/enrichVolcano/blob/main/R/gene_sets.R" class="external-link"><code>R/gene_sets.R</code></a></small>
       <div class="d-none name"><code>load_gene_sets.Rd</code></div>
     </div>
 
@@ -90,7 +90,33 @@ unification of biology. Nature Genetics 25(1):25-29. <a href="https://doi.org/10
 <p>Gene Ontology Consortium (2023). The Gene Ontology knowledgebase in 2023.
 Genetics 224(1):iyad031. <a href="https://doi.org/10.1093/genetics/iyad031" class="external-link">doi:10.1093/genetics/iyad031</a></p>
     </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other enrichment:
+<code><a href="dedup_terms.html">dedup_terms()</a></code>,
+<code><a href="run_enrichment.html">run_enrichment()</a></code></p></div>
+    </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="va">sets</span> <span class="op">&lt;-</span> <span class="fu">load_gene_sets</span><span class="op">(</span><span class="st">"GO Slim"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">sets</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> GO Slim </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      69 </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">sets</span>, <span class="st">"versions"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $species</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Homo sapiens"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $annotation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "org.Hs.eg.db 3.23.1"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $go_slim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "go/releases/2026-07-26/subsets/goslim_generic.owl"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

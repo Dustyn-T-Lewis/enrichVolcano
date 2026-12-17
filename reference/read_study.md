@@ -54,3 +54,34 @@ against `samples$group`, `da_results` contrasts against
 `contrasts$name`, and `weights` against `matrix`. Group names must be
 syntactic (letters, digits, `.` and `_`), because `-` inside a name
 would read as subtraction.
+
+## See also
+
+Other inputs:
+[`as_da()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/as_da.md),
+[`as_enrichment()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/as_enrichment.md),
+[`read_example()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/read_example.md)
+
+## Examples
+
+``` r
+mito <- read_study(system.file("extdata", "studies", "mito", package = "enrichVolcano"),
+  species = "Rattus norvegicus"
+)
+#> 4355 of 4806 accessions mapped to Rattus norvegicus symbols.
+head(mito$da)
+#>      protein      gene contrast      logFC         t        p     padj
+#> 1 A0A096MIV5     Abcf2  CTLvPHE -0.0200902 -0.472788 0.641002 0.933687
+#> 2 A0A096MJA9      Asph  CTLvPHE -0.0396614 -1.031220 0.313598 0.840983
+#> 3 A0A096MJE3     Gspt2  CTLvPHE  0.3072990  1.430070 0.166691 0.765742
+#> 4 A0A096MJL4      Tlk1  CTLvPHE         NA        NA       NA       NA
+#> 5 A0A096MJM8     Las1l  CTLvPHE  0.1155680  0.376833 0.710936 0.942120
+#> 6 A0A096MJX5 C3h9orf78  CTLvPHE -0.0595778 -0.416114 0.684069 0.938393
+#>   abundance      rank rank_stat pi_score
+#> 1   23.9249 -0.472788         t 0.991105
+#> 2   23.0641 -1.031220         t 0.955049
+#> 3   22.9291  1.430070         t 0.576626
+#> 4   14.5856        NA         t       NA
+#> 5   17.4351  0.376833         t 0.961339
+#> 6   18.5978 -0.416114         t 0.977632
+```

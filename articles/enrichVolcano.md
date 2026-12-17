@@ -178,7 +178,7 @@ attr(sets, "versions")
 #> [1] "org.Hs.eg.db 3.23.1"
 #> 
 #> $msigdbr
-#> [1] "26.1.1"
+#> [1] "26.2.0"
 #> 
 #> $go_slim
 #> [1] "go/releases/2026-07-26/subsets/goslim_generic.owl"
@@ -475,8 +475,9 @@ aging <- run_enrichment(yvo, reactome, tests = "fgsea")$fgsea
 #> Up to 10 of 2103 ranked genes tie; fgsea orders tied genes arbitrarily.
 aging <- dedup_terms(aging, reactome)
 plot_volcano_ring(yvo$da, aging, contrast = "Aging", title = "Aging, Reactome")
-#> 1 term label runs past three lines, so the ring draws smaller to fit:
-#> "REACTOME_ABC_FAMILY_PROTEINS_MEDIATED_TRANSPORT".
+#> 2 term labels run past three lines, so the ring draws smaller to fit:
+#> "REACTOME_ANTIMICROBIAL_MECHANISM_OF_IFN_STIMULATED_GENES" and
+#> "REACTOME_ABC_FAMILY_PROTEIN_MEDIATED_TRANSPORT".
 #> ℹ Shorter names go in `labels`, such as `labels = c(TERM = "Short name")`.
 #> ℹ `list_labels()` shows every term and the label it gets.
 ```
@@ -529,10 +530,9 @@ combine effect size with p, such as the $`\pi`$-value (Xiao et
 al. 2014), are defined for single proteins, not gene sets.
 
 The corner counts and the share in the subtitle use significant terms
-only. Spearman’s $`\rho`$ uses every plotted term, with a 95% Fieller
-interval (Fieller et al. 1957) when the correlation package (Makowski et
-al. 2020) is installed. The caption gives the number of plotted and
-significant terms.
+only. Spearman’s $`\rho`$ uses every plotted term, with a 95% interval
+on Fisher’s z using the Fieller variance (Fieller et al. 1957). The
+caption gives the number of plotted and significant terms.
 
 `colour_by` and `shape_by` take any per-term column, for example
 `colour_by = "database"`. `databases` and `collapse` work as they do for
@@ -544,10 +544,10 @@ the ring, and `label_n` and `label_min_size` set which terms are named.
 puts terms in rows and contrasts in columns. Fill is the score, as on
 the ring. Dot area is $`-\log_{10}`$(padj), capped at 4, and a black
 ring marks the cells below `term_threshold`; the FDR key rings the sizes
-that pass. Read significance from the ring: area is judged less
-accurately than position (Cleveland and McGill 1984). The layout is the
-one clusterProfiler uses for `compareCluster()` results (Wu et
-al. 2021).
+that pass. Read significance from the black rings rather than from dot
+size, because area is judged less accurately than position (Cleveland
+and McGill 1984). The layout is the one clusterProfiler uses for
+`compareCluster()` results (Wu et al. 2021).
 
 ``` r
 
@@ -561,10 +561,12 @@ term](enrichVolcano_files/figure-html/matrix-1.png)
 Contrasts are taken left to right. Each contributes its `n_terms` most
 significant terms in each direction that an earlier contrast has not
 taken, so a term appears once. Rows are grouped by the contrast that
-chose them, each group on a tint of its own colour and named on the
-left, and a box marks that contrast’s column. Dots shrink as rows are
-added so that they never touch. `contrasts` picks and orders the
-columns; `terms` names the rows yourself.
+chose them, each group on a tint of its contrast’s colour and named on
+the left in that colour, and a box marks that contrast’s column. Dots
+shrink as rows are added so that they never touch. `contrasts` picks and
+orders the columns; `terms` names the rows yourself;
+`plot_theme(contrast_colours = c(Acute_HR = "#1B9E77"))` recolours a
+contrast.
 
 Two strips are optional. `leading_edge = TRUE` adds each row’s share of
 the set in the leading edge, for fgsea results, in the group’s colour.
@@ -871,10 +873,6 @@ signatures database (MSigDB) 3.0. *Bioinformatics* 27:1739-1740.
 Liberzon A, Birger C, Thorvaldsdottir H, et al. (2015). The Molecular
 Signatures Database hallmark gene set collection. *Cell Systems*
 1:417-425. <https://doi.org/10.1016/j.cels.2015.12.004>
-
-Makowski D, Ben-Shachar MS, Patil I, Lüdecke D (2020). Methods and
-algorithms for correlation analysis in R. *Journal of Open Source
-Software* 5:2306. <https://doi.org/10.21105/joss.02306>
 
 Merico D, Isserlin R, Stueker O, Emili A, Bader GD (2010). Enrichment
 Map: a network-based method for gene-set enrichment visualization and

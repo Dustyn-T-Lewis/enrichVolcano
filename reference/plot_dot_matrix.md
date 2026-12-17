@@ -118,9 +118,10 @@ key to their right; set its colours with
 
 ## Groups and dot size
 
-Each group of rows sits on a tint of its own colour, named in a box on
-the left. Names run up the side when every group is tall enough for its
-name on the 7.5 in page
+Each contrast has a colour: its name under the grid, the box naming its
+group on the left, the tint behind its rows and its leading-edge bars.
+Set them with `plot_theme(contrast_colours = )`. Names run up the side
+when every group is tall enough for its name on the 7.5 in page
 [`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
 gives, and across otherwise. Dots shrink as rows are added so that they
 never touch on that page.
@@ -144,6 +145,15 @@ methods. Journal of the American Statistical Association
 Wu T, Hu E, Xu S, et al. (2021). clusterProfiler 4.0: a universal
 enrichment tool for interpreting omics data. The Innovation 2(3):100141.
 [doi:10.1016/j.xinn.2021.100141](https://doi.org/10.1016/j.xinn.2021.100141)
+
+## See also
+
+Other plots:
+[`list_labels()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/list_labels.md),
+[`plot_scatter()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_scatter.md),
+[`plot_theme()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_theme.md),
+[`plot_volcano_ring()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/plot_volcano_ring.md),
+[`write_plot()`](https://Dustyn-T-Lewis.github.io/enrichVolcano/reference/write_plot.md)
 
 ## Examples
 
