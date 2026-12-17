@@ -32,8 +32,9 @@
 #' colours with `plot_theme(database_colours = )`.
 #'
 #' @section Groups and dot size:
-#' Each group of rows sits on a tint of its own colour, named in a box on the
-#' left. Names run up the side when every group is tall enough for its name on
+#' Each contrast has a colour: its name under the grid, the box naming its
+#' group on the left, the tint behind its rows and its leading-edge bars. Set
+#' them with `plot_theme(contrast_colours = )`. Names run up the side when every group is tall enough for its name on
 #' the 7.5 in page [write_plot()] gives, and across otherwise. Dots shrink as
 #' rows are added so that they never touch on that page.
 #'
@@ -96,7 +97,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
   cells$term <- factor(cells$term, rev(rows$term))
   cells$neg_log_fdr <- pmin(-log10(cells$padj), 4)
   cells$significant <- cells$padj < term_threshold
-  fdr_keys <- c(0.1, 0.05, 0.01, 1e-4)
+  fdr_keys <- c(0.25, 0.01, 1e-4)
   boxes <- as.data.frame(table(block = rows$block), responseName = "n")
   boxes <- boxes[boxes$n > 0, , drop = FALSE]
   boxes$x <- match(boxes$block, contrasts)
@@ -107,14 +108,22 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
   one_line <- gsub("\n", " ", display_labels(rows$term, labels, 200), fixed = TRUE)
   one_line <- stringr::str_trunc(one_line, 50, ellipsis = "...")
   row_labels <- stats::setNames(one_line, rows$term)
-  group_colours <- stats::setNames(rep_len(contrast_palette, length(contrasts)), contrasts)
+  group_colours <- pick_colours(contrasts, contrast_palette, theme$contrast_colours)
+  shown_groups <- group_colours[levels(droplevels(rows$block))]
+  contrast_axis <- ggplot2::scale_x_discrete(drop = FALSE, labels = coloured_names(group_colours))
   # Rows fill about 5 in of the 7.5 in page write_plot() gives, 6 in without count bars.
   rows_in <- if (counts) 5 else 6
   group_names <- group_labels(rows, contrasts, rows_in, theme)
-  blocks <- ggplot2::facet_grid(block ~ .,
-    scales = "free_y", space = "free_y", switch = "y",
-    labeller = ggplot2::as_labeller(group_names$label)
-  )
+  facet <- function(strip) {
+    ggh4x::facet_grid2(block ~ .,
+      scales = "free_y", space = "free_y", switch = "y",
+      labeller = ggplot2::as_labeller(group_names$label), strip = strip
+    )
+  }
+  blocks <- facet(ggh4x::strip_themed(
+    background_y = ggh4x::elem_list_rect(fill = shown_groups, colour = shown_groups),
+    text_y = ggh4x::elem_list_text(colour = "white")
+  ))
   base <- ggplot2::theme_bw(base_size = theme$base_size, base_family = theme$base_family) +
     ggplot2::theme(
       panel.grid.minor = ggplot2::element_blank(),
@@ -129,7 +138,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
       panel.spacing = ggplot2::unit(2, "pt"),
       plot.title = ggplot2::element_text(face = "bold")
     )
-  slanted <- ggplot2::element_text(angle = 45, hjust = 1, vjust = 1, face = "bold")
+  slanted <- ggtext::element_markdown(angle = 45, hjust = 1, vjust = 1, face = "bold")
   # Each group's rows sit on a tint of its colour, as bands across the grid.
   bands <- lapply(levels(droplevels(rows$block)), function(b) {
     ggplot2::geom_tile(
@@ -159,7 +168,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
       inherit.aes = FALSE, fill = NA, colour = "black", linewidth = 0.4
     ) +
     blocks +
-    ggplot2::scale_x_discrete(drop = FALSE) +
+    contrast_axis +
     ggplot2::scale_y_discrete(labels = row_labels) +
     ggplot2::scale_fill_gradientn(
       colours = pal$score_colours, values = scales::rescale(pal$score_stops),
@@ -167,7 +176,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
     ) +
     ggplot2::scale_size_area(
       max_size = max_dot, limits = c(0, 4), breaks = -log10(fdr_keys),
-      labels = c("0.1", "0.05", "0.01", "1e-4 or less"), name = paste0("FDR\n(ringed < ", term_threshold, ")")
+      labels = c("0.25", "0.01", "1e-4 or less"), name = paste0("FDR\n(ringed < ", term_threshold, ")")
     ) +
     ggplot2::guides(
       fill = ggplot2::guide_colourbar(order = 1),
@@ -185,7 +194,9 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
 
   panels <- list(grid)
   if (leading_edge) {
-    panels$edge <- edge_strip(cells, rows, enrichment@metadata$enrichment_test, group_colours) + blocks + base +
+    # Coloured strip text would refill the blanked names, so this strip takes plain ones.
+    panels$edge <- edge_strip(cells, rows, enrichment@metadata$enrichment_test, group_colours) +
+      facet(ggh4x::strip_vanilla()) + base +
       ggplot2::theme(axis.text.y = ggplot2::element_blank(), strip.text.y.left = ggplot2::element_blank())
   }
   if (counts) {
@@ -193,7 +204,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
     keys <- legend_grob(grid + ggplot2::theme(legend.box = "horizontal", legend.key.size = ggplot2::unit(0.8, "lines")))
     panels[[1]] <- panels[[1]] +
       ggplot2::theme(axis.text.x = ggplot2::element_blank(), plot.margin = flush("b"), legend.position = "none")
-    bars <- count_strip(view, contrasts, term_threshold, theme$database_colours) + base +
+    bars <- count_strip(view, contrasts, term_threshold, theme$database_colours) + contrast_axis + base +
       ggplot2::theme(axis.text.x = slanted, plot.margin = flush("t"))
     gap <- ggplot2::unit(0, "npc") - ggplot2::unit(0.9, "in")
     panels$counts <- patchwork::free(
@@ -310,14 +321,17 @@ count_strip <- function(view, contrasts, term_threshold, database_colours = NULL
   n$n <- ifelse(n$direction == "down", -n$n, n$n)
   n <- n[n$n != 0, , drop = FALSE]
   databases <- unique(n$database)
-  fills <- stats::setNames(rep_len(database_palette, length(databases)), databases)
-  chosen <- intersect(names(database_colours), databases)
-  fills[chosen] <- database_colours[chosen]
+  fills <- pick_colours(databases, database_palette, database_colours)
   ggplot2::ggplot(n, ggplot2::aes(.data$contrast, .data$n, fill = .data$database)) +
     ggplot2::geom_col(width = 0.7) +
     ggplot2::geom_hline(yintercept = 0, linewidth = 0.3) +
-    ggplot2::scale_x_discrete(drop = FALSE) +
     ggplot2::scale_y_continuous(labels = abs) +
     ggplot2::scale_fill_manual(values = fills, name = "Database") +
     ggplot2::labs(x = NULL, y = paste0("Terms at\nFDR < ", term_threshold))
+}
+
+# Contrast names as markdown spans in their colours, for ggtext::element_markdown().
+coloured_names <- function(colours) {
+  text <- gsub("_", "&#95;", names(colours), fixed = TRUE)
+  stats::setNames(sprintf("<span style='color:%s'>%s</span>", colours, text), names(colours))
 }

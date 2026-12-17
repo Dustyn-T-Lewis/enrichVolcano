@@ -59,3 +59,11 @@ test_that("database_colours is kept, and must be valid colours named by collecti
   expect_error(plot_theme(database_colours = "#123456"), class = "enrichVolcano_param_error")
   expect_error(plot_theme(database_colours = c(Hallmark = "not a colour")), class = "enrichVolcano_param_error")
 })
+
+test_that("contrast_colours is kept, and must be valid colours named by contrast", {
+  th <- plot_theme(contrast_colours = c(Acute_HR = "#123456"))
+  expect_identical(th$contrast_colours, c(Acute_HR = "#123456"))
+  expect_null(plot_theme()$contrast_colours)
+  expect_error(plot_theme(contrast_colours = "#123456"), class = "enrichVolcano_param_error")
+  expect_error(plot_theme(contrast_colours = c(Acute_HR = "nope")), class = "enrichVolcano_param_error")
+})
