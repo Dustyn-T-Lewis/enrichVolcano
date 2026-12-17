@@ -1,12 +1,20 @@
-# enrichVolcano (development version)
+# enrichVolcano 3.2.0
 
-* The dot matrix colours each contrast's name and its group's box to match the
-  rows it chose, and `plot_theme(contrast_colours = )` sets those colours. One
-  of the two teals is now slate, so no two groups share a hue.
-* The dot matrix's FDR key shows 0.25, 0.01 and 1e-4, which differ visibly in
-  size on a long matrix; 0.1 and 0.05 did not.
-* `ggh4x` and `ggtext` are new imports, for the coloured group boxes and contrast
-  names.
+## New features
+
+* `plot_theme(contrast_colours = )` sets the colour of each contrast in the dot
+  matrix. Contrasts you do not name keep the defaults.
+
+## Changes to `plot_dot_matrix()`
+
+* Each contrast's name under the grid and its group's box on the left take the
+  colour of the rows it chose. One of the two teals is now slate, so no two
+  groups share a hue.
+* The FDR key shows 0.25, 0.01 and 1e-4, which differ visibly in size on a long
+  matrix; 0.1 and 0.05 did not.
+
+## Other changes
+
 * Errors name the function you called, such as `plot_dot_matrix()`, instead of
   the internal check that caught the problem, and say which input is at fault
   (`da` or `enrichment`). `plot_theme(up = "nope")` names `up`, and a missing
@@ -17,6 +25,8 @@
 * The score ramp in `plot_theme()$palette` is now `score_colours` and
   `score_stops`, the names of the arguments that set it (formerly `nes_scale`
   and `nes_values`).
+* `ggh4x` and `ggtext` are new imports, for the coloured group boxes and
+  contrast names.
 
 # enrichVolcano 3.1.0
 
