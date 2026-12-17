@@ -134,3 +134,12 @@ ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.g
 
 plot_volcano_ring(da, ex, contrast = "Training_Young", title = "Training_Young")
 }
+\seealso{
+Other plots:
+\code{\link[=list_labels]{list_labels()}},
+\code{\link[=plot_dot_matrix]{plot_dot_matrix()}},
+\code{\link[=plot_scatter]{plot_scatter()}},
+\code{\link[=plot_theme]{plot_theme()}},
+\code{\link[=write_plot]{write_plot()}}
+}
+\concept{plots}

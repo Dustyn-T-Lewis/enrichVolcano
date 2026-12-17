@@ -35,6 +35,15 @@ the term or any of its descendants. Sets are named like
 Every set is kept, whatever its size. \code{\link[=run_enrichment]{run_enrichment()}} filters on the
 genes measured in your data, and corrects p-values within each collection.
 }
+\examples{
+\dontshow{if (rlang::is_installed(c("fgsea", "org.Hs.eg.db"))) withAutoprint(\{ # examplesIf}
+\donttest{
+sets <- load_gene_sets("GO Slim")
+lengths(sets)
+attr(sets, "versions")
+}
+\dontshow{\}) # examplesIf}
+}
 \references{
 Liberzon A, Subramanian A, Pinchback R, et al. (2011). Molecular signatures
 database (MSigDB) 3.0. Bioinformatics 27(12):1739-1740.
@@ -50,3 +59,9 @@ unification of biology. Nature Genetics 25(1):25-29. \doi{10.1038/75556}
 Gene Ontology Consortium (2023). The Gene Ontology knowledgebase in 2023.
 Genetics 224(1):iyad031. \doi{10.1093/genetics/iyad031}
 }
+\seealso{
+Other enrichment:
+\code{\link[=dedup_terms]{dedup_terms()}},
+\code{\link[=run_enrichment]{run_enrichment()}}
+}
+\concept{enrichment}

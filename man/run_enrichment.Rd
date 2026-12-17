@@ -93,6 +93,17 @@ contrast. With few subjects one or two can set a slope, so plot the trait
 against the proteins of interest before reading a trait result.
 }
 
+\examples{
+\dontshow{if (rlang::is_installed(c("fgsea", "org.Hs.eg.db"))) withAutoprint(\{ # examplesIf}
+\donttest{
+yvo <- read_example("yvo")
+sets <- load_gene_sets("GO Slim")
+set.seed(1)
+res <- run_enrichment(yvo, sets, tests = "fgsea")
+res$fgsea
+}
+\dontshow{\}) # examplesIf}
+}
 \references{
 Geistlinger L, Csaba G, Santarelli M, et al. (2021). Toward a gold standard
 for benchmarking gene set enrichment analysis. Briefings in Bioinformatics
@@ -125,3 +136,9 @@ Ritchie ME, Phipson B, Wu D, et al. (2015). limma powers differential
 expression analyses for RNA-sequencing and microarray studies. Nucleic
 Acids Research 43(7):e47. \doi{10.1093/nar/gkv007}
 }
+\seealso{
+Other enrichment:
+\code{\link[=dedup_terms]{dedup_terms()}},
+\code{\link[=load_gene_sets]{load_gene_sets()}}
+}
+\concept{enrichment}

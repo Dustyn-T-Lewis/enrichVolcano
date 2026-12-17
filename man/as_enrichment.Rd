@@ -100,3 +100,10 @@ Wu T, Hu E, Xu S, et al. (2021). clusterProfiler 4.0: A universal
 enrichment tool for interpreting omics data. The Innovation 2(3):100141.
 \doi{10.1016/j.xinn.2021.100141}
 }
+\seealso{
+Other inputs:
+\code{\link[=as_da]{as_da()}},
+\code{\link[=read_example]{read_example()}},
+\code{\link[=read_study]{read_study()}}
+}
+\concept{inputs}

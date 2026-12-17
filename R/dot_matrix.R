@@ -32,8 +32,9 @@
 #' colours with `plot_theme(database_colours = )`.
 #'
 #' @section Groups and dot size:
-#' Each group of rows sits on a tint of its own colour, named in a box on the
-#' left. Names run up the side when every group is tall enough for its name on
+#' Each contrast has a colour: its name under the grid, the box naming its
+#' group on the left, the tint behind its rows and its leading-edge bars. Set
+#' them with `plot_theme(contrast_colours = )`. Names run up the side when every group is tall enough for its name on
 #' the 7.5 in page [write_plot()] gives, and across otherwise. Dots shrink as
 #' rows are added so that they never touch on that page.
 #'
@@ -42,8 +43,6 @@
 #' taller one, about 0.18 in per row plus 2 in; see "Make a figure fit" in
 #' `vignette("enrichVolcano")`.
 #'
-#' @param enrichment An enrichment object from [as_enrichment()] or
-#'   [run_enrichment()].
 #' @param contrasts Contrasts to draw, in column order. `NULL` draws all.
 #' @param databases Databases to draw. `NULL` draws all.
 #' @param collapse Leave out terms [dedup_terms()] flagged redundant.
@@ -53,8 +52,7 @@
 #' @param labels As in [plot_volcano_ring()]. Each label is drawn on one line
 #'   and cut at 50 characters.
 #' @param leading_edge,counts Add the strips described above.
-#' @param title Plot title.
-#' @param theme Output of [plot_theme()].
+#' @inheritParams plot_volcano_ring
 #'
 #' @return A ggplot, or a patchwork when a strip is added. A long matrix needs
 #'   a taller page: set `height` in [write_plot()].
@@ -67,6 +65,7 @@
 #' Wu T, Hu E, Xu S, et al. (2021). clusterProfiler 4.0: a universal
 #' enrichment tool for interpreting omics data. The Innovation 2(3):100141.
 #' \doi{10.1016/j.xinn.2021.100141}
+#' @family plots
 #' @export
 #' @examples
 #' ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.gz",
@@ -84,7 +83,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
   contrasts <- contrasts %||% available
   if (!all(contrasts %in% available)) {
     ev_abort(
-      "No contrast {.val {setdiff(contrasts, available)}} in this object; it holds {.val {available}}.",
+      "No contrast {.val {setdiff(contrasts, available)}} in {.arg enrichment}; it holds {.val {available}}.",
       class = "enrichVolcano_input_error"
     )
   }
@@ -98,7 +97,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
   cells$term <- factor(cells$term, rev(rows$term))
   cells$neg_log_fdr <- pmin(-log10(cells$padj), 4)
   cells$significant <- cells$padj < term_threshold
-  fdr_keys <- c(0.1, 0.05, 0.01, 1e-4)
+  fdr_keys <- c(0.25, 0.01, 1e-4)
   boxes <- as.data.frame(table(block = rows$block), responseName = "n")
   boxes <- boxes[boxes$n > 0, , drop = FALSE]
   boxes$x <- match(boxes$block, contrasts)
@@ -109,14 +108,22 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
   one_line <- gsub("\n", " ", display_labels(rows$term, labels, 200), fixed = TRUE)
   one_line <- stringr::str_trunc(one_line, 50, ellipsis = "...")
   row_labels <- stats::setNames(one_line, rows$term)
-  group_colours <- stats::setNames(rep_len(contrast_palette, length(contrasts)), contrasts)
+  group_colours <- pick_colours(contrasts, contrast_palette, theme$contrast_colours)
+  shown_groups <- group_colours[levels(droplevels(rows$block))]
+  contrast_axis <- ggplot2::scale_x_discrete(drop = FALSE, labels = coloured_names(group_colours))
   # Rows fill about 5 in of the 7.5 in page write_plot() gives, 6 in without count bars.
   rows_in <- if (counts) 5 else 6
   group_names <- group_labels(rows, contrasts, rows_in, theme)
-  blocks <- ggplot2::facet_grid(block ~ .,
-    scales = "free_y", space = "free_y", switch = "y",
-    labeller = ggplot2::as_labeller(group_names$label)
-  )
+  facet <- function(strip) {
+    ggh4x::facet_grid2(block ~ .,
+      scales = "free_y", space = "free_y", switch = "y",
+      labeller = ggplot2::as_labeller(group_names$label), strip = strip
+    )
+  }
+  blocks <- facet(ggh4x::strip_themed(
+    background_y = ggh4x::elem_list_rect(fill = shown_groups, colour = shown_groups),
+    text_y = ggh4x::elem_list_text(colour = "white")
+  ))
   base <- ggplot2::theme_bw(base_size = theme$base_size, base_family = theme$base_family) +
     ggplot2::theme(
       panel.grid.minor = ggplot2::element_blank(),
@@ -131,7 +138,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
       panel.spacing = ggplot2::unit(2, "pt"),
       plot.title = ggplot2::element_text(face = "bold")
     )
-  slanted <- ggplot2::element_text(angle = 45, hjust = 1, vjust = 1, face = "bold")
+  slanted <- ggtext::element_markdown(angle = 45, hjust = 1, vjust = 1, face = "bold")
   # Each group's rows sit on a tint of its colour, as bands across the grid.
   bands <- lapply(levels(droplevels(rows$block)), function(b) {
     ggplot2::geom_tile(
@@ -161,15 +168,15 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
       inherit.aes = FALSE, fill = NA, colour = "black", linewidth = 0.4
     ) +
     blocks +
-    ggplot2::scale_x_discrete(drop = FALSE) +
+    contrast_axis +
     ggplot2::scale_y_discrete(labels = row_labels) +
     ggplot2::scale_fill_gradientn(
-      colours = pal$nes_scale, values = scales::rescale(pal$nes_values),
+      colours = pal$score_colours, values = scales::rescale(pal$score_stops),
       limits = limits, oob = scales::squish, name = score_type
     ) +
     ggplot2::scale_size_area(
       max_size = max_dot, limits = c(0, 4), breaks = -log10(fdr_keys),
-      labels = c("0.1", "0.05", "0.01", "1e-4 or less"), name = paste0("FDR\n(ringed < ", term_threshold, ")")
+      labels = c("0.25", "0.01", "1e-4 or less"), name = paste0("FDR\n(ringed < ", term_threshold, ")")
     ) +
     ggplot2::guides(
       fill = ggplot2::guide_colourbar(order = 1),
@@ -187,7 +194,9 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
 
   panels <- list(grid)
   if (leading_edge) {
-    panels$edge <- edge_strip(cells, rows, enrichment@metadata$enrichment_test, group_colours) + blocks + base +
+    # Coloured strip text would refill the blanked names, so this strip takes plain ones.
+    panels$edge <- edge_strip(cells, rows, enrichment@metadata$enrichment_test, group_colours) +
+      facet(ggh4x::strip_vanilla()) + base +
       ggplot2::theme(axis.text.y = ggplot2::element_blank(), strip.text.y.left = ggplot2::element_blank())
   }
   if (counts) {
@@ -195,7 +204,7 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
     keys <- legend_grob(grid + ggplot2::theme(legend.box = "horizontal", legend.key.size = ggplot2::unit(0.8, "lines")))
     panels[[1]] <- panels[[1]] +
       ggplot2::theme(axis.text.x = ggplot2::element_blank(), plot.margin = flush("b"), legend.position = "none")
-    bars <- count_strip(view, contrasts, term_threshold, theme$database_colours) + base +
+    bars <- count_strip(view, contrasts, term_threshold, theme$database_colours) + contrast_axis + base +
       ggplot2::theme(axis.text.x = slanted, plot.margin = flush("t"))
     gap <- ggplot2::unit(0, "npc") - ggplot2::unit(0.9, "in")
     panels$counts <- patchwork::free(
@@ -213,14 +222,6 @@ plot_dot_matrix <- function(enrichment, contrasts = NULL, databases = NULL, coll
       heights = if (counts) c(5, 1) else 1
     )
 }
-
-# Muted group colours that stay clear of the red and blue of the score scale.
-contrast_palette <- c(
-  "#3E8E7E", "#8A63A8", "#C08A1E", "#6B8E23", "#B5577E", "#8C7355", "#4A9A9A", "#9A7AA0", "#5E7A3A"
-)
-
-# Earth tones for collections, apart from the group colours and the score scale.
-database_palette <- c("#A67C52", "#DCC49E", "#6E5644", "#C2A27A", "#EBDDC5", "#8B6E55", "#4F3D2E")
 
 # Group names run up the side, wrapped at underscores, when every group is tall
 # enough for its name; otherwise they read across.
@@ -247,12 +248,14 @@ legend_grob <- function(plot) {
 # The rows of the matrix: each contrast's top terms each way, in column order,
 # skipping terms an earlier contrast took. `block` is the contrast that chose
 # the row.
-matrix_terms <- function(view, contrasts, term_threshold, n_terms, terms) {
+matrix_terms <- function(view, contrasts, term_threshold, n_terms, terms, call = rlang::caller_env()) {
   view <- view[order(view$padj), , drop = FALSE]
   if (!is.null(terms)) {
     missing <- setdiff(terms, view$term)
     if (length(missing) > 0) {
-      ev_abort("{.arg terms} not found in these contrasts: {.val {missing}}.", class = "enrichVolcano_input_error")
+      ev_abort("{.arg terms} not found in these contrasts: {.val {missing}}.",
+        class = "enrichVolcano_input_error", call = call
+      )
     }
     best <- view[view$term %in% terms, , drop = FALSE]
     best <- best[!duplicated(best$term), , drop = FALSE]
@@ -274,7 +277,8 @@ matrix_terms <- function(view, contrasts, term_threshold, n_terms, terms) {
         "No term is below {.arg term_threshold} = {term_threshold} in these contrasts.",
         i = "Raise {.arg term_threshold}, or name the rows with {.arg terms}."
       ),
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   rows$block <- factor(rows$block, contrasts)
@@ -287,13 +291,14 @@ flush <- function(side) {
   m
 }
 
-edge_strip <- function(cells, rows, enrichment_test, group_colours) {
+edge_strip <- function(cells, rows, enrichment_test, group_colours, call = rlang::caller_env()) {
   own <- cells[as.character(cells$contrast) == as.character(cells$block), , drop = FALSE]
   own$share <- lengths(own$leading_edge) / own$size
   if (!any(lengths(own$leading_edge) > 0)) {
     ev_abort(
       "{.arg leading_edge} needs leading-edge genes, which these {.val {enrichment_test}} results do not carry.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   ggplot2::ggplot(own, ggplot2::aes(.data$share, .data$term, fill = .data$block)) +
@@ -316,14 +321,17 @@ count_strip <- function(view, contrasts, term_threshold, database_colours = NULL
   n$n <- ifelse(n$direction == "down", -n$n, n$n)
   n <- n[n$n != 0, , drop = FALSE]
   databases <- unique(n$database)
-  fills <- stats::setNames(rep_len(database_palette, length(databases)), databases)
-  chosen <- intersect(names(database_colours), databases)
-  fills[chosen] <- database_colours[chosen]
+  fills <- pick_colours(databases, database_palette, database_colours)
   ggplot2::ggplot(n, ggplot2::aes(.data$contrast, .data$n, fill = .data$database)) +
     ggplot2::geom_col(width = 0.7) +
     ggplot2::geom_hline(yintercept = 0, linewidth = 0.3) +
-    ggplot2::scale_x_discrete(drop = FALSE) +
     ggplot2::scale_y_continuous(labels = abs) +
     ggplot2::scale_fill_manual(values = fills, name = "Database") +
     ggplot2::labs(x = NULL, y = paste0("Terms at\nFDR < ", term_threshold))
+}
+
+# Contrast names as markdown spans in their colours, for ggtext::element_markdown().
+coloured_names <- function(colours) {
+  text <- gsub("_", "&#95;", names(colours), fixed = TRUE)
+  stats::setNames(sprintf("<span style='color:%s'>%s</span>", colours, text), names(colours))
 }

@@ -41,3 +41,18 @@ matrix columns against \code{samples$sample}, contrast expressions against
 \code{weights} against \code{matrix}. Group names must be syntactic (letters, digits,
 \code{.} and \verb{_}), because \code{-} inside a name would read as subtraction.
 }
+\examples{
+\dontshow{if (rlang::is_installed(c("AnnotationDbi", "org.Rn.eg.db"))) withAutoprint(\{ # examplesIf}
+mito <- read_study(system.file("extdata", "studies", "mito", package = "enrichVolcano"),
+  species = "Rattus norvegicus"
+)
+head(mito$da)
+\dontshow{\}) # examplesIf}
+}
+\seealso{
+Other inputs:
+\code{\link[=as_da]{as_da()}},
+\code{\link[=as_enrichment]{as_enrichment()}},
+\code{\link[=read_example]{read_example()}}
+}
+\concept{inputs}

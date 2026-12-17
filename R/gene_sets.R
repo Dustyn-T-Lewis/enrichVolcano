@@ -13,11 +13,12 @@ msigdb_collections <- list(
 
 uniprot_pattern <- "^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})(-[0-9]+)?$"
 
-org_package <- function(species) {
+org_package <- function(species, call = rlang::caller_env()) {
   if (!isTRUE(species %in% names(species_org))) {
     ev_abort(
       "{.arg species} must be one of {.val {names(species_org)}}.",
-      class = "enrichVolcano_param_error"
+      class = "enrichVolcano_param_error",
+      call = call
     )
   }
   pkg <- species_org[[species]]
@@ -27,8 +28,8 @@ org_package <- function(species) {
   pkg
 }
 
-map_symbols <- function(ids, species) {
-  pkg <- org_package(species)
+map_symbols <- function(ids, species, call = rlang::caller_env()) {
+  pkg <- org_package(species, call = call)
   db <- getExportedValue(pkg, pkg)
   keys <- sub("-[0-9]+$", "", ids)
   valid <- intersect(unique(keys), AnnotationDbi::keys(db, "UNIPROT"))
@@ -77,7 +78,14 @@ map_symbols <- function(ids, species) {
 #' @return A named list of collections, each a named list of gene symbols, with
 #'   a `versions` attribute (msigdbr, GO slim release, annotation package,
 #'   species).
+#' @family enrichment
 #' @export
+#' @examplesIf rlang::is_installed(c("fgsea", "org.Hs.eg.db"))
+#' \donttest{
+#' sets <- load_gene_sets("GO Slim")
+#' lengths(sets)
+#' attr(sets, "versions")
+#' }
 load_gene_sets <- function(databases = c("Hallmark", "GO Slim"), species = "Homo sapiens") {
   known <- c(names(msigdb_collections), "GO Slim")
   unknown <- setdiff(databases, known)

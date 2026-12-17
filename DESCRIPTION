@@ -1,7 +1,6 @@
 Package: enrichVolcano
 Title: Volcano Rings, Scatters and Dot Matrices from Enrichment Results
-Version: 3.1.0
-Date: 2026-12-10
+Version: 3.2.0
 Authors@R:
     person("Dustyn", "Lewis", , "dtlts14@gmail.com", role = c("aut", "cre"))
 Description: Turns differential abundance results into gene-set
@@ -26,8 +25,10 @@ Roxygen: list(markdown = TRUE)
 Imports:
     cli,
     ggforce,
+    ggh4x,
     ggplot2,
     ggrepel,
+    ggtext,
     patchwork,
     rlang,
     S7,
@@ -36,8 +37,6 @@ Imports:
 Suggests:
     AnnotationDbi,
     callr,
-    correlation,
-    covr,
     data.table,
     fgsea,
     knitr,

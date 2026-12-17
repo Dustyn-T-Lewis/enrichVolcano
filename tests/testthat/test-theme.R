@@ -5,7 +5,7 @@ test_that("plot_theme overrides point colours without touching the rest", {
   expect_equal(th$palette$down, "#2166AC")
   expect_equal(th$palette$ns, "grey80")
   # untouched palette pieces fall back to the preset
-  expect_equal(th$palette$nes_scale, plot_theme()$palette$nes_scale)
+  expect_equal(th$palette$score_colours, plot_theme()$palette$score_colours)
 })
 
 test_that("score_colours replaces the ramp and spreads stops across the limits", {
@@ -13,13 +13,13 @@ test_that("score_colours replaces the ramp and spreads stops across the limits",
     score_colours = c("#053061", "white", "#67001F"),
     score_limits = c(-2, 2)
   )
-  expect_equal(th$palette$nes_scale, c("#053061", "white", "#67001F"))
-  expect_equal(th$palette$nes_values, c(-2, 0, 2))
+  expect_equal(th$palette$score_colours, c("#053061", "white", "#67001F"))
+  expect_equal(th$palette$score_stops, c(-2, 0, 2))
 })
 
 test_that("score_stops of matching length overrides the ramp positions", {
   th <- plot_theme(score_stops = c(-3, -1, 0, 1, 3))
-  expect_equal(th$palette$nes_values, c(-3, -1, 0, 1, 3))
+  expect_equal(th$palette$score_stops, c(-3, -1, 0, 1, 3))
 })
 
 test_that("score_stops must match the (possibly overridden) ramp length", {
@@ -58,4 +58,12 @@ test_that("database_colours is kept, and must be valid colours named by collecti
   expect_null(plot_theme()$database_colours)
   expect_error(plot_theme(database_colours = "#123456"), class = "enrichVolcano_param_error")
   expect_error(plot_theme(database_colours = c(Hallmark = "not a colour")), class = "enrichVolcano_param_error")
+})
+
+test_that("contrast_colours is kept, and must be valid colours named by contrast", {
+  th <- plot_theme(contrast_colours = c(Acute_HR = "#123456"))
+  expect_identical(th$contrast_colours, c(Acute_HR = "#123456"))
+  expect_null(plot_theme()$contrast_colours)
+  expect_error(plot_theme(contrast_colours = "#123456"), class = "enrichVolcano_param_error")
+  expect_error(plot_theme(contrast_colours = c(Acute_HR = "nope")), class = "enrichVolcano_param_error")
 })

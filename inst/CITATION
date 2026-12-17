@@ -1,6 +1,6 @@
 bibentry(
   bibtype = "Manual",
-  title = "enrichVolcano: Volcano-in-Ring and Concordance Plots from Enrichment Results",
+  title = paste0("enrichVolcano: ", meta$Title),
   author = person("Dustyn", "Lewis"),
   year = "2026",
   note = paste("R package version", meta$Version),

@@ -114,11 +114,13 @@ test_that("mouse collections match a clean msigdbr call whatever order they load
   skip_if_not_installed("msigdbr")
   skip_if_not_installed("callr")
   skip_if_not_installed("pkgload")
-  # Each load runs in a fresh R session, since msigdbr caches orthologs for the session.
+  # Each load runs in a fresh R session, since msigdbr caches orthologs for the
+  # session. Source is loaded when the tests run from a source tree; an
+  # installed copy (R CMD check, covr) has no .R files in R/.
   root <- normalizePath(test_path("..", ".."))
   fresh_load <- function(databases) {
     callr::r(function(root, databases) {
-      if (file.exists(file.path(root, "DESCRIPTION"))) {
+      if (length(list.files(file.path(root, "R"), "\\.R$")) > 0) {
         pkgload::load_all(root, quiet = TRUE)
       } else {
         library(enrichVolcano)

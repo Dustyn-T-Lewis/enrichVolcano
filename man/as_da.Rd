@@ -79,3 +79,10 @@ Reimand J, Isserlin R, Voisin V, et al. (2019). Pathway enrichment analysis
 and visualization of omics data using g:Profiler, GSEA, Cytoscape and
 EnrichmentMap. Nature Protocols 14:482-517. \doi{10.1038/s41596-018-0103-9}
 }
+\seealso{
+Other inputs:
+\code{\link[=as_enrichment]{as_enrichment()}},
+\code{\link[=read_example]{read_example()}},
+\code{\link[=read_study]{read_study()}}
+}
+\concept{inputs}

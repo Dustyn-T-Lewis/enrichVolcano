@@ -1,47 +1,35 @@
-# Volcano-in-ring composite: a single Cartesian ggplot with the volcano at the
-# centre and enrichment pathways wrapped around it as an outer ring. Arcs are
-# drawn with ggforce::geom_arc_bar() in a coord_fixed() panel.
+# The volcano sits at the centre of one coord_fixed() panel, with the terms
+# drawn around it as ggforce arcs.
 
-ev_ring_r_inner <- 4.4
-ev_ring_r_outer <- 4.8
-
-#' @keywords internal
-#' @noRd
-ev_ring_geometry <- function(enrich_df, term_col, padj_col, nes_col,
-                             magnitude_col, genes_list,
-                             gap_intra = 3, gap_split = 8,
-                             arc_r0 = ev_ring_r_outer,
-                             min_height = 0.05, max_height = 1.6,
-                             labels = NULL, arc_span = "split") {
-  if (nrow(enrich_df) == 0) {
-    return(enrich_df)
+# Arc positions for the ring's terms (columns term, padj and score), with arc
+# heights scaled to `magnitude` between `min_height` and `max_height` above
+# `arc_r0`.
+ring_geometry <- function(terms, magnitude, arc_r0, min_height, max_height,
+                          labels = NULL, arc_span = "split", gap_intra = 3, gap_split = 8, call = rlang::caller_env()) {
+  if (nrow(terms) == 0) {
+    return(terms)
   }
 
-  ring <- enrich_df
-  ring[[padj_col]][is.na(ring[[padj_col]])] <- 1
-  ring[[nes_col]][is.na(ring[[nes_col]])] <- 0
-  ring$.ev_clean_label <- display_labels(ring[[term_col]], labels, 15)
-  ring$.ev_genes <- genes_list
-  ring$.ev_is_up <- ring[[nes_col]] > 0
-  ring$.ev_magnitude <- magnitude_col
+  ring <- terms
+  ring$padj[is.na(ring$padj)] <- 1
+  ring$score[is.na(ring$score)] <- 0
+  ring$.ev_clean_label <- display_labels(ring$term, labels, 15, call = call)
+  ring$.ev_is_up <- ring$score > 0
+  ring$.ev_magnitude <- magnitude
 
   up <- ring[ring$.ev_is_up, , drop = FALSE]
   dn <- ring[!ring$.ev_is_up, , drop = FALSE]
-  up <- up[order(up[[padj_col]]), , drop = FALSE]
-  dn <- dn[order(dn[[padj_col]]), , drop = FALSE]
+  up <- up[order(up$padj), , drop = FALSE]
+  dn <- dn[order(dn$padj), , drop = FALSE]
   n_up <- nrow(up)
   n_dn <- nrow(dn)
 
   scale_h <- function(df) {
-    if (nrow(df) == 1) {
-      return(arc_r0 + (min_height + max_height) / 2)
-    }
-    mag <- df$.ev_magnitude
-    rng <- range(mag)
+    rng <- range(df$.ev_magnitude)
     if (diff(rng) <= 0) {
       return(rep(arc_r0 + (min_height + max_height) / 2, nrow(df)))
     }
-    scaled <- (mag - rng[1]) / diff(rng)
+    scaled <- (df$.ev_magnitude - rng[1]) / diff(rng)
     arc_r0 + min_height + (max_height - min_height) * sqrt(scaled)
   }
   if (n_up > 0) up$arc_r1_var <- scale_h(up)
@@ -148,24 +136,19 @@ fit_ring_labels <- function(angle, r, hjust, vjust, size_in, floor_r) {
   list(r = placed, half = half, fits = fits)
 }
 
-#' @keywords internal
-#' @noRd
-ev_tick_data <- function(ring_data, da, gene_col, logfc_col,
-                         tick_r0 = ev_ring_r_inner, tick_r1 = ev_ring_r_outer) {
-  if (nrow(ring_data) == 0) {
+# One tick per leading-edge gene measured in `da`, spread across its term's
+# arc between radii `tick_r0` and `tick_r1`.
+tick_data <- function(ring, da, tick_r0, tick_r1) {
+  if (nrow(ring) == 0) {
     return(data.frame())
   }
-  gene_lfc <- da[!is.na(da[[logfc_col]]),
-    c(gene_col, logfc_col),
-    drop = FALSE
-  ]
-  names(gene_lfc) <- c("gene", "logFC")
+  gene_lfc <- da[!is.na(da$logFC), c("gene", "logFC"), drop = FALSE]
   gene_lfc <- gene_lfc[!duplicated(gene_lfc$gene), , drop = FALSE]
   pad <- 0.5 * pi / 180
 
-  out <- lapply(seq_len(nrow(ring_data)), function(i) {
-    row <- ring_data[i, ]
-    genes <- intersect(row$.ev_genes[[1]], gene_lfc$gene)
+  out <- lapply(seq_len(nrow(ring)), function(i) {
+    row <- ring[i, ]
+    genes <- intersect(row$leading_edge[[1]], gene_lfc$gene)
     if (length(genes) == 0) {
       return(NULL)
     }
@@ -262,6 +245,7 @@ ev_tick_data <- function(ring_data, da, gene_col, logfc_col,
 #' @param label_size Text size of the term labels and the point labels.
 #' @param theme Output of [plot_theme()].
 #' @return A ggplot.
+#' @family plots
 #' @export
 #' @examples
 #' da <- read_example("yvo")$da
@@ -307,9 +291,9 @@ plot_volcano_ring <- function(da, enrichment,
   }
   check_enrichment(enrichment)
   check_labels(labels)
-  require_columns(da, c("gene", "logFC", "p", "padj"))
+  require_columns(da, c("gene", "logFC", "p", "padj"), "da")
   validate_da(da)
-  da <- contrast_rows(da, contrast)
+  da <- contrast_rows(da, contrast, "da")
   if (all(is.na(da$p)) && all(is.na(da$padj))) {
     ev_abort("The DA results have no p-values to draw a volcano from.", class = "enrichVolcano_data_error")
   }
@@ -318,7 +302,6 @@ plot_volcano_ring <- function(da, enrichment,
   enrich_df <- contrast_rows(enrichment@results, contrast)
   if (is.null(terms)) enrich_df <- filter_view(enrich_df, databases, collapse)
   enrich_df <- ring_terms(enrich_df, term_threshold, n_terms, terms)
-  magnitude <- default_magnitude(score_type, enrich_df$size)
   if (nrow(enrich_df) == 0) {
     ev_inform("No terms pass the selection, so the ring is empty.", class = "enrichVolcano_empty_ring")
     subtitle <- "No terms pass the selection"
@@ -354,26 +337,13 @@ plot_volcano_ring <- function(da, enrichment,
   v_ns <- v[v$.ev_direction == "ns", , drop = FALSE]
   v_sig <- v[v$.ev_direction != "ns", , drop = FALSE]
 
-  v_labels <- v
-  v_labels$x_plot <- v$.ev_x_plot
-  v_labels$y_plot <- v$.ev_y_plot
-  lab_pts <- gene_labels(v_labels, label_genes)
+  lab_pts <- gene_labels(v, label_genes)
 
-  mag_vec <- switch(magnitude,
-    neg_log_padj = -log10(pmax(enrich_df$padj, .Machine$double.xmin)),
-    size         = enrich_df$size
-  )
-  ring <- ev_ring_geometry(enrich_df,
-    term_col = "term", padj_col = "padj",
-    nes_col = "score", magnitude_col = mag_vec,
-    genes_list = enrich_df$leading_edge, arc_r0 = ring_r1,
-    min_height = arc_height_range[1], max_height = arc_height_range[2],
+  ring <- ring_geometry(enrich_df, arc_magnitude(score_type, enrich_df$padj, enrich_df$size),
+    arc_r0 = ring_r1, min_height = arc_height_range[1], max_height = arc_height_range[2],
     labels = labels, arc_span = arc_span
   )
-  ticks <- ev_tick_data(ring, v,
-    gene_col = "gene", logfc_col = "logFC",
-    tick_r0 = ring_r0, tick_r1 = ring_r1
-  )
+  ticks <- tick_data(ring, v, tick_r0 = ring_r0, tick_r1 = ring_r1)
 
   p <- ggplot2::ggplot()
 
@@ -486,12 +456,11 @@ plot_volcano_ring <- function(da, enrichment,
         colour = "grey40", linewidth = 0.2, inherit.aes = FALSE
       ) +
       ggplot2::scale_fill_gradientn(
-        colours = pal$nes_scale,
-        values = scales::rescale(pal$nes_values),
+        colours = pal$score_colours,
+        values = scales::rescale(pal$score_stops),
         limits = score_limits, oob = scales::squish, name = score_type
       )
-  }
-  if (nrow(ring) > 0) {
+
     lbl <- ring
     lbl$.ev_hjust <- (1 - sin(lbl$.ev_mid_rad)) / 2
     lbl$.ev_vjust <- (1 - cos(lbl$.ev_mid_rad)) / 2
@@ -511,12 +480,12 @@ plot_volcano_ring <- function(da, enrichment,
       )
     }
     if (!fit$fits) {
-      cli::cli_warn(
+      ev_warn(
         c(
           "The term labels are too wide to fit a 7 in page at {.code label_size = {label_size}}.",
           i = "Shorten them or add line breaks with {.arg labels}, or lower {.arg label_size}."
         ),
-        class = c("enrichVolcano_label_warning", "enrichVolcano_warning")
+        class = "enrichVolcano_label_warning"
       )
     }
     lbl$.ev_label_r <- fit$r
@@ -555,7 +524,7 @@ plot_volcano_ring <- function(da, enrichment,
   if (nrow(lab_pts) > 0) {
     p <- p + ggrepel::geom_text_repel(
       data = lab_pts,
-      ggplot2::aes(.data$x_plot, .data$y_plot, label = .data$label_text),
+      ggplot2::aes(.data$.ev_x_plot, .data$.ev_y_plot, label = .data$label_text),
       size = label_size, max.overlaps = 50, force = 4, seed = 42,
       inherit.aes = FALSE
     )
@@ -590,4 +559,47 @@ plot_volcano_ring <- function(da, enrichment,
       legend.key.width = ggplot2::unit(2, "mm")
     ) +
     ggplot2::guides(fill = ggplot2::guide_colorbar(direction = "vertical"))
+}
+
+# Catches a mistuned ring_radius or arc_height_range before it draws an
+# inverted or collapsed ring.
+validate_ring_geometry <- function(ring_radius, volcano_radius, arc_height_range, call = rlang::caller_env()) {
+  if (!is.numeric(ring_radius) || length(ring_radius) != 1L ||
+    !is.finite(ring_radius) || ring_radius <= 0) {
+    ev_abort(
+      "{.arg ring_radius} must be a single positive number; got {.val {ring_radius}}.",
+      class = "enrichVolcano_param_error",
+      call = call
+    )
+  }
+  if (!is.numeric(arc_height_range) || length(arc_height_range) != 2L ||
+    any(!is.finite(arc_height_range))) {
+    ev_abort(
+      "{.arg arc_height_range} must be a length-2 numeric {.code c(min, max)}.",
+      class = "enrichVolcano_param_error",
+      call = call
+    )
+  }
+  if (arc_height_range[1] < 0 || arc_height_range[2] < arc_height_range[1]) {
+    ev_abort(
+      c("{.arg arc_height_range} must be {.code c(min, max)} with `0 <= min <= max`.",
+        "i" = "Got {.val {arc_height_range}}."
+      ),
+      class = "enrichVolcano_param_error",
+      call = call
+    )
+  }
+  if (ring_radius < volcano_radius) {
+    ev_warn(
+      c(
+        paste(
+          "{.arg ring_radius} ({ring_radius}) is below {.arg volcano_radius}",
+          "({volcano_radius}); the volcano will spill over the ring."
+        ),
+        "i" = "Raise {.arg ring_radius} or lower {.arg volcano_radius}."
+      ),
+      class = "enrichVolcano_param_warning"
+    )
+  }
+  invisible(TRUE)
 }

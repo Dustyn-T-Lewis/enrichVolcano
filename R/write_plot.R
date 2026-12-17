@@ -17,6 +17,7 @@
 #'   7 by 7.5 inches, the size the panels are drawn for, and widens the page to
 #'   at least landscape proportions. Every page has this size.
 #' @return `file`, invisibly.
+#' @family plots
 #' @export
 #' @examples
 #' da <- read_example("yvo")$da
@@ -59,12 +60,13 @@ write_plot <- function(panels, file, ncol = NULL, nrow = NULL, design = NULL, ca
   invisible(file)
 }
 
-compose_panels <- function(panels, ncol = NULL, nrow = NULL, design = NULL, caption = NULL) {
+compose_panels <- function(panels, ncol = NULL, nrow = NULL, design = NULL, caption = NULL,
+                           call = rlang::caller_env()) {
   ok <- is.list(panels) && !inherits(panels, "ggplot") && length(panels) %in% 1:26 &&
     !is.null(names(panels)) && all(nzchar(names(panels))) &&
     all(vapply(panels, inherits, logical(1), "ggplot"))
   if (!ok) {
-    ev_abort("{.arg panels} must be a named list of 1 to 26 ggplots.", class = "enrichVolcano_param_error")
+    ev_abort("{.arg panels} must be a named list of 1 to 26 ggplots.", class = "enrichVolcano_param_error", call = call)
   }
   patchwork::wrap_plots(panels, ncol = ncol, nrow = nrow, design = design) +
     patchwork::plot_annotation(tag_levels = "A", caption = caption)

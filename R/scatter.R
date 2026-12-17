@@ -28,8 +28,8 @@
 #'   The ten most significant are bold, and leader lines take the colour of
 #'   their point.
 #' * Subtitle: Spearman's \eqn{\rho} across all plotted terms, with a 95%
-#'   Fieller interval when the correlation package is installed, its p-value,
-#'   and the share of significant terms that are concordant (or reversed).
+#'   interval on Fisher's z using the Fieller variance, its p-value, and the
+#'   share of significant terms that are concordant (or reversed).
 #' * Caption: the number of plotted terms and how many are significant.
 #'
 #' A term is significant in a contrast when its `padj` is below `term_threshold`.
@@ -56,16 +56,14 @@
 #' @param label_n Most term labels drawn.
 #' @param labels Term labels: a style, your own names or a function, as in
 #'   [plot_volcano_ring()].
-#' @param theme Output of [plot_theme()]; supplies the font and colours.
+#' @inheritParams plot_volcano_ring
 #'
 #' @return A ggplot.
 #' @references
 #' Fieller EC, Hartley HO, Pearson ES (1957). Tests for rank correlation
 #' coefficients. I. Biometrika 44(3-4):470-481. \doi{10.1093/biomet/44.3-4.470}
-#'
-#' Makowski D, Ben-Shachar MS, Patil I, Luedecke D (2020). Methods and
-#' algorithms for correlation analysis in R. Journal of Open Source Software
-#' 5(51):2306. \doi{10.21105/joss.02306}
+
+#' @family plots
 #' @export
 #' @examples
 #' ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.gz",
@@ -94,7 +92,7 @@ plot_scatter <- function(enrichment, x, y,
   missing <- setdiff(c(x, y), res$contrast)
   if (length(missing) > 0) {
     ev_abort(
-      "No contrast {.val {missing}} in this object; it holds {.val {unique(res$contrast)}}.",
+      "No contrast {.val {missing}} in {.arg enrichment}; it holds {.val {unique(res$contrast)}}.",
       class = "enrichVolcano_input_error"
     )
   }
@@ -111,7 +109,7 @@ plot_scatter <- function(enrichment, x, y,
   wide$significance <- scatter_significance(wide$sig_x, wide$sig_y, term_threshold, x, y)
   for (arg in c("colour_by", "shape_by")) {
     col <- get(arg)
-    if (!is.null(col) && !col %in% names(wide)) ev_abort_missing_column(wide, col, arg, "enrichment")
+    if (!is.null(col) && !col %in% names(wide)) ev_abort_missing_column(wide, col, "enrichment", arg)
   }
 
   sig <- wide$significance != "NS"
@@ -133,14 +131,15 @@ plot_scatter <- function(enrichment, x, y,
     )
 }
 
-pair_contrasts <- function(res, x, y) {
+pair_contrasts <- function(res, x, y, call = rlang::caller_env()) {
   a <- res[res$contrast == x, , drop = FALSE]
   b <- res[res$contrast == y, , drop = FALSE]
   key <- function(d) paste(d$database, d$term, sep = "\r")
   shared <- intersect(key(a), key(b))
   if (length(shared) == 0) {
     ev_abort("Contrasts {.val {x}} and {.val {y}} share no terms to compare.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   n_single <- length(union(key(a), key(b))) - length(shared)
@@ -185,19 +184,16 @@ quadrant_counts <- function(score_x, score_y, sig) {
   )
 }
 
-score_correlation <- function(x, y, with_ci = requireNamespace("correlation", quietly = TRUE)) {
+# Spearman's rho, its asymptotic p-value, and a 95% interval on Fisher's z
+# with Fieller's variance 1.06 / (n - 3).
+score_correlation <- function(x, y) {
   if (length(x) < 3 || stats::sd(x) == 0 || stats::sd(y) == 0) {
     return(NULL)
   }
-  if (with_ci) {
-    r <- correlation::cor_test(data.frame(x = x, y = y), "x", "y", method = "spearman")
-    return(list(rho = r$rho, ci = c(r$CI_low, r$CI_high), p = r$p))
-  }
-  ev_inform("Install the correlation package to add a confidence interval for rho.",
-    class = "enrichVolcano_no_ci"
-  )
   r <- suppressWarnings(stats::cor.test(x, y, method = "spearman", exact = FALSE))
-  list(rho = unname(r$estimate), ci = NULL, p = r$p.value)
+  rho <- unname(r$estimate)
+  half <- stats::qnorm(0.975) * sqrt(1.06 / (length(x) - 3))
+  list(rho = rho, ci = tanh(atanh(rho) + c(-1, 1) * half), p = r$p.value)
 }
 
 scatter_subtitle <- function(cor, share, share_label) {
@@ -222,7 +218,7 @@ quadrant_names <- list(
 )
 
 draw_scatter <- function(wide, sig, counts, comparison, colour_by, shape_by,
-                         label_min_size, label_n, labels, theme) {
+                         label_min_size, label_n, labels, theme, call = rlang::caller_env()) {
   pal <- theme$palette
   lim <- max(abs(c(wide$score_x, wide$score_y)), 1, na.rm = TRUE) * 1.5
   # Quadrants run top-right, top-left, bottom-left, bottom-right; the first and
@@ -247,7 +243,7 @@ draw_scatter <- function(wide, sig, counts, comparison, colour_by, shape_by,
   eligible <- rank[is.na(points$size[rank]) | points$size[rank] >= label_min_size]
   shown <- utils::head(eligible, label_n)
   points$label <- character(nrow(points))
-  points$label[shown] <- display_labels(points$term[shown], labels, 18)
+  points$label[shown] <- display_labels(points$term[shown], labels, 18, call = call)
   points$face <- rep("plain", nrow(points))
   points$face[utils::head(shown, 10)] <- "bold"
   points$point_size <- if (sized && nrow(points) > 0) {
@@ -309,7 +305,8 @@ draw_scatter <- function(wide, sig, counts, comparison, colour_by, shape_by,
     n_shapes <- length(unique(stats::na.omit(wide[[shape_by]])))
     if (n_shapes > 5) {
       ev_abort("{.arg shape_by} has {n_shapes} values; point shapes support up to 5.",
-        class = "enrichVolcano_param_error"
+        class = "enrichVolcano_param_error",
+        call = call
       )
     }
     p <- p + ggplot2::scale_shape_manual(

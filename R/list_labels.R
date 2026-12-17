@@ -13,6 +13,7 @@
 #' @return A data frame with one row per term: `database`, `term`,
 #'   `contrasts` (the contrasts that draw it, joined by `;`), `clean`, `short`
 #'   and `label`, a copy of `short` to edit.
+#' @family plots
 #' @export
 #' @examples
 #' ex <- as_enrichment(read.csv(system.file("extdata", "examples", "yvo_fgsea.csv.gz",
@@ -24,9 +25,10 @@ list_labels <- function(enrichment, contrast = NULL, databases = NULL, collapse 
   check_enrichment(enrichment)
   res <- enrichment@results
   contrasts <- contrast %||% unique(res$contrast)
+  call <- rlang::current_env()
   picked <- do.call(rbind, lapply(contrasts, function(ct) {
-    rows <- filter_view(contrast_rows(res, ct), databases, collapse)
-    ring_terms(rows, term_threshold, n_terms, NULL)[, c("contrast", "database", "term", "padj")]
+    rows <- filter_view(contrast_rows(res, ct, call = call), databases, collapse, call = call)
+    ring_terms(rows, term_threshold, n_terms, NULL, call = call)[, c("contrast", "database", "term", "padj")]
   }))
   picked <- picked[order(picked$padj), , drop = FALSE]
   terms <- unique(picked$term)

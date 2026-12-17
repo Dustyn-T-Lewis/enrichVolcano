@@ -62,6 +62,7 @@
 #' Wu T, Hu E, Xu S, et al. (2021). clusterProfiler 4.0: A universal
 #' enrichment tool for interpreting omics data. The Innovation 2(3):100141.
 #' \doi{10.1016/j.xinn.2021.100141}
+#' @family inputs
 #' @export
 #' @examples
 #' path <- system.file("extdata", "examples", "yvo_fgsea.csv.gz",
@@ -80,7 +81,8 @@ as_enrichment <- function(x, enrichment_test = NULL, database = NULL,
     )
   }
   tables <- split_contrasts(x)
-  test <- unique(vapply(tables, detect_test, character(1), enrichment_test = enrichment_test))
+  call <- rlang::current_env()
+  test <- unique(vapply(tables, detect_test, character(1), enrichment_test = enrichment_test, call = call))
   if (length(test) > 1) {
     ev_abort(
       "Every contrast must come from the same test, not {.val {test}}.",
@@ -112,9 +114,9 @@ as_enrichment <- function(x, enrichment_test = NULL, database = NULL,
     direction = direction, leading_edge = leading_edge
   )
   results <- bind_rows_fill(Map(function(tbl, contrast) {
-    out <- convert_table(tbl, test, cols)
+    out <- convert_table(tbl, test, cols, call = call)
     out$contrast <- contrast
-    stamp_database(out, tbl, database)
+    stamp_database(out, tbl, database, call = call)
   }, tables, names(tables)))
   unscored <- is.na(results$score)
   if (any(unscored)) {
@@ -141,7 +143,7 @@ default_score_type <- list(
   ora = "signed -log10(FDR)"
 )
 
-split_contrasts <- function(x) {
+split_contrasts <- function(x, call = rlang::caller_env()) {
   unnamed <- inherits(x, "gseaResult") || (is.data.frame(x) && !"contrast" %in% names(x))
   if (unnamed) {
     ev_abort(
@@ -150,7 +152,8 @@ split_contrasts <- function(x) {
         i = "Pass a named list, e.g. {.code as_enrichment(list(Aging = res))},
              or a table with a {.field contrast} column."
       ),
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   if (is.data.frame(x)) {
@@ -160,13 +163,15 @@ split_contrasts <- function(x) {
   if (!is.list(x) || is.object(x)) {
     ev_abort(
       "{.arg x} must be a data frame or a named list of them.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   if (is.null(names(x)) || any(!nzchar(names(x)))) {
     ev_abort(
       "Every table in {.arg x} needs a contrast name, e.g. {.code list(Aging = res)}.",
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   lapply(x, function(tbl) {
@@ -176,14 +181,15 @@ split_contrasts <- function(x) {
     if (!is.data.frame(tbl)) {
       ev_abort(
         "Each element of {.arg x} must be a results table, not {.cls {class(tbl)[1]}}.",
-        class = "enrichVolcano_input_error"
+        class = "enrichVolcano_input_error",
+        call = call
       )
     }
     as.data.frame(tbl)
   })
 }
 
-detect_test <- function(tbl, enrichment_test = NULL) {
+detect_test <- function(tbl, enrichment_test = NULL, call = rlang::caller_env()) {
   if (!is.null(enrichment_test)) {
     return(enrichment_test)
   }
@@ -212,7 +218,8 @@ detect_test <- function(tbl, enrichment_test = NULL) {
         "These columns fit both {.val camera} and {.val cameraPR}.",
         i = "Set {.arg enrichment_test} to say which produced them."
       ),
-      class = "enrichVolcano_input_error"
+      class = "enrichVolcano_input_error",
+      call = call
     )
   }
   ev_abort(
@@ -221,24 +228,25 @@ detect_test <- function(tbl, enrichment_test = NULL) {
       i = "Set {.arg enrichment_test}; use {.val custom} with the column arguments
            for anything else."
     ),
-    class = "enrichVolcano_input_error"
+    class = "enrichVolcano_input_error",
+    call = call
   )
 }
 
-convert_table <- function(tbl, test, cols) {
+convert_table <- function(tbl, test, cols, call = rlang::caller_env()) {
   switch(test,
-    fgsea = from_fgsea(tbl),
-    gseaResult = from_gsea_result(tbl),
+    fgsea = from_fgsea(tbl, call = call),
+    gseaResult = from_gsea_result(tbl, call = call),
     fry = ,
     mroast = ,
     camera = ,
-    cameraPR = from_limma(tbl),
-    from_table(tbl, test, cols)
+    cameraPR = from_limma(tbl, call = call),
+    from_table(tbl, test, cols, call = call)
   )
 }
 
-from_fgsea <- function(tbl) {
-  require_columns(tbl, c("pathway", "pval", "padj", "NES", "size", "leadingEdge"))
+from_fgsea <- function(tbl, call = rlang::caller_env()) {
+  require_columns(tbl, c("pathway", "pval", "padj", "NES", "size", "leadingEdge"), call = call)
   new_results(tbl,
     term = tbl$pathway, score = tbl$NES, p = tbl$pval, padj = tbl$padj,
     size = tbl$size, leading_edge = split_genes(tbl$leadingEdge),
@@ -246,10 +254,10 @@ from_fgsea <- function(tbl) {
   )
 }
 
-from_gsea_result <- function(obj) {
+from_gsea_result <- function(obj, call = rlang::caller_env()) {
   tbl <- if (isS4(obj)) obj@result else obj
   used <- c("Description", "NES", "pvalue", "p.adjust", "setSize", "core_enrichment")
-  require_columns(tbl, used)
+  require_columns(tbl, used, call = call)
   names(tbl)[names(tbl) == "leading_edge"] <- "leading_edge_stats"
   new_results(tbl,
     term = tbl$Description, score = tbl$NES, p = tbl$pvalue, padj = tbl$p.adjust,
@@ -257,8 +265,8 @@ from_gsea_result <- function(obj) {
   )
 }
 
-from_limma <- function(tbl) {
-  require_columns(tbl, c("NGenes", "Direction", "PValue", "FDR"))
+from_limma <- function(tbl, call = rlang::caller_env()) {
+  require_columns(tbl, c("NGenes", "Direction", "PValue", "FDR"), call = call)
   direction <- tolower(tbl$Direction)
   new_results(tbl,
     term = if ("term" %in% names(tbl)) tbl$term else rownames(tbl),
@@ -268,12 +276,12 @@ from_limma <- function(tbl) {
   )
 }
 
-from_table <- function(tbl, test, cols) {
+from_table <- function(tbl, test, cols, call = rlang::caller_env()) {
   if (test == "ora" && is.null(cols$direction)) {
-    ev_abort("{.val ora} tables need a {.arg direction} column.", class = "enrichVolcano_column_error")
+    ev_abort("{.val ora} tables need a {.arg direction} column.", class = "enrichVolcano_column_error", call = call)
   }
   needed <- c(cols$term, cols$padj, if (test == "custom") cols$score, if (test == "ora") cols$direction)
-  require_columns(tbl, needed)
+  require_columns(tbl, needed, call = call)
   optional <- function(col) if (!is.null(col) && col %in% names(tbl)) tbl[[col]] else NA_real_
   direction <- if (!is.null(cols$direction) && cols$direction %in% names(tbl)) tolower(tbl[[cols$direction]])
   score <- if (test == "ora") signed_log_fdr(tbl[[cols$padj]], direction) else tbl[[cols$score]]
@@ -311,20 +319,13 @@ split_genes <- function(x) {
   lapply(strsplit(as.character(x), "[;/|]"), function(g) g[!is.na(g) & nzchar(g)])
 }
 
-require_columns <- function(tbl, cols) {
-  for (col in cols) {
-    if (!col %in% names(tbl)) {
-      ev_abort_missing_column(tbl, col, col, "x")
-    }
-  }
-}
-
-stamp_database <- function(out, tbl, database) {
+stamp_database <- function(out, tbl, database, call = rlang::caller_env()) {
   if ("database" %in% names(tbl)) {
     if (!is.null(database)) {
       ev_abort(
         "{.arg database} labels unlabelled input, but this table already has a {.field database} column.",
-        class = "enrichVolcano_input_error"
+        class = "enrichVolcano_input_error",
+        call = call
       )
     }
     out$database <- as.character(tbl$database)

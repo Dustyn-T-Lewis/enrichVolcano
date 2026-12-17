@@ -1,6 +1,5 @@
-# Cross-platform font metrics make exact-pixel diffs flaky on CI. Pin these
-# to the local development environment via skip_on_ci(); reviewers can run
-# them locally with `testthat::snapshot_review()`.
+# Picture tests run locally only: ring labels are placed from text widths, and
+# fonts differ between CI runners. Review changes with testthat::snapshot_review().
 
 toy_ring <- function(...) {
   suppressMessages(plot_volcano_ring(make_toy_da(), make_toy_ring_enrichment(),

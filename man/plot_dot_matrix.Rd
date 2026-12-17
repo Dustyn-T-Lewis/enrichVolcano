@@ -20,8 +20,7 @@ plot_dot_matrix(
 )
 }
 \arguments{
-\item{enrichment}{An enrichment object from \code{\link[=as_enrichment]{as_enrichment()}} or
-\code{\link[=run_enrichment]{run_enrichment()}}.}
+\item{enrichment}{An enrichment object from \code{\link[=as_enrichment]{as_enrichment()}} or \code{\link[=run_enrichment]{run_enrichment()}}.}
 
 \item{contrasts}{Contrasts to draw, in column order. \code{NULL} draws all.}
 
@@ -88,8 +87,9 @@ colours with \code{plot_theme(database_colours = )}.
 
 \section{Groups and dot size}{
 
-Each group of rows sits on a tint of its own colour, named in a box on the
-left. Names run up the side when every group is tall enough for its name on
+Each contrast has a colour: its name under the grid, the box naming its
+group on the left, the tint behind its rows and its leading-edge bars. Set
+them with \code{plot_theme(contrast_colours = )}. Names run up the side when every group is tall enough for its name on
 the 7.5 in page \code{\link[=write_plot]{write_plot()}} gives, and across otherwise. Dots shrink as
 rows are added so that they never touch on that page.
 }
@@ -117,3 +117,12 @@ Wu T, Hu E, Xu S, et al. (2021). clusterProfiler 4.0: a universal
 enrichment tool for interpreting omics data. The Innovation 2(3):100141.
 \doi{10.1016/j.xinn.2021.100141}
 }
+\seealso{
+Other plots:
+\code{\link[=list_labels]{list_labels()}},
+\code{\link[=plot_scatter]{plot_scatter()}},
+\code{\link[=plot_theme]{plot_theme()}},
+\code{\link[=plot_volcano_ring]{plot_volcano_ring()}},
+\code{\link[=write_plot]{write_plot()}}
+}
+\concept{plots}

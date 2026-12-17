@@ -15,6 +15,7 @@ plot_theme(
   score_colours = NULL,
   score_limits = NULL,
   score_stops = NULL,
+  contrast_colours = NULL,
   database_colours = NULL
 )
 }
@@ -43,18 +44,24 @@ plot choose from its own scores.}
 \item{score_stops}{Score values at which each ramp colour sits, one per
 colour.}
 
+\item{contrast_colours}{Colour of each contrast in the dot matrix: its
+name on the axis, its group's box, row tint and leading-edge bars. A named
+vector such as \code{c(Acute_HR = "#1B9E77")}; contrasts not named keep the
+package's colours.}
+
 \item{database_colours}{Fill of each collection in the dot matrix's count
-bars, as a named vector such as \code{c(Hallmark = "#1B9E77", "GO Slim" = "#7570B3")}. Collections not named take the Okabe-Ito colours.}
+bars, as a named vector such as \code{c(Hallmark = "#1B9E77", "GO Slim" = "#7570B3")}. Collections not named keep the package's earth tones.}
 }
 \value{
-A list with \code{base_size}, \code{base_family}, \code{palette} and
-\code{score_limits}, passed to the plots as \code{theme}.
+A list with \code{base_size}, \code{base_family}, \code{palette}, \code{score_limits},
+\code{contrast_colours} and \code{database_colours}, passed to the plots as \code{theme}.
 }
 \description{
-Sets the font and the colours that \code{\link[=plot_volcano_ring]{plot_volcano_ring()}} and
-\code{\link[=plot_scatter]{plot_scatter()}} use: the up, down and non-significant point colours, the
-colour of terms significant in both scatter contrasts, and the diverging
-ramp that fills arcs by score.
+Sets the font and the colours that \code{\link[=plot_volcano_ring]{plot_volcano_ring()}}, \code{\link[=plot_scatter]{plot_scatter()}}
+and \code{\link[=plot_dot_matrix]{plot_dot_matrix()}} use: the up, down and non-significant point colours,
+the colour of terms significant in both scatter contrasts, the diverging
+ramp that fills arcs and dots by score, and the dot matrix's contrast and
+collection colours.
 }
 \examples{
 th <- plot_theme(base_size = 11)
@@ -62,3 +69,12 @@ th$palette$up
 
 th <- plot_theme(up = "#B2182B", down = "#2166AC", ns = "grey80")
 }
+\seealso{
+Other plots:
+\code{\link[=list_labels]{list_labels()}},
+\code{\link[=plot_dot_matrix]{plot_dot_matrix()}},
+\code{\link[=plot_scatter]{plot_scatter()}},
+\code{\link[=plot_volcano_ring]{plot_volcano_ring()}},
+\code{\link[=write_plot]{write_plot()}}
+}
+\concept{plots}
